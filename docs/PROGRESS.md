@@ -13,7 +13,7 @@
 
 | Milestone | Status | Evidence / notes |
 |---|---|---|
-| M0 Foundation | Partial | Frontend and Rust passed. Standard Tauri bundle and desktop smoke checks passed. Physical offline use and the remaining interaction and accessibility checks are open. |
+| M0 Foundation | Partial | Frontend, Rust, packaging, smoke, advisory and license checks passed. Physical offline use, remaining interaction/accessibility checks and approval of ADR-024/025 are open. |
 | M1 Capture/tasks/home | Planned | First usable release |
 | M2 Planner/calendar | Planned | Depends on M1 |
 | M3 Projects/boards | Planned | Canvas spike required |
@@ -35,6 +35,7 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 | npm lock and clean install | Passed | 106 packages installed from cache via `npm ci --offline` in an isolated directory. Optional fsevents lifecycle script was blocked by npm policy. |
 | Rust tests, formatting and Clippy | Passed | 15 tests with all features, rustfmt and strict Clippy. Includes native FTS5, migration, full SQLite storage, abrupt exit recovery and subprocess interruption around restore replacement. The previous generation survives a later write after interruption. |
 | Native build, launch, restart and recovery | Passed in smoke | The user built the standard Tauri app in Terminal; its ad hoc signature verified, and the app saved Dark and read it after restart. The synthetic Rust recovery CLI restored the snapshot and retained the previous database. The bundle is not notarized. |
+| Dependency advisories and licenses | Passed | Live `npm audit`: 0. RustSec database comparison of 396 locked crates: 0. All licenses permissive. [Details](M0_VERIFICATION.md) |
 | Native widget and interaction trials | Partial | Widgets synchronized in both directions in WKWebView. Both grid and both board candidates rendered. Both grids rendered at 1024 and 1440 px with each sidebar state. Native pan samples and partial first-frame measurements are recorded in the verification guide. Full keyboard, accessibility and geometry readback remain open. |
 
 ## Known limitations and open questions
@@ -42,7 +43,7 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Release validation still includes the physical offline check and the remaining accessibility and interaction checks.
 - Mockups are visual references, not screenshots of an implemented app. Illustrative data must not seed production automatically.
 - Global capture/reminders when the app is quit are not promised; platform spike required.
-- Dependency versions are locked. The full license/advisory review, board and grid choice, recurrence details and integration providers remain open.
+- Dependency versions are locked and reviewed. Board and grid choice (proposed ADR-024/025), recurrence details and integration providers remain open.
 - No actual user data imported; use synthetic fixtures.
 
 ## Session log (append; newest last)
@@ -105,6 +106,14 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 
 - The user built the standard Tauri smoke bundle in Terminal. Its ad hoc signature verified; notarization was skipped. Launched it, saved Dark and confirmed the selection after quit and relaunch.
 - M0 remains partial: physical offline operation, remaining layout and accessibility acceptance, engine decisions and current dependency advisories are open. No application code changed in this session.
+
+### 2026-12-15 · M0 gate continuation · main
+
+- Lead agent only; no subagents. The remaining M0 work is manual native acceptance and approval, which is sequential and not parallelizable.
+- Re-ran checks: `npm run typecheck`, `npm run test -- --run` (12 passed), `npm run build`, rustfmt, strict Clippy and `cargo test --all-features` (15 passed).
+- Closed the toolchain item: live npm audit 0 vulnerabilities; RustSec comparison of 396 crates 0 advisories; licenses permissive.
+- Proposed ADR-024 (CSS Grid dashboard) and ADR-025 (React Flow board) from recorded trial evidence. Both await user approval.
+- No application code or schema changed. M0 stays partial. Next: physical offline check, exact-width keyboard/VoiceOver checks, DOM first-frame timing, then approve ADR-024/025 and start M1.
 
 ### Session template
 - Date / agent / branch / commit:

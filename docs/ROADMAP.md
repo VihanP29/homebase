@@ -16,7 +16,7 @@ At each milestone deliver the applicable widgets (§§4, 19, 21), capture destin
 
 Dependencies include [AGENTS.MD](../AGENTS.MD), the master brief and supplied visual references. See the [ordered M0 plan and acceptance tests](M0_PLAN.md). M0 implementation is approved and partial. See [current evidence and manual tests](M0_VERIFICATION.md).
 
-- [ ] Finish toolchain verification, resolve packages, check licenses and advisories, record locks and validate the target build. Repository inspection and upstream review are documented.
+- [x] Finish toolchain verification, resolve packages, check licenses and advisories, record locks and validate the target build. Repository inspection and upstream review are documented. Live npm audit and a RustSec database comparison of all 396 locked crates found no advisories on 2026-12-15; all licenses are permissive.
 - [x] Scaffold shell with sidebar/navigation, theme tokens, component gallery; build and launch desktop app.
 - [x] SQLite setup, app/dev/test paths, ordered migrations, typed Rust commands/errors, repository test fixture.
 - [x] Configurable activity recording, private defaults, transaction and rollback tests, post-commit invalidation. Prove persistent theme changes with a real Settings screen.
@@ -25,7 +25,7 @@ Dependencies include [AGENTS.MD](../AGENTS.MD), the master brief and supplied vi
 
 Gate: packaged offline settings save, restart and restore, migration and failure tests, keyboard and UI states, shared widget updates and recorded interaction trials all pass the M0 plan. Approve architectural choices before M1.
 
-Source for the shell, database, commands, widgets and recovery harness is in place. The M0 checkboxes track verified completion. Both lockfiles, frontend and Rust checks, native build and standard Tauri packaging passed. Packaged smoke launch, Settings restart, recovery and synchronized widgets were verified. Physical offline acceptance, the remaining manual accessibility and layout comparison, and registry advisory checks are open.
+Source for the shell, database, commands, widgets and recovery harness is in place. The M0 checkboxes track verified completion. Both lockfiles, frontend and Rust checks, native build and standard Tauri packaging passed. Packaged smoke launch, Settings restart, recovery and synchronized widgets were verified. Registry advisory and license checks passed. Physical offline acceptance, the remaining manual accessibility and layout comparison, and approval of the proposed engine ADRs (ADR-024, ADR-025) are open.
 
 ## M1 — Capture, tasks and home (first usable release)
 
