@@ -15,7 +15,7 @@
 |---|---|---|
 | M0 Foundation | Partial | Frontend, Rust, packaging, smoke, advisory and license checks passed. Physical offline use, remaining interaction/accessibility checks are open. ADR-016–025 approved 2026-12-15. |
 | M1 Capture/tasks/home | Approved | All M1 slices are in source on `main` (`18f41e0`). 89 frontend and 81 Rust tests pass, including the end-to-end gate test. Native desktop UI verification of the workflows is still pending. |
-| M2 Planner/calendar | In progress | Baseline `a6654e3`: time semantics (jiff, DST tests), shared time blocks (009, `schedule`), routes, notification plugin. Agents E (calendar), F (planner) and G (recurrence and reminders) are working in worktrees per the [M2 plan](M2_PLAN.md). |
+| M2 Planner/calendar | In progress | Baseline `a6654e3`: time semantics (jiff, DST tests), shared time blocks (009, `schedule`), routes, notification plugin. Agents E (calendar), F (planner) and G (recurrence and reminders) are working in worktrees per the [M2 plan](M2_PLAN.md). To resume after an interruption, see [M2_HANDOFF](M2_HANDOFF.md). |
 | M3 Projects/boards | Planned | Canvas spike required |
 | M4 Learning/discovery | Planned | Library, Explore, Free-Time, rediscovery |
 | M5 Reflection/history | Planned | Journal, timeline, review, goals/habits |
