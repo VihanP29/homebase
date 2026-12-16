@@ -31,15 +31,15 @@ Source for the shell, database, commands, widgets and recovery harness is in pla
 
 Depends on M0. Implement a minimal persistent task first, then render it in task screen and home; add complexity after synchronization works.
 
-Implemented in source (2026-12-16); native UI verification pending. Slice 1 (2026-12-15) delivered persistent tasks. The remaining slices were built in parallel from baseline `adbcbdd` under the [M1 execution plan](M1_PLAN.md) and integrated on `main`. Every item below is in source with passing automated tests, and an end-to-end gate test (`src-tauri/tests/m1_gate.rs`) passes. The checkboxes stay open until the workflows are verified in the desktop app (see PROGRESS).
+Approved by the user on 2026-12-16. Implemented in source. Slice 1 (2026-12-15) delivered persistent tasks. The remaining slices were built in parallel from baseline `adbcbdd` under the [M1 execution plan](M1_PLAN.md) and integrated on `main`. Every item below is in source with passing automated tests, and an end-to-end gate test (`src-tauri/tests/m1_gate.rs`) passes. The user approved the milestone. Results of the manual desktop check were not recorded in the agent session.
 
-- [ ] Areas, lists and tasks CRUD; categories/classes, status, optional due/planned dates, priority, subtasks, dependencies, tags, duplication, quick postponement and applicable links; archive/delete and history.
-- [ ] Today, Tomorrow, Upcoming, All, area/list, Someday, Completed, task Kanban view; inline creation/completion, bulk move/reschedule, inspector, filters and keyboard alternative.
-- [ ] Task completion transaction with durable transition history and activity when enabled; idempotent retries and reopen behavior.
-- [ ] Integrate the M0 registry with persisted sidebar order, configurable task list, priority tasks, Today focus, deadlines, quick links and notes; resize/reorder/duplicate/remove/configure; persist layout; narrow-window behavior.
-- [ ] Universal Quick Capture window + configurable native shortcut; raw offline capture, files and images with managed storage and verified backup, explicit paste and file import, Inbox tagging, bulk classification, source/date filters, conversion, duplicate handling and archive. Support tasks and standalone notes first. Extend routing as domains arrive.
-- [ ] Local command palette and FTS search for implemented entities; privacy-aware previews.
-- [ ] Backup and restore verified with populated tasks/layout and synthetic captures.
+- [x] Areas, lists and tasks CRUD; categories/classes, status, optional due/planned dates, priority, subtasks, dependencies, tags, duplication, quick postponement and applicable links; archive/delete and history.
+- [x] Today, Tomorrow, Upcoming, All, area/list, Someday, Completed, task Kanban view; inline creation/completion, bulk move/reschedule, inspector, filters and keyboard alternative.
+- [x] Task completion transaction with durable transition history and activity when enabled; idempotent retries and reopen behavior.
+- [x] Integrate the M0 registry with persisted sidebar order, configurable task list, priority tasks, Today focus, deadlines, quick links and notes; resize/reorder/duplicate/remove/configure; persist layout; narrow-window behavior.
+- [x] Universal Quick Capture window + configurable native shortcut; raw offline capture, files and images with managed storage and verified backup, explicit paste and file import, Inbox tagging, bulk classification, source/date filters, conversion, duplicate handling and archive. Support tasks and standalone notes first. Extend routing as domains arrive.
+- [x] Local command palette and FTS search for implemented entities; privacy-aware previews.
+- [x] Backup and restore verified with populated tasks/layout and synthetic captures.
 
 Gate: create categorized task via global capture, route to list, display in two widgets, complete in one, see both update, restart and restore. A user can run this as daily task manager.
 

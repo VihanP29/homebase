@@ -1,6 +1,6 @@
 # Homebase — Development progress
 
-**2026-12-16 · M1 implemented in source, desktop UI verification pending.** [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
+**2026-12-16 · M1 approved by the user; M2 started.** [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
 
 ## Current checkpoint
 
@@ -14,7 +14,7 @@
 | Milestone | Status | Evidence / notes |
 |---|---|---|
 | M0 Foundation | Partial | Frontend, Rust, packaging, smoke, advisory and license checks passed. Physical offline use, remaining interaction/accessibility checks are open. ADR-016–025 approved 2026-12-15. |
-| M1 Capture/tasks/home | Partial | All M1 slices are in source on `main` (`18f41e0`). 89 frontend and 81 Rust tests pass, including the end-to-end gate test. Native desktop UI verification of the workflows is still pending. |
+| M1 Capture/tasks/home | Approved | All M1 slices are in source on `main` (`18f41e0`). 89 frontend and 81 Rust tests pass, including the end-to-end gate test. Native desktop UI verification of the workflows is still pending. |
 | M2 Planner/calendar | Planned | Depends on M1 |
 | M3 Projects/boards | Planned | Canvas spike required |
 | M4 Learning/discovery | Planned | Library, Explore, Free-Time, rediscovery |
@@ -145,6 +145,10 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
   8. Settings → Backups: Back up now. Reopen the task. Restore the backup and confirm it is completed again.
   9. Also check dark theme, 1024 px width and keyboard-only use of Customize and Kanban.
 - Next: run the manual check and fix what it finds, then tick the M1 boxes. M2 starts only after approval.
+
+### 2026-12-16 · M1 approval · main
+
+- The user approved M1 and asked to begin M2. The manual desktop check results were not shared in the session. Any issues it finds will be fixed as M1 follow-ups.
 
 ### Session template
 - Date / agent / branch / commit:
