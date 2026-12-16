@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { mutationOptions, queryOptions, type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { CommandError, NewTask, StatusChange, Task, TaskArchive, TaskEdit, TaskOverview } from '../../lib/contracts'
+import type { ArchivedTasks, CommandError, NewTask, StageChange, StatusChange, Task, TaskArchive, TaskEdit, TaskOverview, Transition } from '../../lib/contracts'
 import { listenForChange, taskClient } from '../../lib/native'
 import { localReadOptions, localWriteOptions } from '../settings/query'
 import { localDate } from './views'
 
 export const tasksKey = ['tasks'] as const
+/** Under `tasksKey`, so every tasks invalidation also refreshes these. */
+export const archivedKey = ['tasks', 'archived'] as const
+export const historyKey = (id: string) => ['tasks', 'history', id] as const
 
 /** Merge a confirmed task into the overview, never regressing to an older revision. */
 export function mergeTask(overview: TaskOverview | undefined, task: Task): TaskOverview | undefined {
@@ -52,7 +55,52 @@ export function statusOptions(client: QueryClient) {
   })
 }
 
+/** Kanban stage moves are reversible: optimistic with rollback and refetch. */
+export function stageOptions(client: QueryClient) {
+  return mutationOptions<Task, CommandError, StageChange, { previous?: TaskOverview }>({
+    ...localWriteOptions,
+    mutationFn: taskClient.setStage,
+    onMutate: async change => {
+      await client.cancelQueries({ queryKey: tasksKey })
+      const previous = client.getQueryData<TaskOverview>(tasksKey)
+      client.setQueryData<TaskOverview>(tasksKey, current => current && {
+        ...current,
+        tasks: current.tasks.map(task => task.id === change.id ? { ...task, stage: change.stage } : task),
+      })
+      return { previous }
+    },
+    onError: (_error, _change, context) => {
+      if (context?.previous) client.setQueryData(tasksKey, context.previous)
+    },
+    ...confirm(client),
+  })
+}
+
 export const useTasks = () => useQuery(tasksReadOptions())
+
+export const useArchivedTasks = () =>
+  useQuery<ArchivedTasks, CommandError>({ ...localReadOptions, queryKey: archivedKey, queryFn: taskClient.archived })
+
+export const useTaskHistory = (id: string) =>
+  useQuery<Transition[], CommandError>({ ...localReadOptions, queryKey: historyKey(id), queryFn: () => taskClient.history(id) })
+
+export const useTaskStage = () => useMutation(stageOptions(useQueryClient()))
+
+/** A write that returns a task: merged on success, always reconciled. */
+export function useTaskMutation<V>(mutationFn: (value: V) => Promise<Task>) {
+  const client = useQueryClient()
+  return useMutation<Task, CommandError, V>({ ...localWriteOptions, mutationFn, ...confirm(client) })
+}
+
+/** Any other task-scope write (areas, lists, selections, relations): reconciled by refetch. */
+export function useTasksWrite<V, T = unknown>(mutationFn: (value: V) => Promise<T>) {
+  const client = useQueryClient()
+  return useMutation<T, CommandError, V>({
+    ...localWriteOptions,
+    mutationFn,
+    onSettled: () => client.invalidateQueries({ queryKey: tasksKey }),
+  })
+}
 
 export function useCreateTask() {
   const client = useQueryClient()
