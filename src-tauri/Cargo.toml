@@ -7,7 +7,7 @@ default-run = "homebase"
 
 [features]
 default = ["desktop"]
-desktop = ["dep:tauri", "dep:tauri-build", "dep:tokio"]
+desktop = ["dep:tauri", "dep:tauri-build", "dep:tokio", "dep:tauri-plugin-global-shortcut"]
 custom-protocol = ["desktop", "tauri/custom-protocol"]
 recovery-harness = []
 
@@ -23,6 +23,7 @@ tempfile = "3"
 uuid = { version = "1", features = ["v4"] }
 tauri = { version = "2", optional = true , features = [] }
 tokio = { version = "1", features = ["sync"], optional = true }
+tauri-plugin-global-shortcut = { version = "2", optional = true }
 
 [[bin]]
 name = "homebase"

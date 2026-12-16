@@ -1,0 +1,16 @@
+/* Owner: Agent B. Notes workspace and note widget. Existing tokens only. */
+.notes-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.notes-layout.with-inspector { grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); }
+.note-row { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-top: 1px solid var(--border); }
+.note-row:first-child { border-top: 0; }
+.note-row.selected { background: var(--accent-tint); }
+.note-open { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; background: none; border: 0; padding: 4px 0; color: inherit; font: inherit; }
+.note-row-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-snippet { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-editor { display: grid; gap: 14px; align-content: start; max-height: calc(100dvh - 140px); overflow: auto; }
+.note-fields { display: grid; gap: 12px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.note-body { resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.55; }
+.note-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; margin: 0; max-height: 240px; overflow: auto; }
+.note-widget { display: grid; gap: 8px; }
+.note-widget textarea { width: 100%; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+@media (max-width: 900px) { .notes-layout.with-inspector { grid-template-columns: minmax(0, 1fr); } }
