@@ -16,6 +16,7 @@
   --on-accent: #ffffff;
   --accent-tint: #e1ede3;
   --danger: #b53839;
+  --warning: #94600d;
   --focus: #386b9c;
 }
 
@@ -33,6 +34,7 @@
   --on-accent: #191b1e;
   --accent-tint: #31483d;
   --danger: #ffabab;
+  --warning: #e6bf76;
   --focus: #98c6ff;
 }
 
@@ -51,6 +53,8 @@
     --on-accent: #191b1e;
     --accent-tint: #31483d;
     --danger: #ffabab;
+    --warning: #e6bf76;
+  --warning: #e6bf76;
     --focus: #98c6ff;
   }
 }
@@ -198,3 +202,15 @@ button.task-title:hover { text-decoration: underline; text-decoration-color: var
   .tasks-layout.with-inspector { grid-template-columns: minmax(0, 1fr); }
   .inspector { position: static; }
 }
+
+/* Settings · Backups (lead) */
+.page-column > .card + .card, .page-column > form + .card { margin-top: 16px; }
+.backup-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; }
+.backup-list li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 10px; border-radius: 8px; background: var(--surface-muted); font-variant-numeric: tabular-nums;
+}
+.warning-text { color: var(--warning); }
+.confirm-dialog { max-width: 440px; color: var(--text); }
+.confirm-dialog::backdrop { background: rgb(0 0 0 / .35); }
+.confirm-dialog h2 { margin-top: 0; font-size: 1.05rem; }

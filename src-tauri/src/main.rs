@@ -1,7 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::{
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{
         mpsc::{self, SyncSender, TrySendError},
         Mutex,
@@ -23,7 +23,18 @@ use tauri::{
 };
 use tokio::sync::oneshot;
 
-type Job = Box<dyn FnOnce(Result<&mut Connection>) + Send>;
+/// The worker's open profile: the only connection plus the profile lock.
+pub(crate) type Opened = (Connection, Profile);
+type Job = Box<dyn FnOnce(&Path, &mut Option<Opened>) + Send>;
+
+fn open_profile(root: &Path, active: &mut Option<Opened>) -> Result<()> {
+    if active.is_none() {
+        let profile = Profile::lock(root)?;
+        let connection = profile.open()?;
+        *active = Some((connection, profile));
+    }
+    Ok(())
+}
 
 pub(crate) struct DatabaseWorker {
     sender: Mutex<Option<SyncSender<Job>>>,
@@ -38,20 +49,7 @@ impl DatabaseWorker {
             .spawn(move || {
                 let mut active = None;
                 for job in receiver {
-                    if let Some((db, _)) = &mut active {
-                        job(Ok(db));
-                        continue;
-                    }
-                    match Profile::lock(&root).and_then(|profile| {
-                        let connection = profile.open()?;
-                        Ok((connection, profile))
-                    }) {
-                        Ok(opened) => {
-                            let (db, _) = active.insert(opened);
-                            job(Ok(db));
-                        }
-                        Err(error) => job(Err(error)),
-                    }
+                    job(&root, &mut active);
                 }
             })?;
         Ok(Self {
@@ -60,27 +58,55 @@ impl DatabaseWorker {
         })
     }
 
+    fn submit<T: Send + 'static>(
+        &self,
+        job: impl FnOnce(&Path, &mut Option<Opened>) -> Result<T> + Send + 'static,
+    ) -> Result<oneshot::Receiver<Result<T>>> {
+        let (send, receive) = oneshot::channel();
+        let sender = self
+            .sender
+            .lock()
+            .map_err(|_| AppError::new(ErrorCode::Unexpected))?;
+        sender
+            .as_ref()
+            .ok_or(AppError::new(ErrorCode::Unavailable))?
+            .try_send(Box::new(move |root, active| {
+                let _ = send.send(job(root, active));
+            }))
+            .map_err(|error| match error {
+                TrySendError::Full(_) => AppError::busy(),
+                TrySendError::Disconnected(_) => AppError::new(ErrorCode::Unavailable),
+            })?;
+        Ok(receive)
+    }
+
+    /// Runs a use case on the profile's connection, opening it on first use.
     pub(crate) async fn call<T: Send + 'static>(
         &self,
         query: impl FnOnce(&mut Connection) -> Result<T> + Send + 'static,
     ) -> Result<T> {
-        let (send, receive) = oneshot::channel();
-        {
-            let sender = self
-                .sender
-                .lock()
-                .map_err(|_| AppError::new(ErrorCode::Unexpected))?;
-            sender
-                .as_ref()
-                .ok_or(AppError::new(ErrorCode::Unavailable))?
-                .try_send(Box::new(move |connection| {
-                    let _ = send.send(connection.and_then(query));
-                }))
-                .map_err(|error| match error {
-                    TrySendError::Full(_) => AppError::busy(),
-                    TrySendError::Disconnected(_) => AppError::new(ErrorCode::Unavailable),
-                })?;
-        }
+        let receive = self.submit(move |root, active| {
+            open_profile(root, active)?;
+            let (connection, _) = active
+                .as_mut()
+                .ok_or(AppError::new(ErrorCode::Unavailable))?;
+            query(connection)
+        })?;
+        receive
+            .await
+            .map_err(|_| AppError::new(ErrorCode::Unavailable))?
+    }
+
+    /// Exclusive profile maintenance (backup restore). The job may close and
+    /// must leave `active` reopened or empty; the next call reopens it.
+    pub(crate) async fn maintain<T: Send + 'static>(
+        &self,
+        job: impl FnOnce(&Path, &mut Option<Opened>) -> Result<T> + Send + 'static,
+    ) -> Result<T> {
+        let receive = self.submit(move |root, active| {
+            open_profile(root, active)?;
+            job(root, active)
+        })?;
         receive
             .await
             .map_err(|_| AppError::new(ErrorCode::Unavailable))?
@@ -243,6 +269,11 @@ fn main() {
             get_settings,
             update_settings,
             open_external_url,
+            // Lead (backup and restore)
+            commands::data::list_backups,
+            commands::data::create_backup,
+            commands::data::restore_backup,
+            commands::data::reveal_backups,
             // Agent A (tasks)
             commands::tasks::get_tasks,
             commands::tasks::create_task,

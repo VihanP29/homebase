@@ -16,7 +16,11 @@ use crate::{
 };
 
 const MANIFEST_NAME: &str = "manifest.json";
-const MAX_MANIFEST: u64 = 4096;
+// Format 2 lists every managed attachment, so it can exceed the M0 size.
+const MAX_MANIFEST: u64 = 4 * 1024 * 1024;
+pub const ATTACHMENTS_DIR: &str = "attachments";
+const MAX_ATTACHMENT: u64 = 64 * 1024 * 1024;
+const BACKUP_KINDS: &[&str] = &["snapshot", "upgrade", "manual", "pre-restore"];
 // The M0 harness handles a single synthetic SQLite database.
 const MAX_DATABASE: u64 = 256 * 1024 * 1024;
 
@@ -29,6 +33,35 @@ struct Manifest {
     database: String,
     bytes: u64,
     sha256: String,
+    /// Managed files referenced by the database at snapshot time (format 2).
+    #[serde(default)]
+    attachments: Vec<FileEntry>,
+    /// Referenced files that were absent or damaged when the snapshot ran.
+    #[serde(default)]
+    missing_attachments: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct FileEntry {
+    path: String,
+    bytes: u64,
+    sha256: String,
+}
+
+/// A backup as listed in Settings. `id` is the directory name inside the
+/// profile's `backups/` folder; the webview never supplies a path.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BackupInfo {
+    pub id: String,
+    pub kind: String,
+    pub created_at_ms: u64,
+    pub schema_version: u32,
+    pub bytes: u64,
+    pub attachments: u32,
+    pub attachment_bytes: u64,
+    pub missing_attachments: u32,
 }
 
 fn sync_directory(path: &Path) -> Result<()> {
@@ -45,7 +78,11 @@ fn regular_file(path: &Path, limit: u64) -> Result<u64> {
 }
 
 fn checksum(path: &Path) -> Result<String> {
-    let mut reader = File::open(path)?.take(MAX_DATABASE + 1);
+    checksum_limited(path, MAX_DATABASE)
+}
+
+fn checksum_limited(path: &Path, limit: u64) -> Result<String> {
+    let mut reader = File::open(path)?.take(limit + 1);
     let mut hasher = Sha256::new();
     let mut buffer = [0; 16 * 1024];
     let mut bytes = 0;
@@ -57,7 +94,7 @@ fn checksum(path: &Path) -> Result<String> {
         bytes += read as u64;
         hasher.update(&buffer[..read]);
     }
-    if bytes > MAX_DATABASE {
+    if bytes > limit {
         return Err(AppError::new(ErrorCode::Unavailable));
     }
     Ok(format!("{:x}", hasher.finalize()))
@@ -76,18 +113,24 @@ pub(crate) fn snapshot(source: &Connection, directory: &Path, kind: &str) -> Res
     }
     db::validate_integrity(&destination)?;
     let version = db::schema_version(&destination)?;
+    // Enumerate from the snapshot itself so files and records match.
+    let referenced = referenced_attachments(&destination)?;
     drop(destination);
     File::open(&file)?.sync_all()?;
+    let (attachments, missing_attachments) =
+        copy_attachments(source_root(source)?, staging.path(), referenced)?;
     let elapsed = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or(Duration::ZERO);
     let manifest = Manifest {
-        format: 1,
+        format: 2,
         schema_version: version,
         created_at_ms: elapsed.as_millis() as u64,
         database: DATABASE_NAME.to_owned(),
         bytes: regular_file(&file, MAX_DATABASE)?,
         sha256: checksum(&file)?,
+        attachments,
+        missing_attachments,
     };
     let mut output = File::create(staging.path().join(MANIFEST_NAME))?;
     output.write_all(&serde_json::to_vec_pretty(&manifest)?)?;
@@ -100,6 +143,235 @@ pub(crate) fn snapshot(source: &Connection, directory: &Path, kind: &str) -> Res
         sync_directory(parent)?;
     }
     Ok(target)
+}
+
+/// Accepts only flat opaque names (no separators, no dot segments).
+fn safe_attachment_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 80
+        && !name.starts_with('.')
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'.' || b == b'_')
+}
+
+fn source_root(connection: &Connection) -> Result<PathBuf> {
+    connection
+        .path()
+        .and_then(|path| Path::new(path).parent().map(Path::to_path_buf))
+        .ok_or(AppError::new(ErrorCode::Unavailable))
+}
+
+/// `(relative_path, byte_size, sha256)` for every managed attachment row.
+/// Profiles from before migration 006 have none.
+fn referenced_attachments(connection: &Connection) -> Result<Vec<FileEntry>> {
+    let exists: bool = connection.query_row(
+        "SELECT EXISTS (SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'attachments')",
+        [],
+        |row| row.get(0),
+    )?;
+    if !exists {
+        return Ok(Vec::new());
+    }
+    let mut statement = connection.prepare(
+        "SELECT relative_path, byte_size, sha256 FROM attachments ORDER BY relative_path",
+    )?;
+    let rows = statement
+        .query_map([], |row| {
+            Ok(FileEntry {
+                path: row.get(0)?,
+                bytes: u64::try_from(row.get::<_, i64>(1)?).unwrap_or(u64::MAX),
+                sha256: row.get(2)?,
+            })
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    if rows.iter().any(|entry| !safe_attachment_name(&entry.path)) {
+        return Err(AppError::new(ErrorCode::Unavailable));
+    }
+    Ok(rows)
+}
+
+fn verified(path: &Path, entry: &FileEntry) -> Result<bool> {
+    match fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.is_file() && metadata.len() == entry.bytes => {
+            Ok(checksum_limited(path, MAX_ATTACHMENT)? == entry.sha256)
+        }
+        Ok(_) => Ok(false),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error.into()),
+    }
+}
+
+/// Copies referenced files into the staged backup, verifying each against its
+/// record. A missing or damaged file is listed instead of failing every backup.
+fn copy_attachments(
+    root: PathBuf,
+    staging: &Path,
+    referenced: Vec<FileEntry>,
+) -> Result<(Vec<FileEntry>, Vec<String>)> {
+    let (mut copied, mut missing) = (Vec::new(), Vec::new());
+    if referenced.is_empty() {
+        return Ok((copied, missing));
+    }
+    let target = staging.join(ATTACHMENTS_DIR);
+    fs::create_dir_all(&target)?;
+    for entry in referenced {
+        let source = root.join(ATTACHMENTS_DIR).join(&entry.path);
+        if entry.bytes > MAX_ATTACHMENT || !verified(&source, &entry)? {
+            missing.push(entry.path);
+            continue;
+        }
+        let destination = target.join(&entry.path);
+        fs::copy(&source, &destination)?;
+        File::open(&destination)?.sync_all()?;
+        if !verified(&destination, &entry)? {
+            return Err(AppError::new(ErrorCode::Unavailable));
+        }
+        copied.push(entry);
+    }
+    sync_directory(&target)?;
+    Ok((copied, missing))
+}
+
+/// Installs a backup's files into the live attachment folder before the
+/// database swap, so every restored record finds its file. Files are immutable
+/// and named by opaque id: an existing file must match, nothing is deleted.
+fn install_attachments(profile: &Profile, backup: &Path, manifest: &Manifest) -> Result<()> {
+    if manifest.attachments.is_empty() {
+        return Ok(());
+    }
+    let live = profile.root().join(ATTACHMENTS_DIR);
+    fs::create_dir_all(&live)?;
+    for entry in &manifest.attachments {
+        let source = backup.join(ATTACHMENTS_DIR).join(&entry.path);
+        if !safe_attachment_name(&entry.path) || !verified(&source, entry)? {
+            return Err(AppError::new(ErrorCode::Unavailable));
+        }
+    }
+    for entry in &manifest.attachments {
+        let destination = live.join(&entry.path);
+        if destination.try_exists()? {
+            if verified(&destination, entry)? {
+                continue;
+            }
+            return Err(AppError::new(ErrorCode::Conflict));
+        }
+        let mut staged = tempfile::NamedTempFile::new_in(&live)?;
+        std::io::copy(
+            &mut File::open(backup.join(ATTACHMENTS_DIR).join(&entry.path))?,
+            staged.as_file_mut(),
+        )?;
+        staged.as_file().sync_all()?;
+        staged
+            .persist_noclobber(&destination)
+            .map_err(|error| error.error)?;
+    }
+    sync_directory(&live)
+}
+
+fn read_manifest(backup: &Path) -> Result<Manifest> {
+    let manifest_path = backup.join(MANIFEST_NAME);
+    regular_file(&manifest_path, MAX_MANIFEST)?;
+    let manifest: Manifest =
+        serde_json::from_reader(File::open(manifest_path)?.take(MAX_MANIFEST + 1))?;
+    let paths_safe = manifest
+        .attachments
+        .iter()
+        .all(|entry| safe_attachment_name(&entry.path) && entry.bytes <= MAX_ATTACHMENT);
+    if !matches!(manifest.format, 1 | 2)
+        || !(1..=SCHEMA_VERSION).contains(&manifest.schema_version)
+        || manifest.database != DATABASE_NAME
+        || manifest.bytes > MAX_DATABASE
+        || !paths_safe
+    {
+        return Err(AppError::new(ErrorCode::Unavailable));
+    }
+    Ok(manifest)
+}
+
+fn info(id: String, manifest: &Manifest) -> BackupInfo {
+    BackupInfo {
+        kind: backup_kind(&id).unwrap_or("snapshot").to_owned(),
+        created_at_ms: manifest.created_at_ms,
+        schema_version: manifest.schema_version,
+        bytes: manifest.bytes,
+        attachments: manifest.attachments.len() as u32,
+        attachment_bytes: manifest.attachments.iter().map(|entry| entry.bytes).sum(),
+        missing_attachments: manifest.missing_attachments.len() as u32,
+        id,
+    }
+}
+
+/// Creates a user-requested backup of the open profile (database + files).
+pub fn create_backup(connection: &Connection, root: &Path) -> Result<BackupInfo> {
+    let path = snapshot(connection, &root.join("backups"), "manual")?;
+    let id = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .ok_or(AppError::new(ErrorCode::Unexpected))?
+        .to_owned();
+    Ok(info(id, &read_manifest(&path)?))
+}
+
+/// Readable backups, newest first. Unreadable folders are skipped.
+pub fn list_backups(root: &Path) -> Result<Vec<BackupInfo>> {
+    let directory = root.join("backups");
+    let entries = match fs::read_dir(&directory) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(error.into()),
+    };
+    let mut backups = Vec::new();
+    for entry in entries {
+        let entry = entry?;
+        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
+            continue;
+        };
+        if !entry.file_type()?.is_dir() || backup_kind(&name).is_none() {
+            continue;
+        }
+        if let Ok(manifest) = read_manifest(&entry.path()) {
+            backups.push(info(name, &manifest));
+        }
+    }
+    backups.sort_by(|a, b| b.created_at_ms.cmp(&a.created_at_ms).then(a.id.cmp(&b.id)));
+    Ok(backups)
+}
+
+/// `{kind}-{uuid}` folder names written by `snapshot`.
+fn backup_kind(id: &str) -> Option<&'static str> {
+    BACKUP_KINDS.iter().copied().find(|kind| {
+        id.strip_prefix(kind)
+            .and_then(|rest| rest.strip_prefix('-'))
+            .and_then(|uuid| Uuid::parse_str(uuid).ok().map(|parsed| (parsed, uuid)))
+            .is_some_and(|(parsed, uuid)| parsed.hyphenated().to_string() == uuid)
+    })
+}
+
+/// Resolves a listed backup id to its folder, rejecting anything else.
+pub fn backup_path(root: &Path, id: &str) -> Result<PathBuf> {
+    if backup_kind(id).is_none() {
+        return Err(AppError::validation("id"));
+    }
+    let path = root.join("backups").join(id);
+    if !fs::symlink_metadata(&path)
+        .map(|metadata| metadata.is_dir())
+        .unwrap_or(false)
+    {
+        return Err(AppError::new(ErrorCode::NotFound));
+    }
+    Ok(path)
+}
+
+/// In-app restore. The caller holds the profile lock and hands over its only
+/// connection. The current state is saved as a `pre-restore` backup first.
+/// The caller reopens the profile afterwards whatever the result.
+pub fn restore_backup(profile: &Profile, current: Connection, id: &str) -> Result<()> {
+    let backup = backup_path(profile.root(), id)?;
+    read_manifest(&backup)?;
+    snapshot(&current, &profile.root().join("backups"), "pre-restore")?;
+    drop(current);
+    restore_profile(profile, &backup, true)
 }
 
 pub fn snapshot_profile(profile: &Profile) -> Result<PathBuf> {
@@ -140,17 +412,7 @@ fn restore_with_checkpoints(
     if !confirmed {
         return Err(AppError::new(ErrorCode::Permission));
     }
-    let manifest_path = backup.join(MANIFEST_NAME);
-    regular_file(&manifest_path, MAX_MANIFEST)?;
-    let manifest: Manifest =
-        serde_json::from_reader(File::open(manifest_path)?.take(MAX_MANIFEST + 1))?;
-    if manifest.format != 1
-        || !(1..=SCHEMA_VERSION).contains(&manifest.schema_version)
-        || manifest.database != DATABASE_NAME
-        || manifest.bytes > MAX_DATABASE
-    {
-        return Err(AppError::new(ErrorCode::Unavailable));
-    }
+    let manifest = read_manifest(backup)?;
 
     let source = backup.join(DATABASE_NAME);
     regular_file(&source, MAX_DATABASE)?;
@@ -169,6 +431,8 @@ fn restore_with_checkpoints(
         drop(connection);
         staging.as_file().sync_all()?;
     }
+
+    install_attachments(profile, backup, &manifest)?;
 
     // Reopen the active file first so SQLite resolves any hot rollback journal.
     // No restore proceeds over an unsupported or invalid active profile.
@@ -212,6 +476,101 @@ mod tests {
     use super::*;
     use crate::settings::{self, SettingsUpdate, Theme};
     use std::process::Command;
+
+    /// Stand-in for migration 006 so backup coverage is tested independently.
+    fn add_attachment(db: &Connection, root: &Path, name: &str, body: &[u8]) {
+        db.execute_batch(
+            "CREATE TABLE IF NOT EXISTS attachments (relative_path TEXT PRIMARY KEY, byte_size INTEGER, sha256 TEXT)",
+        )
+        .unwrap();
+        let directory = root.join(ATTACHMENTS_DIR);
+        fs::create_dir_all(&directory).unwrap();
+        fs::write(directory.join(name), body).unwrap();
+        let digest = format!("{:x}", Sha256::digest(body));
+        db.execute(
+            "INSERT INTO attachments VALUES (?1, ?2, ?3)",
+            rusqlite::params![name, body.len() as i64, digest],
+        )
+        .unwrap();
+    }
+
+    fn set_theme(db: &mut Connection, theme: Theme) {
+        let revision = settings::read(db).unwrap().revision;
+        settings::update(
+            db,
+            SettingsUpdate {
+                theme,
+                record_activity: false,
+                expected_revision: revision,
+            },
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn backup_includes_attachments_and_in_app_restore_reinstalls_them() {
+        let dir = tempfile::tempdir().unwrap();
+        let profile = Profile::lock(dir.path()).unwrap();
+        let mut db = profile.open().unwrap();
+        add_attachment(&db, profile.root(), "a1b2.png", b"synthetic image bytes");
+        set_theme(&mut db, Theme::Dark);
+        let backup = create_backup(&db, profile.root()).unwrap();
+        assert_eq!(
+            (
+                backup.kind.as_str(),
+                backup.attachments,
+                backup.missing_attachments
+            ),
+            ("manual", 1, 0)
+        );
+        assert_eq!(backup.attachment_bytes, 21);
+        assert_eq!(list_backups(profile.root()).unwrap(), vec![backup.clone()]);
+
+        // Later changes: the file disappears and the theme changes.
+        fs::remove_file(profile.root().join(ATTACHMENTS_DIR).join("a1b2.png")).unwrap();
+        set_theme(&mut db, Theme::Light);
+        restore_backup(&profile, db, &backup.id).unwrap();
+
+        let db = profile.open().unwrap();
+        assert_eq!(settings::read(&db).unwrap().preferences.theme, Theme::Dark);
+        assert_eq!(
+            fs::read(profile.root().join(ATTACHMENTS_DIR).join("a1b2.png")).unwrap(),
+            b"synthetic image bytes"
+        );
+        let kinds: Vec<_> = list_backups(profile.root())
+            .unwrap()
+            .into_iter()
+            .map(|info| info.kind)
+            .collect();
+        assert!(kinds.contains(&"pre-restore".to_owned()), "{kinds:?}");
+    }
+
+    #[test]
+    fn damaged_or_unsafe_backups_are_rejected_without_changing_the_profile() {
+        let dir = tempfile::tempdir().unwrap();
+        let profile = Profile::lock(dir.path()).unwrap();
+        let mut db = profile.open().unwrap();
+        add_attachment(&db, profile.root(), "file-1", b"one");
+        let backup = create_backup(&db, profile.root()).unwrap();
+        let folder = backup_path(profile.root(), &backup.id).unwrap();
+        fs::write(folder.join(ATTACHMENTS_DIR).join("file-1"), b"two").unwrap();
+        set_theme(&mut db, Theme::Light);
+        assert!(restore_backup(&profile, db, &backup.id).is_err());
+        let db = profile.open().unwrap();
+        assert_eq!(settings::read(&db).unwrap().preferences.theme, Theme::Light);
+
+        for id in ["../backups", "manual-nope", "manual-../../x", ""] {
+            assert!(backup_path(profile.root(), id).is_err(), "{id}");
+        }
+        // A missing live file is listed, not fatal.
+        fs::remove_file(profile.root().join(ATTACHMENTS_DIR).join("file-1")).unwrap();
+        let partial = create_backup(&db, profile.root()).unwrap();
+        assert_eq!((partial.attachments, partial.missing_attachments), (0, 1));
+        // A record that names a path outside the folder fails the backup.
+        db.execute("INSERT INTO attachments VALUES ('../escape', 1, 'x')", [])
+            .unwrap();
+        assert!(create_backup(&db, profile.root()).is_err());
+    }
 
     #[test]
     fn restore_interruption_child() {

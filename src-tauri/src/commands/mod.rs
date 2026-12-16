@@ -3,6 +3,7 @@
 //! worker and emits a change scope only after a commit.
 
 pub mod capture;
+pub mod data;
 pub mod layout;
 pub mod search;
 pub mod tasks;
