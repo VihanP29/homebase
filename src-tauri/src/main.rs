@@ -283,6 +283,7 @@ fn main() {
             // Agent B (capture)
             // Agent C (layout)
             // Agent D (search)
+            commands::search::search,
         ])
         .build(tauri::generate_context!())
         .expect("start Homebase");

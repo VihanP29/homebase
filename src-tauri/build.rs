@@ -14,6 +14,7 @@ fn main() {
             "edit_task",
             "set_task_status",
             "archive_task",
+            "search",
         ]),
     ))
     .expect("generate Homebase application permissions");

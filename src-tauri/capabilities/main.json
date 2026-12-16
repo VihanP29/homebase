@@ -15,6 +15,7 @@
     "allow-edit-task",
     "allow-set-task-status",
     "allow-archive-task",
+    "allow-search",
     "core:event:allow-listen",
     "core:event:allow-unlisten"
   ]
