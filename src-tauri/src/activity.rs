@@ -1,0 +1,141 @@
+use rusqlite::{params, Transaction};
+use uuid::Uuid;
+
+use crate::{settings, Result};
+
+/// Domain services opt into these typed events as they arrive.
+#[derive(Debug, Clone, Copy)]
+pub enum ActivityKind {
+    TaskCompleted,
+    #[cfg(test)]
+    FixtureCompleted,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Activity {
+    pub kind: ActivityKind,
+    pub entity_id: Uuid,
+    pub occurred_at_ms: i64,
+    pub operation_id: Option<Uuid>,
+}
+
+pub fn record(transaction: &Transaction<'_>, event: Activity) -> Result<bool> {
+    let (event_type, entity_type) = match event.kind {
+        ActivityKind::TaskCompleted => ("task.completed", "task"),
+        #[cfg(test)]
+        ActivityKind::FixtureCompleted => ("fixture.completed", "fixture"),
+    };
+    insert(
+        transaction,
+        event_type,
+        entity_type,
+        event.entity_id,
+        event.occurred_at_ms,
+        event.operation_id,
+    )
+}
+
+fn insert(
+    transaction: &Transaction<'_>,
+    event_type: &str,
+    entity_type: &str,
+    entity_id: Uuid,
+    occurred_at_ms: i64,
+    operation_id: Option<Uuid>,
+) -> Result<bool> {
+    if !settings::read(transaction)?.preferences.record_activity {
+        return Ok(false);
+    }
+    let inserted = transaction.execute(
+        "INSERT INTO activity_events (id, event_type, occurred_at, entity_type, entity_id, operation_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+         ON CONFLICT(event_type, operation_id) DO NOTHING",
+        params![
+            Uuid::new_v4().to_string(),
+            event_type,
+            occurred_at_ms,
+            entity_type,
+            entity_id.to_string(),
+            operation_id.map(|id| id.to_string())
+        ],
+    )?;
+    Ok(inserted == 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{
+        activity::{record, Activity, ActivityKind},
+        db::Profile,
+        settings::{self, SettingsUpdate, Theme},
+    };
+    use rusqlite::{params, Connection};
+    use uuid::Uuid;
+
+    #[test]
+    fn activity_is_private_transactional_optional_and_deduplicated() {
+        let temp = tempfile::tempdir().unwrap();
+        let profile = Profile::lock(temp.path()).unwrap();
+        let mut db = profile.open().unwrap();
+        db.execute("CREATE TEMP TABLE fixture (id TEXT PRIMARY KEY)", [])
+            .unwrap();
+        let event = Activity {
+            kind: ActivityKind::FixtureCompleted,
+            entity_id: Uuid::new_v4(),
+            occurred_at_ms: 1_800_000_000_000,
+            operation_id: Some(Uuid::new_v4()),
+        };
+        let count = |db: &Connection| -> i64 {
+            db.query_row("SELECT count(*) FROM activity_events", [], |row| row.get(0))
+                .unwrap()
+        };
+
+        let transaction = db.transaction().unwrap();
+        assert!(!record(&transaction, event).unwrap());
+        transaction.commit().unwrap();
+        assert_eq!(count(&db), 0);
+
+        settings::update(
+            &mut db,
+            SettingsUpdate {
+                theme: Theme::Dark,
+                record_activity: true,
+                expected_revision: 0,
+            },
+        )
+        .unwrap();
+        assert_eq!(count(&db), 0);
+        let transaction = db.transaction().unwrap();
+        transaction
+            .execute(
+                "INSERT INTO fixture VALUES (?1)",
+                params![event.entity_id.to_string()],
+            )
+            .unwrap();
+        assert!(record(&transaction, event).unwrap());
+        transaction.rollback().unwrap();
+        assert_eq!(count(&db), 0);
+        assert_eq!(
+            db.query_row("SELECT count(*) FROM fixture", [], |row| row
+                .get::<_, i64>(0))
+                .unwrap(),
+            0
+        );
+
+        let transaction = db.transaction().unwrap();
+        transaction
+            .execute(
+                "INSERT INTO fixture VALUES (?1)",
+                params![event.entity_id.to_string()],
+            )
+            .unwrap();
+        assert!(record(&transaction, event).unwrap());
+        assert!(!record(&transaction, event).unwrap());
+        transaction.commit().unwrap();
+        assert_eq!(count(&db), 1);
+        let privacy: String = db
+            .query_row("SELECT privacy FROM activity_events", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(privacy, "private");
+    }
+}

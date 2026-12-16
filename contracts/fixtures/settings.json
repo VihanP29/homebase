@@ -1,0 +1,12 @@
+{
+  "default": {"theme": "system", "recordActivity": false, "revision": 0},
+  "update": {"theme": "dark", "recordActivity": true, "expectedRevision": 0},
+  "updated": {"theme": "dark", "recordActivity": true, "revision": 1},
+  "conflict": {"code": "conflict", "retryable": false},
+  "invalidUpdates": [
+    {"theme": "blue", "recordActivity": false, "expectedRevision": 0},
+    {"theme": "system", "recordActivity": false, "expectedRevision": -1},
+    {"theme": "system", "recordActivity": false, "expectedRevision": 9007199254740992},
+    {"theme": "dark", "recordActivity": false, "expectedRevision": 0, "unexpected": true}
+  ]
+}

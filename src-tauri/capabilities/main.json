@@ -1,0 +1,11 @@
+{
+  "identifier": "main",
+  "description": "Local settings and change notifications for the main window.",
+  "windows": ["main"],
+  "permissions": [
+    "allow-get-settings",
+    "allow-update-settings",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
+}

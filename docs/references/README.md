@@ -1,6 +1,6 @@
 # Homebase UI reference library
 
-These are **static concept images**, not screenshots of implemented functionality. All mock image filenames follow `<feature_name>_mock_image.png`. Example dates, schedules, amounts, status counts and content are illustrative. Use DESIGN_SYSTEM.md and PRODUCT_BRIEF.md for authoritative behavior; do not reproduce invented data or inconsistent controls. Prefer the latest neutral, minimal, Milanote-inspired direction rather than the warmer physical-corkboard alternative.
+These are **static concept images**, not screenshots of implemented functionality. All mock image filenames follow `<feature_name>_mock_image.png`. Example dates, schedules, amounts, status counts and content are illustrative. Use DESIGN_SYSTEM.md and PROJECT_BRIEF.md for authoritative behavior; do not reproduce invented data or inconsistent controls. Prefer the latest neutral, minimal, Milanote-inspired direction rather than the warmer physical-corkboard alternative.
 
 ## Reference selection
 

@@ -1,0 +1,35 @@
+[package]
+name = "homebase"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+default-run = "homebase"
+
+[features]
+default = ["desktop"]
+desktop = ["dep:tauri", "dep:tauri-build", "dep:tokio"]
+custom-protocol = ["desktop", "tauri/custom-protocol"]
+recovery-harness = []
+
+[build-dependencies]
+tauri-build = { version = "2", optional = true , features = [] }
+
+[dependencies]
+rusqlite = { version = "0.44", features = ["bundled", "backup"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+uuid = { version = "1", features = ["v4"] }
+tauri = { version = "2", optional = true , features = [] }
+tokio = { version = "1", features = ["sync"], optional = true }
+
+[[bin]]
+name = "homebase"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[[bin]]
+name = "recovery"
+path = "src/bin/recovery.rs"
+required-features = ["recovery-harness"]

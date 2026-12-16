@@ -20,9 +20,12 @@ Implement semantic CSS variables and map components to them. Verify contrast in 
 | text-muted | #64686D | #B2B6BD |
 | border | #DEDFDB | #40454B |
 | accent | #386B58 | #9AC6AE |
+| on-accent | #FFFFFF | #191B1E |
 | danger | #B53839 | #FFABAB |
 | warning | #94600D | #E6BF76 |
 | focus | #386B9C | #98C6FF |
+
+Pair on-accent with accent (6.15:1 light, 9.09:1 dark). White on dark-theme accent yields only 1.90:1. Use primary text for tinted labels because muted text on the classes tint measures 4.48:1. Verify control boundaries separately from decorative borders.
 
 Category palette (light tints): classes #E9E3F6; personal #F7E6DB; career #E1EAF7; projects #E1EDE3; learning #E4EDF2; life admin #F4EBD4. Dark mode uses darker corresponding fills with high-contrast text. User-customizable labels/icons; never use color as the only distinction.
 
@@ -31,7 +34,7 @@ Typography: native system sans stack (SF where available); 12px metadata, 13–1
 ## 3. Desktop shell and navigation
 
 - Native title bar conventions, sidebar ~200–224px with collapsed rail, central content region, optional detail inspector ~320–380px. Test 1024px-wide compact mode and 1440px+ full workspace; don't hardcode screen dimensions. Overflow scrolls in workspace, not whole chrome.
-- Navigation groups: Home, Inbox, Tasks, Planner/Calendar, Projects, Learning/Explore/Free Time/Library, Journal/Timeline/Weekly Reset, Finances/Shopping/Goals & Habits, Settings. Collapse lower-frequency groups; user pins spaces.
+- Navigation groups: Home, Inbox, Tasks, Planner/Calendar, Projects, Learning/Explore/Free Time/Library, Journal/Timeline/Weekly Reset, Finances/Shopping/Goals & Habits, Settings. Give Planner and Calendar distinct routes. Collapse lower-frequency groups. Persist user order, custom spaces and board pins. Highlight the active route even where reference art shows a different selection (e.g. Inbox in dashboard customization). At compact widths use a collapsible rail and overlay inspector with focus return.
 - Global search/command palette available everywhere. Use configurable Cmd+K inside app; global capture shortcut configurable and conflict-aware. Standard back/forward and breadcrumbs inside nested boards. No destructive action on accidental click.
 - Toolbar patterns: workspace title, focused view tabs, compact filters, primary creation action, overflow actions. Persist user-selected view when appropriate.
 
@@ -54,7 +57,9 @@ Button (primary, secondary, ghost, danger), icon button, checkbox, radio, input,
 
 Default view = interact with content; edit layout via dedicated edit mode or drag handle. Dragging a widget must never accidentally complete a task. Keyboard move/resize alternatives. Snap grid with min/max dimensions; no overlap; adapt layout on narrower windows without destroying saved large-window positions. Show only useful content at compact size. Overflow opens expanded workspace, not clipped text. Widget menu: configure filters, resize, pin, duplicate view, reset, remove widget (not data). Support empty state with creation action; failed network shows cached content/time or explicit unavailable; never fake live data. Sensitive widgets can hide previews/amounts.
 
-Widget library: Today focus, area/list tasks, deadlines, itinerary, calendar, next project action, project milestones, learning resume, resource queue, free-time recommendation, rediscovery, inbox quick capture, journal, activity, weekly reset, habit, goal, weather, budget, bills, shopping, countdown, clocks, quick links, note, image, board shortcut, focus timer.
+Widget library ([brief](PROJECT_BRIEF.md) §§4, 19, 21, including configurable variants): priority tasks, weekly objectives, active projects, project activity, learning queue, recently accessed resources, personal reminders, saved places and activities, random resources, monthly spending, remaining budget, savings progress, category breakdown, subscriptions, custom filtered lists, Today focus, area/list tasks, deadlines, itinerary, calendar, next project action, project milestones, learning resume, resource queue, free-time recommendation, rediscovery, inbox quick capture, journal, activity, weekly reset, habit, goal, weather, budget, bills, shopping, countdown, clocks, quick links, note, image, board shortcut, focus timer.
+
+In Customize, keep a draft across gestures. Done commits the full layout with a revision check. Cancel restores the original. Preserve drafts on errors and ask before discarding unsaved changes. Share each widget configuration across breakpoints, with separate geometry.
 
 ## 6. Workspace specifications and reference map
 
@@ -69,7 +74,7 @@ References can be screen-specific or concept panels; review corresponding PNGs u
 | Inbox | Quick capture bar, compact unclassified queue, preview/metadata status, route to task/project/topic/resource/explore/shopping/journal, archive, bulk classify. |
 | Quick Capture | Floating compact command-style window, type/paste/drop, optional destination, Enter save, Esc close, clear success/error, no blocking network lookup. |
 | Projects | Card/list overview with active/planned/on-hold/completed filters, cover art, next action, meaningful progress, milestones, last activity. |
-| Project board | Pan/zoom dotted canvas, sidebar/breadcrumb, tool palette (note/task/link/image/sub-board/connector), live task widget, architecture sketch, milestone card, references, inspector, minimap optional. No mandatory fixed grid. |
+| Project board | Pan/zoom dotted canvas, sidebar/breadcrumb, tool palette (note/task/link/image/sub-board/connector), live task widget, Kanban columns, architecture sketch, milestone card, decisions, collection and topic references, inspector, minimap optional. No mandatory fixed grid. |
 | Learning | Topic cards, queue, continue card with last session/next step, paths and prerequisites, optional progress. Topic detail with notes/questions/resources/session history. |
 | Library | Search, collections, tags, media-type filters, thumbnail cards or list, source and duration, consumption state, project/topic links, open externally. |
 | Explore | Visual collections for books, places, hobbies, media, ideas. Save/dismiss/archive/experienced, no red overdue labels, optional location/cost/duration. |
@@ -100,8 +105,8 @@ WCAG 2.2 AA as target: meaningful labels, focus order, visible keyboard focus, c
 
 ## 10. Visual implementation workflow
 
-1. Build design tokens and a component gallery in dev mode before expanding screens.
-2. Implement shell + Home + task widget in one functioning slice with synthetic data.
+1. In M0 build tokens, the shell and Settings. Use the Tasks reference for density and the neutral Home reference for hierarchy. Exercise the widget registry with two views of one real preference in a clearly labeled development gallery. Keep synthetic fixtures and unfinished routes out of release builds.
+2. In M1 integrate Home and the task widget with real task commands using synthetic test records. Distinguish task Kanban from the M3 freeform board.
 3. Validate visually at representative window widths, dark mode, keyboard-only, empty/loaded/error states.
 4. Capture screenshots of actual app against mockups, log discrepancies and decisions.
 5. Reuse primitives and widget registry; do not create ad-hoc palettes per screen.

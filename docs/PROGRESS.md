@@ -1,20 +1,19 @@
 # Homebase — Development progress
 
-Status as of document creation: planning only. Existing AGENTS.md and PRODUCT_BRIEF.md reported by user; their local contents and application code have not been inspected. No implementation or test status has been verified. Do not treat generated documentation or mockups as implemented functionality.
+**2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
 
 ## Current checkpoint
 
-- Current milestone: M0 — Architecture and foundation.
-- Next action: inspect actual repository, review proposed architecture/data model/design/roadmap, resolve initial ADRs, validate toolchain and grid/canvas candidates, request approval for consequential deviations.
-- Last known working commit: unknown; fill from repository.
-- Build/test commands: not yet established or run.
-- Blockers: actual repository/toolchain/dependency versions unverified; exact canvas/grid choice open.
+- Baseline `369eb10`. The application shell, settings workflow, two SQL migrations, native command boundary, serialized worker, privacy-aware activity writer, recovery harness and development widget and interaction trials are implemented in source.
+- SQL probes and all twelve frontend tests passed. The latter include a shared Query cache test with two widget observers and simulated IPC responses.
+- Rust and Cargo 1.100.1 are on PATH. Both lockfiles validate from local caches. The user ran Cargo fetch from regular Terminal.
+- Benchmark both interaction engines in the macOS webview before selecting and operationalizing a production grid or canvas.
 
 ## Milestone status
 
 | Milestone | Status | Evidence / notes |
 |---|---|---|
-| M0 Foundation | Planned | Review docs, verify stack |
+| M0 Foundation | Partial | Frontend and Rust passed. Standard Tauri bundle and desktop smoke checks passed. Physical offline use and the remaining interaction and accessibility checks are open. |
 | M1 Capture/tasks/home | Planned | First usable release |
 | M2 Planner/calendar | Planned | Depends on M1 |
 | M3 Projects/boards | Planned | Canvas spike required |
@@ -29,21 +28,21 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 
 | Check | Result | Evidence |
 |---|---|---|
-| Desktop app launch | Not run | — |
-| Type check | Not run | — |
-| Frontend tests | Not run | — |
-| Rust tests | Not run | — |
-| Production build | Not run | — |
-| Migration fresh/upgrade | Not run | — |
-| Backup/restore | Not run | — |
-| Manual workflow | Not run | — |
+| Documentation review | Passed | `git diff --check` and Markdown structure, local paths, 32 reference names, eight milestone headings and byte comparison of the master against `369eb10` |
+| SQLite scripts | Passed | Python-linked SQLite 3.54.1 with repository migrations, populated upgrade, failed upgrade rollback, CAS, private event rollback, FTS5, integrity/FK and snapshot probes |
+| Full frontend suite | 12 passed | `npm run test -- --run` with real dependencies. Includes offline reads and writes, two widget observers, lost reply reconciliation and frame sample calculation. |
+| Frontend full type check and production build | Passed | `npm run typecheck` and `npm run build`. Release assets exclude gallery trial code. |
+| npm lock and clean install | Passed | 106 packages installed from cache via `npm ci --offline` in an isolated directory. Optional fsevents lifecycle script was blocked by npm policy. |
+| Rust tests, formatting and Clippy | Passed | 15 tests with all features, rustfmt and strict Clippy. Includes native FTS5, migration, full SQLite storage, abrupt exit recovery and subprocess interruption around restore replacement. The previous generation survives a later write after interruption. |
+| Native build, launch, restart and recovery | Passed in smoke | The user built the standard Tauri app in Terminal; its ad hoc signature verified, and the app saved Dark and read it after restart. The synthetic Rust recovery CLI restored the snapshot and retained the previous database. The bundle is not notarized. |
+| Native widget and interaction trials | Partial | Widgets synchronized in both directions in WKWebView. Both grid and both board candidates rendered. Both grids rendered at 1024 and 1440 px with each sidebar state. Native pan samples and partial first-frame measurements are recorded in the verification guide. Full keyboard, accessibility and geometry readback remain open. |
 
 ## Known limitations and open questions
 
-- All proposed architecture is subject to actual repository validation.
+- Release validation still includes the physical offline check and the remaining accessibility and interaction checks.
 - Mockups are visual references, not screenshots of an implemented app. Illustrative data must not seed production automatically.
 - Global capture/reminders when the app is quit are not promised; platform spike required.
-- Dependency versions, board engine, database Rust crate, FTS strategy, recurrence model details and integration providers are not locked.
+- Dependency versions are locked. The full license/advisory review, board and grid choice, recurrence details and integration providers remain open.
 - No actual user data imported; use synthetic fixtures.
 
 ## Session log (append; newest last)
@@ -52,6 +51,60 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Prepared architecture, data model, design system, roadmap, progress and decisions files.
 - No source code written and no test execution claimed.
 - Next: Codex architecture/repo review and M0 implementation plan.
+
+### 2026-12-15 · Architecture review · main
+
+- Four read-only disciplines reviewed the baseline and reconciled findings with the supplied v2.0 brief. The lead reviewed all 32 visuals. Corrected the brief path through a pointer and retained the original unchanged.
+- Updated architecture, data model, design, roadmap, decision log, handoff, reference index and this tracker. Added the M0 plan. Changes affect documentation only.
+- Checked local versions, system SQLite FTS5 flag, Xcode selection, package registry reachability and upstream dependency documentation. Measured token contrast. Application verification remains unrun as shown above.
+- Next action depends on plan approval. No migrations applied, dependencies installed or user data imported.
+
+### 2026-12-15 · Approved M0 implementation · main
+
+- Implemented source in `src/`, `src-tauri/` and `contracts/`. Recorded environment, checks and manual workflows in [M0 verification](M0_VERIFICATION.md).
+- Added databases and snapshot handling for synthetic development profiles. No user data was migrated.
+- Verified with file-backed SQLite probes and cached frontend tests. Registry resolution, full checks, native launch and interaction measurements remain outstanding.
+- Next M0 work begins with dependency resolution and locks, followed by compiler fixes if needed, the native acceptance workflow and recorded engine trials.
+
+### 2026-12-15 · Installed toolchain and native verification attempt · main
+
+- Verified arm64 Rust and Cargo 1.100.1, npm 12.2.3, Node 26.13.1, Command Line Tools and Xcode 27.2. Verified npm's lock with a clean offline install of the actual dependencies.
+- Formatted Rust. Frontend type checks, nine tests and production build passed. No temporary dependency substitutes were found in the workspace.
+- Fixed implicit React Grid Layout compaction so both candidates use explicit draft geometry. Added pointer controls to CSS Grid, shared board grouping and deterministic trial resets. Native performance and interaction results remain pending.
+- The Cargo index is unreachable in this sandbox. The escalation request was rejected by the session policy. Tauri's manifest watcher and Vite's loopback server also failed under sandbox restrictions. [Manual verification and exact commands](M0_VERIFICATION.md)
+
+### 2026-12-15 · Native build and smoke verification · main
+
+- The user populated Cargo's cache and generated Cargo.lock from Terminal. Locked offline builds succeeded after correcting SQLite integer bindings.
+- Passed nine frontend tests, twelve Rust tests, frontend type checks and build, Rust formatting and strict Clippy. Built the optimized macOS executable and verified native widget IPC, persisted Settings after restart, migrations and recovery in synthetic profiles.
+- Fixed blank nested board rendering in WKWebView and confirmed navigation in both board engines. Recorded preliminary 500-card comparisons and exact remaining manual steps in [M0 verification](M0_VERIFICATION.md).
+- Paused at the user's request. Resume with the standard bundle, offline and interaction acceptance, and the remaining failure and accessibility checks.
+
+### 2026-12-15 · M0 recovery and pan comparison · main
+
+- Added passing tests for full SQLite storage and interrupted restore. All 15 Rust tests passed with all features, plus rustfmt and strict Clippy.
+- Verified pointer edits and cross-engine saved geometry at 1220 px. Completed native 50 and 500 card pan samples for both board engines at that width. Recorded the measurements in [M0 verification](M0_VERIFICATION.md).
+- The standard Tauri packager still hit the sandbox watcher failure. Paused further benchmarking at the user's direction. M0 status stays partial.
+
+### 2026-12-15 · M0 Settings and gallery follow-up · main
+
+- Integrated the portable export design and gallery measurement slice from separate Git worktrees based on the same working snapshot. Shared native and Settings changes were integrated in the main workspace.
+- Settings distinguishes a committed change with a lost reply from a conflicting edit. Explicit refresh preserves unsaved inputs. The independent-client fixture verifies one committed revision even when the second client missed the event.
+- Restore now retains an independent synced copy. The interruption test verifies it remains intact after a subsequent write. Strict Clippy, formatting, 15 Rust tests, 12 frontend tests, type checking and both frontend build modes passed.
+- Native launch uses the configured window dimensions and retains the navigation restrictions. Signed WebKit fixtures verified both grids at 1024 and 1440 logical pixels with each sidebar state. Exact readbacks and remaining coverage are in [M0 verification](M0_VERIFICATION.md).
+- Standard Tauri packaging still fails at the sandbox file watcher. Physical offline use, the remaining manual interaction and accessibility checks, and online dependency advisories remain open. M0 is partial.
+
+### 2026-12-15 · M0 continuation · main
+
+- Reviewed the unfinished M0 gate and independently reviewed bundling and recovery. The Tauri build and bundle commands both still fail at the sandbox file watcher. The optimized executable builds.
+- Settings now reports a failed refresh separately while retaining the draft. The updated signed smoke app saved Dark through native IPC.
+- Re-ran 12 frontend tests, type checking and frontend build, 15 Rust tests, formatting and strict Clippy. The release executable was rebuilt.
+- Offline npm audit returned zero cached findings, but cannot establish current registry advisories. The physical offline launch, official Tauri bundle, exact-width keyboard and VoiceOver checks, and full engine comparison remain open.
+
+### 2026-12-15 · Standard packaged app verification · main
+
+- The user built the standard Tauri smoke bundle in Terminal. Its ad hoc signature verified; notarization was skipped. Launched it, saved Dark and confirmed the selection after quit and relaunch.
+- M0 remains partial: physical offline operation, remaining layout and accessibility acceptance, engine decisions and current dependency advisories are open. No application code changed in this session.
 
 ### Session template
 - Date / agent / branch / commit:
@@ -68,4 +121,4 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 
 ## Handoff checklist
 
-Read AGENTS.md, PRODUCT_BRIEF.md, current ROADMAP, architecture/schema/design docs and DECISIONS before code. Check actual git status and recent commits. Do not trust tracker alone over repository evidence. Keep this ledger updated at the end of every session, including unfinished work. Do not mark complete based on screenshots or generated code alone.
+Read AGENTS.MD, PROJECT_BRIEF.md, current ROADMAP, architecture/schema/design docs and DECISIONS before code. Check actual git status and recent commits. Do not trust tracker alone over repository evidence. Keep this ledger updated at the end of every session, including unfinished work. Do not mark complete based on screenshots or generated code alone.

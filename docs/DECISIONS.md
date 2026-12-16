@@ -20,7 +20,32 @@ This log records product constraints, proposed technical baselines and unresolve
 | ADR-014 | External integrations optional and isolated | Product requirement | Network failure must not block local app |
 | ADR-015 | Shared design tokens and reusable interactive widgets | Product requirement | Visual cohesion and accessible interaction |
 
-## Decisions to resolve during M0
+## M0 decisions · 2026-12-15
+
+The user approved the M0 plan. Dependency and runtime verification are tracked separately. [Plan](M0_PLAN.md) · [Actual verification](M0_VERIFICATION.md)
+
+| Decision | Implementation status |
+|---|---|
+| ADR-016, ADR-017, ADR-018, ADR-021 | Implemented in source. The database uses a bounded worker and standard-library profile lock. Shared fixtures exercise the Rust/TypeScript contract in their respective suites. SQL checks and frontend contract tests passed independently. Native compilation and live Settings IPC passed in a standalone signed smoke app. |
+| ADR-019 | FTS5 remains scheduled for M1. The system SQLite probe passed. The bundled feature test passed. |
+| ADR-020 | Registry, host and development trials are in source. Synthetic trial geometry uses development-only localStorage. Production layouts remain scheduled for M1 and use SQLite. Both grid candidates preserve explicit placement geometry and both board candidates use shared grouping. Both nested board engines rendered in WKWebView after seeding React Flow node dimensions and endpoints. The preliminary 500-card zoom samples were 18 ms p95 for React Flow and 19 ms for Transformed DOM. Both grids rendered at 1024 and 1440 px with each sidebar state. The follow-up adds live geometry readback, a first-frame estimate and frame sample cancellation when the test setup changes. Engine choice still awaits final interaction and accessibility checks. |
+| ADR-022 | M0 stages and replaces one SQLite file using a synced same-volume rename and a retained prior generation. The harness supports staging an older schema and upgrading before the swap. Native migration rollback, CLI restore, abrupt write recovery and process interruption on both sides of the restore rename passed. The fresh synced rollback copy survives subsequent writes after interruption. The [portable export design](PORTABLE_EXPORT.md) records a separate interchange format. |
+| ADR-023 | npm and Cargo manifests are present. The npm lock passed a clean install from cache with actual packages. Cargo.lock was generated from Terminal and verified offline. Dependency advisory checks remain open. Tailwind uses its PostCSS plugin with Vite. |
+
+| ID | Recommendation | Alternatives, cost and validation |
+|---|---|---|
+| ADR-016 | One Rust worker owning rusqlite with bundled SQLite and backup support. Ordered embedded SQL and transactional user_version. | SQLx offers async pooling and migration tooling. A single worker simplifies write ordering, backup and rollback but long reads can queue writes. Measure contention. Start with rollback journaling, reassess WAL after version and load checks. |
+| ADR-017 | Handwritten serde and TS contracts with shared positive/negative fixtures. Local queries and mutations run offline. | Code generation can reduce drift but adds tooling. Revisit as contracts multiply. Verify unknown fields, revision conflicts, denied callers and dropped events. |
+| ADR-018 | UTC epoch milliseconds for instants, local YYYY-MM-DD for dates and wall time plus IANA zone for recurrence. | ISO text is readable but requires canonical precision and offsets for reliable ordering. Enforce safe JS range. Test DST gaps, folds and all-day boundaries before M2. |
+| ADR-019 | M1 rebuildable search_documents with external-content [FTS5](https://www.sqlite.org/fts5.html#external_content_tables) and triggers. | Direct FTS storage reduces tables but complicates visibility and routing. Test trigger consistency, backfill, rebuild and removal of private previews. Probe FTS5 in M0. |
+| ADR-020 | Versioned widget registry in M0, separate instance and breakpoint placements in M1. Dashboard Done/Cancel stages edits. Board gestures persist independently. | Immediate dashboard autosave conflicts with Cancel. Staging needs dirty-state protection. Validate both interaction models and choose engines independently. |
+| ADR-021 | Configurable private activity, separate task transitions and operation identities, payload-free invalidations. | Reusing activity as business history would lose evidence when recording is disabled or deleted. Separate records require transactional tests and deletion rules. |
+| ADR-022 | Snapshot API, staged restore, retain old generation until verified. Include managed files with first file support. | Live file copies can miss commits. Staging requires extra disk space. Fail safely when storage is insufficient and rehearse interrupted replacement. |
+| ADR-023 | npm and Cargo lockfiles, local React state and strict TypeScript. | Additional package managers or client stores add maintenance. Reconsider shared transient state after interaction trials. Verify clean installs, licenses and macOS bundle. |
+
+## Validation backlog
+
+Resolve foundation choices and record grid and canvas results in M0. Record interfaces for later domains now and finalize recurrence in M2, attachment lifecycle by first file capture, optional providers and signing before their delivery gates.
 
 | Topic | Candidates / validation |
 |---|---|
