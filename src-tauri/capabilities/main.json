@@ -1,6 +1,6 @@
 {
   "identifier": "main",
-  "description": "Local settings, tasks and change notifications for the main window.",
+  "description": "Local settings, tasks, dashboard layout and change notifications for the main window.",
   "windows": ["main"],
   "permissions": [
     "allow-get-settings",
@@ -11,6 +11,11 @@
     "allow-edit-task",
     "allow-set-task-status",
     "allow-archive-task",
+    "allow-get-layout",
+    "allow-save-layout",
+    "allow-reset-layout",
+    "allow-get-navigation",
+    "allow-save-navigation",
     "core:event:allow-listen",
     "core:event:allow-unlisten"
   ]

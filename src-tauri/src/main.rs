@@ -251,6 +251,11 @@ fn main() {
             commands::tasks::archive_task,
             // Agent B (capture)
             // Agent C (layout)
+            commands::layout::get_layout,
+            commands::layout::save_layout,
+            commands::layout::reset_layout,
+            commands::layout::get_navigation,
+            commands::layout::save_navigation,
             // Agent D (search)
         ])
         .build(tauri::generate_context!())
