@@ -853,7 +853,10 @@ mod tests {
         let (_profile, mut db) = open(&temp);
         let (task, _) = crate::tasks::create(
             &mut db,
-            serde_json::from_value(json!({"id": id(), "title": "Keep me"})).unwrap(),
+            serde_json::from_value::<crate::tasks::NewTask>(
+                json!({"id": id(), "title": "Keep me"}),
+            )
+            .unwrap(),
             NOW,
         )
         .unwrap();

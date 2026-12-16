@@ -95,6 +95,8 @@ export function NoteWidget({ config, onConfigChange }: {
 }
 
 export const noteWidget: WidgetDefinition<NoteWidgetConfig> = {
-  id: 'note', version: 1, size: { minColumns: 2, defaultColumns: 3, maxColumns: 6 }, privacy: 'local',
-  decode: decodeNoteWidget, View: NoteWidget,
+  id: 'note', title: 'Note', description: 'Show and edit one of your notes',
+  category: 'customization', glyph: '✎', workspace: 'notes', version: 1, privacy: 'local',
+  size: { minColumns: 2, defaultColumns: 3, maxColumns: 8, minRows: 3, defaultRows: 6, maxRows: 16 },
+  decode: decodeNoteWidget, defaultConfig: () => ({ title: 'Note', noteId: null }), View: NoteWidget,
 }

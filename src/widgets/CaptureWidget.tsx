@@ -22,6 +22,8 @@ export function CaptureWidget({ config }: { config: CaptureWidgetConfig }) {
 }
 
 export const captureWidget: WidgetDefinition<CaptureWidgetConfig> = {
-  id: 'quick-capture', version: 1, size: { minColumns: 2, defaultColumns: 3, maxColumns: 6 }, privacy: 'local',
-  decode: decodeCaptureWidget, View: CaptureWidget,
+  id: 'quick-capture', title: 'Quick capture', description: 'Save a thought, link or file to the Inbox',
+  category: 'discovery', glyph: '⇣', workspace: 'inbox', version: 1, privacy: 'local',
+  size: { minColumns: 2, defaultColumns: 3, maxColumns: 6, minRows: 3, defaultRows: 4, maxRows: 8 },
+  decode: decodeCaptureWidget, defaultConfig: () => ({ title: 'Quick capture' }), View: CaptureWidget,
 }

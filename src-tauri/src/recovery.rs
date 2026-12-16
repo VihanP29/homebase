@@ -477,18 +477,15 @@ mod tests {
     use crate::settings::{self, SettingsUpdate, Theme};
     use std::process::Command;
 
-    /// Stand-in for migration 006 so backup coverage is tested independently.
+    /// Registers a synthetic managed file in the migration 006 table.
     fn add_attachment(db: &Connection, root: &Path, name: &str, body: &[u8]) {
-        db.execute_batch(
-            "CREATE TABLE IF NOT EXISTS attachments (relative_path TEXT PRIMARY KEY, byte_size INTEGER, sha256 TEXT)",
-        )
-        .unwrap();
         let directory = root.join(ATTACHMENTS_DIR);
         fs::create_dir_all(&directory).unwrap();
         fs::write(directory.join(name), body).unwrap();
         let digest = format!("{:x}", Sha256::digest(body));
         db.execute(
-            "INSERT INTO attachments VALUES (?1, ?2, ?3)",
+            "INSERT INTO attachments (id, relative_path, original_name, mime_type, byte_size, sha256, created_at)
+             VALUES (?1, ?1, 'synthetic.txt', 'text/plain', ?2, ?3, 0)",
             rusqlite::params![name, body.len() as i64, digest],
         )
         .unwrap();
@@ -512,7 +509,12 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let profile = Profile::lock(dir.path()).unwrap();
         let mut db = profile.open().unwrap();
-        add_attachment(&db, profile.root(), "a1b2.png", b"synthetic image bytes");
+        add_attachment(
+            &db,
+            profile.root(),
+            "6f1d2b40-3c4e-4c8b-9a51-0d2b7f1e9a10",
+            b"synthetic image bytes",
+        );
         set_theme(&mut db, Theme::Dark);
         let backup = create_backup(&db, profile.root()).unwrap();
         assert_eq!(
@@ -527,14 +529,26 @@ mod tests {
         assert_eq!(list_backups(profile.root()).unwrap(), vec![backup.clone()]);
 
         // Later changes: the file disappears and the theme changes.
-        fs::remove_file(profile.root().join(ATTACHMENTS_DIR).join("a1b2.png")).unwrap();
+        fs::remove_file(
+            profile
+                .root()
+                .join(ATTACHMENTS_DIR)
+                .join("6f1d2b40-3c4e-4c8b-9a51-0d2b7f1e9a10"),
+        )
+        .unwrap();
         set_theme(&mut db, Theme::Light);
         restore_backup(&profile, db, &backup.id).unwrap();
 
         let db = profile.open().unwrap();
         assert_eq!(settings::read(&db).unwrap().preferences.theme, Theme::Dark);
         assert_eq!(
-            fs::read(profile.root().join(ATTACHMENTS_DIR).join("a1b2.png")).unwrap(),
+            fs::read(
+                profile
+                    .root()
+                    .join(ATTACHMENTS_DIR)
+                    .join("6f1d2b40-3c4e-4c8b-9a51-0d2b7f1e9a10")
+            )
+            .unwrap(),
             b"synthetic image bytes"
         );
         let kinds: Vec<_> = list_backups(profile.root())
@@ -550,10 +564,21 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let profile = Profile::lock(dir.path()).unwrap();
         let mut db = profile.open().unwrap();
-        add_attachment(&db, profile.root(), "file-1", b"one");
+        add_attachment(
+            &db,
+            profile.root(),
+            "0b9e3c55-8f2a-4d61-b7c3-2e4f6a8d1c90",
+            b"one",
+        );
         let backup = create_backup(&db, profile.root()).unwrap();
         let folder = backup_path(profile.root(), &backup.id).unwrap();
-        fs::write(folder.join(ATTACHMENTS_DIR).join("file-1"), b"two").unwrap();
+        fs::write(
+            folder
+                .join(ATTACHMENTS_DIR)
+                .join("0b9e3c55-8f2a-4d61-b7c3-2e4f6a8d1c90"),
+            b"two",
+        )
+        .unwrap();
         set_theme(&mut db, Theme::Light);
         assert!(restore_backup(&profile, db, &backup.id).is_err());
         let db = profile.open().unwrap();
@@ -563,13 +588,20 @@ mod tests {
             assert!(backup_path(profile.root(), id).is_err(), "{id}");
         }
         // A missing live file is listed, not fatal.
-        fs::remove_file(profile.root().join(ATTACHMENTS_DIR).join("file-1")).unwrap();
+        fs::remove_file(
+            profile
+                .root()
+                .join(ATTACHMENTS_DIR)
+                .join("0b9e3c55-8f2a-4d61-b7c3-2e4f6a8d1c90"),
+        )
+        .unwrap();
         let partial = create_backup(&db, profile.root()).unwrap();
         assert_eq!((partial.attachments, partial.missing_attachments), (0, 1));
-        // A record that names a path outside the folder fails the backup.
-        db.execute("INSERT INTO attachments VALUES ('../escape', 1, 'x')", [])
-            .unwrap();
-        assert!(create_backup(&db, profile.root()).is_err());
+        // Names that could leave the folder are never accepted (the schema
+        // also requires the opaque id as the path).
+        for name in ["../escape", "a/b", ".hidden", ""] {
+            assert!(!safe_attachment_name(name), "{name}");
+        }
     }
 
     #[test]

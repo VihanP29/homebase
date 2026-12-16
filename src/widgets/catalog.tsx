@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { captureWidget } from './CaptureWidget'
+import { noteWidget } from './NoteWidget'
 import { DeadlinesSettings, DeadlinesWidget, PriorityTasksWidget } from './DeadlineWidgets'
 import { PreferenceSettings, PreferenceWidget } from './PreferenceWidget'
 import { QuickLinksSettings, QuickLinksWidget } from './QuickLinksWidget'
@@ -88,8 +90,8 @@ export const widgetTypes: readonly RegisteredWidget[] = [
     decode: decodeSettingWidget, defaultConfig: () => ({ title: 'Appearance', field: 'theme' as const }),
     View: PreferenceWidget, Settings: PreferenceSettings,
   }),
-  // Lead: register Agent B's NoteWidget ('note', customization) and
-  // CaptureWidget ('quick-capture', discovery) here.
+  register(noteWidget),
+  register(captureWidget),
 ]
 
 const byId = new Map(widgetTypes.map(type => [type.id, type]))

@@ -263,8 +263,8 @@ describe('widget task selections', () => {
     counter += 1
     return { ...base, id: `00000000-0000-4000-8000-${String(counter).padStart(12, '0')}`, priority: null, dueDate: null, plannedDate: null, ...patch }
   }
-  const listA: TaskList = { id: '00000000-0000-4000-8000-0000000000a1', areaId: '00000000-0000-4000-8000-0000000000b1', areaName: 'School', name: 'Classes' }
-  const listB: TaskList = { id: '00000000-0000-4000-8000-0000000000a2', areaId: '00000000-0000-4000-8000-0000000000b2', areaName: 'Home', name: 'Errands' }
+  const listA: TaskList = { id: '00000000-0000-4000-8000-0000000000a1', areaId: '00000000-0000-4000-8000-0000000000b1', areaName: 'School', name: 'Classes', sortOrder: 0, revision: 0 }
+  const listB: TaskList = { id: '00000000-0000-4000-8000-0000000000a2', areaId: '00000000-0000-4000-8000-0000000000b2', areaName: 'Home', name: 'Errands', sortOrder: 1, revision: 0 }
   const lists = new Map([[listA.id, listA], [listB.id, listB]])
   const plannedOnly = task({ title: 'Planned only', plannedDate: '2026-12-16', listId: listA.id })
   const dueSoon = task({ title: 'Due soon', dueDate: '2026-12-18', plannedDate: '2026-12-16', priority: 2, listId: listA.id })

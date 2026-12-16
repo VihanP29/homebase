@@ -404,6 +404,11 @@ mod tests {
                 priority: None,
                 due_date: None,
                 planned_date: None,
+                parent_task_id: None,
+                estimate_minutes: None,
+                someday: false,
+                stage: tasks::Stage::Todo,
+                tags: Vec::new(),
             },
             at,
         )
