@@ -1,0 +1,64 @@
+/* Owner: Agent B. Capture form, Quick Capture window, attachments, shortcut settings. Existing tokens only. */
+.capture-form { display: grid; gap: 10px; }
+.capture-input {
+  display: flex; align-items: flex-start; gap: 8px; padding: 6px 10px; border: 1px solid var(--control-border);
+  border-radius: 8px; background: var(--surface);
+}
+.capture-input:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+.capture-pen { color: var(--text-muted); padding-top: 6px; }
+.capture-input textarea {
+  flex: 1; min-width: 0; border: 0; outline: none; resize: none; padding: 5px 0;
+  background: transparent; line-height: 1.45; min-height: 30px;
+}
+.capture-form.compact .capture-input textarea { min-height: 28px; }
+.capture-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: flex-end; }
+.capture-row .inline-field { margin-right: auto; }
+.inline-field { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.inline-field.grow { flex: 1; min-width: 160px; }
+.inline-field.grow input { flex: 1; min-width: 0; }
+.inline-field select { max-width: 220px; }
+.segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.segmented label {
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 560;
+}
+.segmented label.selected { background: var(--accent-tint); border-color: var(--accent); }
+.segmented label:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.segmented input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.field-error { color: var(--danger); font-size: 12px; }
+.capture-status:empty { display: none; }
+.duplicate-prompt {
+  border: 1px solid var(--border); background: var(--surface-muted); border-radius: 8px; padding: 10px; display: grid; gap: 8px;
+}
+
+.capture-window { padding: 12px 14px; min-height: 100dvh; box-sizing: border-box; background: var(--surface); overflow: auto; }
+.capture-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.capture-header h1 { font-size: 15px; font-weight: 650; letter-spacing: 0; display: flex; align-items: center; gap: 8px; }
+.capture-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); }
+
+.attachment-chip {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-muted); font-size: 12px;
+}
+.attachment-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.chip-remove { border: 0; background: none; color: var(--text-muted); padding: 0 2px; font-size: 14px; line-height: 1; }
+.chip-remove:hover { color: var(--text); }
+.attachment-preview { margin: 0; display: grid; gap: 6px; }
+.attachment-preview img {
+  display: block; max-width: 100%; max-height: 260px; object-fit: contain; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface-muted);
+}
+.preview-placeholder {
+  min-height: 90px; display: grid; place-items: center; border-radius: 8px; border: 1px dashed var(--border);
+  color: var(--text-muted); font-size: 12px;
+}
+
+.shortcut-settings { margin-top: 14px; }
+.shortcut-settings legend { margin-bottom: 8px; }
+.shortcut-settings fieldset { min-width: 0; display: grid; gap: 10px; }
+.shortcut-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.shortcut-recorder { min-width: 150px; }
+.shortcut-recorder.recording { border-color: var(--focus); background: var(--accent-tint); }
+.shortcut-recorder kbd { font: inherit; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+.private-gate { display: grid; gap: 8px; justify-items: start; padding: 12px; border-radius: 8px; border: 1px dashed var(--border); }
+.stacked-field { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }

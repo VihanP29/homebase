@@ -1,0 +1,14 @@
+{
+  "identifier": "capture",
+  "description": "Quick Capture window: save captures and files, read destinations, hide itself and receive change notifications.",
+  "windows": ["capture"],
+  "permissions": [
+    "allow-capture-item",
+    "allow-archive-inbox-items",
+    "allow-upload-attachment",
+    "allow-get-capture-destinations",
+    "allow-hide-capture-window",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
+}

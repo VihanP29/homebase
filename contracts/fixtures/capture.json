@@ -1,0 +1,70 @@
+{
+  "attachment": {
+    "id": "8c3f6c1e-2b6f-4a51-9d2e-7d9b1f0c4a21", "name": "whiteboard.png", "mimeType": "image/png",
+    "byteSize": 48213, "createdAt": 1800000000000
+  },
+  "inboxItem": {
+    "id": "1b6e4f0a-7c2d-4e8f-9a3b-5d6c7e8f9a01", "text": "Read the storage engine post",
+    "url": "https://example.com/storage?part=2", "attachment": null, "source": "quick_capture",
+    "capturedAt": 1800000000000, "state": "converted", "privacy": "standard",
+    "tags": [{ "id": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f60", "name": "Reading" }],
+    "conversion": {
+      "itemId": "1b6e4f0a-7c2d-4e8f-9a3b-5d6c7e8f9a01", "operationId": "3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b",
+      "targetType": "task", "taskId": "4f5a6b7c-8d9e-4f0a-9b1c-2d3e4f5a6b7c", "noteId": null,
+      "convertedAt": 1800000000100
+    },
+    "updatedAt": 1800000000100, "revision": 1
+  },
+  "invalidInboxItems": [
+    { "text": null, "url": null, "attachment": null },
+    { "source": "clipboard" },
+    { "state": "deleted" },
+    { "privacy": "secret" },
+    { "revision": -1 },
+    { "capturedAt": 1.5 },
+    { "id": "not-a-uuid" },
+    { "tags": [{ "id": "x", "name": "Reading" }] },
+    { "conversion": { "itemId": "1b6e4f0a-7c2d-4e8f-9a3b-5d6c7e8f9a01", "operationId": "3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b",
+      "targetType": "task", "taskId": null, "noteId": "4f5a6b7c-8d9e-4f0a-9b1c-2d3e4f5a6b7c", "convertedAt": 1 } },
+    { "extra": true }
+  ],
+  "note": {
+    "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d", "title": "Architecture sketch",
+    "body": "# Storage\n<script>alert(1)</script> stays text", "privacy": "private",
+    "attachments": [], "sourceItemId": null, "createdAt": 1800000000000, "updatedAt": 1800000000000,
+    "archivedAt": null, "revision": 0
+  },
+  "invalidNotes": [
+    { "title": "" },
+    { "privacy": "public" },
+    { "archivedAt": "yesterday" },
+    { "attachments": [{ "id": "8c3f6c1e-2b6f-4a51-9d2e-7d9b1f0c4a21" }] },
+    { "extra": 1 }
+  ],
+  "newCapture": {
+    "id": "6b7c8d9e-0f1a-4b2c-9d3e-4f5a6b7c8d9e", "text": "Buy new running shoes", "source": "quick_capture",
+    "tags": ["Errands"],
+    "convert": { "target": "task", "operationId": "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f", "listId": "00000000-0000-4000-8000-000000000002" }
+  },
+  "invalidNewCaptures": [
+    { "source": "clipboard" },
+    { "privacy": "secret" },
+    { "path": "/etc/hosts" },
+    { "convert": { "target": "project", "operationId": "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f" } }
+  ],
+  "convertRequest": {
+    "target": "note",
+    "items": [{ "itemId": "1b6e4f0a-7c2d-4e8f-9a3b-5d6c7e8f9a01", "operationId": "3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b", "title": "Storage notes" }]
+  },
+  "shortcutStatus": {
+    "enabled": true, "accelerator": "CommandOrControl+Shift+Space", "revision": 0,
+    "active": "CommandOrControl+Shift+Space"
+  },
+  "accelerators": [
+    ["CmdOrCtrl+Shift+Space", "CommandOrControl+Shift+Space"],
+    ["shift+cmd+k", "CommandOrControl+Shift+K"],
+    ["Control+Option+1", "Control+Alt+1"],
+    ["Alt+F12", "Alt+F12"]
+  ],
+  "invalidAccelerators": ["", "Space", "Shift+A", "Cmd+", "Cmd+Cmd+A", "Hyper+A", "Cmd+F21", "Cmd+A+B"]
+}

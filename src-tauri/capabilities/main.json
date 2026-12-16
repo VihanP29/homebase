@@ -1,6 +1,6 @@
 {
   "identifier": "main",
-  "description": "Local settings, tasks and change notifications for the main window.",
+  "description": "Local settings, tasks, capture, notes and change notifications for the main window.",
   "windows": ["main"],
   "permissions": [
     "allow-get-settings",
@@ -11,6 +11,24 @@
     "allow-edit-task",
     "allow-set-task-status",
     "allow-archive-task",
+    "allow-get-inbox",
+    "allow-get-capture-destinations",
+    "allow-capture-item",
+    "allow-convert-inbox-items",
+    "allow-archive-inbox-items",
+    "allow-tag-inbox-items",
+    "allow-set-inbox-item-privacy",
+    "allow-upload-attachment",
+    "allow-read-attachment",
+    "allow-get-notes",
+    "allow-create-note",
+    "allow-edit-note",
+    "allow-archive-note",
+    "allow-attach-note-file",
+    "allow-get-capture-shortcut",
+    "allow-update-capture-shortcut",
+    "allow-show-capture-window",
+    "allow-hide-capture-window",
     "core:event:allow-listen",
     "core:event:allow-unlisten"
   ]
