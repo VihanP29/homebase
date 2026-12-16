@@ -837,6 +837,19 @@ pub(crate) fn generated(stored: &Stored, date: DayNumber) -> Result<Span> {
     timed_span(start_ms, start_ms + duration.max(60_000), &span.time_zone)
 }
 
+/// The same wall-clock timing `days` later (or earlier).
+fn shift_span(span: &Span, days: i64) -> Result<Span> {
+    if days == 0 {
+        return Ok(span.clone());
+    }
+    let shift = |value: &str| rule::parse_date(value).map(|day| rule::format_date(day + days));
+    resolve(&Timing {
+        start_date: shift(&span.start_date).ok_or(AppError::validation("timing.startDate"))?,
+        end_date: shift(&span.end_date).ok_or(AppError::validation("timing.endDate"))?,
+        ..span.to_timing()
+    })
+}
+
 fn same_pattern(a: &Rule, b: &Rule) -> bool {
     a.frequency == b.frequency && a.interval == b.interval && a.by_day == b.by_day
 }
@@ -947,6 +960,15 @@ pub fn edit(connection: &mut Connection, edit: EventEdit, now_ms: i64) -> Result
         }
     }
     let current = require_current(&transaction, &edit.id, edit.expected_revision)?;
+    // A series edit made from an occurrence carries that occurrence's timing:
+    // move the series start by the same number of days.
+    let span = match (edit.scope, edit.occurrence_date.as_deref(), &current.rule) {
+        (Scope::Series, Some(date), Some(_)) => {
+            let delta = current.span.start_day() - day_of(date, "occurrenceDate")?;
+            shift_span(&span, delta)?
+        }
+        _ => span,
+    };
     let outcome = match edit.scope {
         Scope::Occurrence => {
             let (date, _) = occurrence_day(&current, edit.occurrence_date.as_deref())?;
@@ -1184,8 +1206,8 @@ pub fn move_event(
     );
     let mut recurrence = None;
     if let Some(rule) = &current.rule {
-        let anchor = match change.scope {
-            Scope::Series => current.span.start_day(),
+        let anchor = match (change.scope, change.occurrence_date.as_deref()) {
+            (Scope::Series, None) => current.span.start_day(),
             _ => day_of(
                 change
                     .occurrence_date

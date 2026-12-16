@@ -874,3 +874,42 @@ fn export_import_export_round_trips() {
     let again = import_text(&mut other, &second);
     assert_eq!((again.created, again.updated, again.unchanged), (0, 0, 3));
 }
+
+#[test]
+fn series_edits_from_an_occurrence_shift_the_whole_series() {
+    let (_temp, mut db) = setup();
+    let event = create_ok(
+        &mut db,
+        "Lab",
+        timed("2027-01-04", "13:00", "14:00"),
+        json!({"frequency": "weekly", "byDay": ["MO"]}),
+    );
+    // Dragging the 2027-01-18 occurrence to Tuesday 14:00 with "all events".
+    let moved = move_event(
+        &mut db,
+        request(json!({
+            "id": event.id, "expectedRevision": event.revision, "scope": "series",
+            "occurrenceDate": "2027-01-18", "timing": timed("2027-01-19", "14:00", "15:00"),
+        })),
+        NOW,
+    )
+    .unwrap()
+    .event;
+    assert_eq!(moved.start_date, "2027-01-05");
+    assert_eq!(moved.start_time.as_deref(), Some("14:00"));
+    assert_eq!(moved.recurrence.as_ref().unwrap().by_day, ["TU"]);
+    let edited = edit(
+        &mut db,
+        edit_of(
+            &moved,
+            "series",
+            Some("2027-01-12"),
+            json!({"title": "Lab 2", "timing": timed("2027-01-12", "15:00", "16:00")}),
+        ),
+        NOW,
+    )
+    .unwrap()
+    .event;
+    assert_eq!(edited.start_date, "2027-01-05", "same day: start date kept");
+    assert_eq!(edited.start_time.as_deref(), Some("15:00"));
+}
