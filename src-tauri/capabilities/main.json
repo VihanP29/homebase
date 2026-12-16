@@ -62,6 +62,12 @@
     "allow-get-navigation",
     "allow-save-navigation",
     "core:event:allow-listen",
-    "core:event:allow-unlisten"
+    "core:event:allow-unlisten",
+    "allow-get-time-blocks",
+    "allow-get-task-time-blocks",
+    "allow-create-time-block",
+    "allow-edit-time-block",
+    "allow-reschedule-time-block",
+    "allow-delete-time-block"
   ]
 }

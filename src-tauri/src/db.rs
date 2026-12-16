@@ -17,8 +17,12 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/006_capture.sql"),
     include_str!("../migrations/007_layout.sql"),
     include_str!("../migrations/008_search.sql"),
+    include_str!("../migrations/009_schedule.sql"),
+    include_str!("../migrations/010_calendar.sql"),
+    include_str!("../migrations/011_planner.sql"),
+    include_str!("../migrations/012_reminders.sql"),
 ];
-pub const SCHEMA_VERSION: u32 = 8;
+pub const SCHEMA_VERSION: u32 = 12;
 pub const DATABASE_NAME: &str = "homebase.sqlite3";
 const APPLICATION_ID: i64 = 0x484F4D45;
 
@@ -160,6 +164,11 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     if expected_version >= 8 {
         crate::search::validate_schema(connection)?;
     }
+    if expected_version >= 9 {
+        crate::schedule::validate_schema(connection)?;
+    }
+    // M2 owners add their checks here: 10 calendar (E), 11 planner (F),
+    // 12 recurrence and reminders (G).
     validate_integrity(connection)
 }
 

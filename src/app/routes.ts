@@ -3,12 +3,15 @@ import { useEffect, useState } from 'react'
 /**
  * Workspace routes (lead-owned contract). Hash form: `#<route>` or
  * `#<route>/<param>`, e.g. `#tasks/<taskId>` opens a task's inspector,
- * `#inbox/<itemId>` selects a capture and `#notes/<noteId>` opens a note.
+ * `#inbox/<itemId>` selects a capture, `#notes/<noteId>` opens a note,
+ * `#planner/<YYYY-MM-DD>` opens a day and `#calendar/<YYYY-MM-DD>` focuses a date.
  */
 export const routes = [
   { id: 'home', label: 'Home', glyph: '⌂' },
   { id: 'inbox', label: 'Inbox', glyph: '⇣' },
   { id: 'tasks', label: 'Tasks', glyph: '☑' },
+  { id: 'planner', label: 'Planner', glyph: '◷' },
+  { id: 'calendar', label: 'Calendar', glyph: '▦' },
   { id: 'notes', label: 'Notes', glyph: '✎' },
   { id: 'settings', label: 'Settings', glyph: '⚙' },
 ] as const

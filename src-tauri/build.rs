@@ -58,6 +58,12 @@ fn main() {
             "reset_layout",
             "get_navigation",
             "save_navigation",
+            "get_time_blocks",
+            "get_task_time_blocks",
+            "create_time_block",
+            "edit_time_block",
+            "reschedule_time_block",
+            "delete_time_block",
         ]),
     ))
     .expect("generate Homebase application permissions");

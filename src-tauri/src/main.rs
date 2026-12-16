@@ -245,6 +245,9 @@ async fn update_settings(
 
 fn main() {
     let app = tauri::Builder::default()
+        // Native notifications are sent from Rust only (reminders, Agent G);
+        // no notification permission is granted to any webview.
+        .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             let root = if cfg!(feature = "custom-protocol") {
                 app.path().app_data_dir()?
@@ -263,6 +266,9 @@ fn main() {
             // Owner hooks: plugins, extra windows and startup reconciliation.
             commands::capture::setup(app)?;
             commands::layout::setup(app)?;
+            commands::calendar::setup(app)?;
+            commands::planner::setup(app)?;
+            commands::reminders::setup(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -327,6 +333,16 @@ fn main() {
             commands::layout::save_navigation,
             // Agent D (search)
             commands::search::search,
+            // M2 shared contract (lead)
+            commands::schedule::get_time_blocks,
+            commands::schedule::get_task_time_blocks,
+            commands::schedule::create_time_block,
+            commands::schedule::edit_time_block,
+            commands::schedule::reschedule_time_block,
+            commands::schedule::delete_time_block,
+            // M2 Agent E (calendar)
+            // M2 Agent F (planner)
+            // M2 Agent G (recurrence, reminders)
         ])
         .build(tauri::generate_context!())
         .expect("start Homebase");

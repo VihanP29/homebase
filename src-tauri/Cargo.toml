@@ -7,7 +7,13 @@ default-run = "homebase"
 
 [features]
 default = ["desktop"]
-desktop = ["dep:tauri", "dep:tauri-build", "dep:tokio", "dep:tauri-plugin-global-shortcut"]
+desktop = [
+    "dep:tauri",
+    "dep:tauri-build",
+    "dep:tokio",
+    "dep:tauri-plugin-global-shortcut",
+    "dep:tauri-plugin-notification",
+]
 custom-protocol = ["desktop", "tauri/custom-protocol"]
 recovery-harness = []
 
@@ -24,6 +30,9 @@ uuid = { version = "1", features = ["v4"] }
 tauri = { version = "2", optional = true , features = [] }
 tokio = { version = "1", features = ["sync"], optional = true }
 tauri-plugin-global-shortcut = { version = "2", optional = true }
+tauri-plugin-notification = { version = "2", optional = true }
+# Bundled IANA database: identical time-zone rules in tests and on every Mac.
+jiff = { version = "1.1", default-features = false, features = ["std", "serde", "tzdb-bundle-always"] }
 
 [[bin]]
 name = "homebase"

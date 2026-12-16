@@ -3,10 +3,12 @@ pub mod capture;
 pub mod db;
 pub mod layout;
 pub mod recovery;
+pub mod schedule;
 pub mod search;
 pub mod settings;
 pub mod tags;
 pub mod tasks;
+pub mod time;
 
 use serde::Serialize;
 

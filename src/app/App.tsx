@@ -8,6 +8,9 @@ import CommandPalette from '../features/search/CommandPalette'
 import { useSettings, useSettingsEvents } from '../features/settings/query'
 import SettingsPage from '../features/settings/SettingsPage'
 import TasksPage from '../features/tasks/TasksPage'
+import PlannerPage from '../features/planner/PlannerPage'
+import CalendarPage from '../features/calendar/CalendarPage'
+import { useScheduleEvents } from '../features/schedule/query'
 import { useTaskEvents } from '../features/tasks/query'
 import { appEvents, routeLabel, useLocation, type RouteId } from './routes'
 import { Sidebar } from './Sidebar'
@@ -18,6 +21,8 @@ function Workspace({ route }: { route: RouteId }) {
   switch (route) {
     case 'inbox': return <InboxPage />
     case 'tasks': return <TasksPage />
+    case 'planner': return <PlannerPage />
+    case 'calendar': return <CalendarPage />
     case 'notes': return <NotesPage />
     case 'settings': return <SettingsPage />
     case 'gallery': return Gallery
@@ -33,6 +38,8 @@ export default function App() {
   const { data } = useSettings()
   useSettingsEvents()
   useTaskEvents()
+  useScheduleEvents()
+  // M2 owners mount their change listeners here: calendar (E), planner (F), reminders (G).
   useOpenCaptureEvents()
 
   useEffect(() => {

@@ -29,7 +29,9 @@ pub const MAX_CONFIG_BYTES: usize = 16_384;
 pub const MAX_CONFIG_VERSION: u32 = 1000;
 
 /// Built-in workspace routes that may appear in the sidebar (`routes.ts`).
-pub const NAVIGATION_KEYS: &[&str] = &["home", "inbox", "tasks", "notes", "settings"];
+pub const NAVIGATION_KEYS: &[&str] = &[
+    "home", "inbox", "tasks", "planner", "calendar", "notes", "settings",
+];
 /// Routes that must stay reachable from the sidebar.
 pub const ALWAYS_VISIBLE: &[&str] = &["home", "settings"];
 
@@ -913,7 +915,7 @@ mod tests {
         assert_eq!(saved, order);
         assert!(!save_navigation(&mut db, order.clone(), NOW).unwrap().1);
         for bad in [
-            vec![item("calendar", false)],
+            vec![item("journal", false)],
             vec![item("gallery", false)],
             vec![item("tasks", false), item("tasks", true)],
             vec![item("home", true)],

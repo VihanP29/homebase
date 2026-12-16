@@ -92,6 +92,9 @@ export const widgetTypes: readonly RegisteredWidget[] = [
   }),
   register(noteWidget),
   register(captureWidget),
+  // M2 Agent E: itinerary and upcoming events widgets.
+  // M2 Agent F: focus timer and today's plan widgets.
+  // M2 Agent G: reminders widget.
 ]
 
 const byId = new Map(widgetTypes.map(type => [type.id, type]))
