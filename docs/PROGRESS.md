@@ -14,7 +14,7 @@
 | Milestone | Status | Evidence / notes |
 |---|---|---|
 | M0 Foundation | Partial | Frontend, Rust, packaging, smoke, advisory and license checks passed. Physical offline use, remaining interaction/accessibility checks are open. ADR-016–025 approved 2026-12-15. |
-| M1 Capture/tasks/home | Planned | First usable release |
+| M1 Capture/tasks/home | In progress | Slice 1 (persistent tasks on the Tasks screen and Home widgets) is in source and passes its tests. Native UI check pending. |
 | M2 Planner/calendar | Planned | Depends on M1 |
 | M3 Projects/boards | Planned | Canvas spike required |
 | M4 Learning/discovery | Planned | Library, Explore, Free-Time, rediscovery |
@@ -40,6 +40,7 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 
 ## Known limitations and open questions
 
+- M0 manual checks (physical offline launch, keyboard/VoiceOver at exact widths, DOM first-frame timing) were deferred with the user's approval on 2026-12-15 so M1 could begin.
 - Release validation still includes the physical offline check and the remaining accessibility and interaction checks.
 - Mockups are visual references, not screenshots of an implemented app. Illustrative data must not seed production automatically.
 - Global capture/reminders when the app is quit are not promised; platform spike required.
@@ -114,6 +115,15 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Closed the toolchain item: live npm audit 0 vulnerabilities; RustSec comparison of 396 crates 0 advisories; licenses permissive.
 - Proposed ADR-024 (CSS Grid dashboard) and ADR-025 (React Flow board) from recorded trial evidence. Both await user approval.
 - No application code or schema changed. M0 stays partial. Next: physical offline check, exact-width keyboard/VoiceOver checks, DOM first-frame timing, then approve ADR-024/025 and start M1.
+
+### 2026-12-15 · M1 slice 1: persistent tasks · main
+
+- The user approved ADR-016–025 and deferred the M0 manual checks. M1 started from `7cdca0e`. Lead agent only: schema, commands and UI share one contract and were built in sequence.
+- Added migration 003, `tasks.rs` (create, edit, set status, archive, overview), five native commands with app permissions, the TS contract with a shared fixture, task query hooks, the Tasks screen and inspector, the task widget, and two Home widgets in place of the empty Home.
+- Tests: 21 frontend tests passed (9 new), including two observers updating when one completes a task offline and a rollback on a failed write. 20 Rust tests passed (5 new), covering validation, idempotent create, a single transition and activity event per completion, explicit reopen, revision conflicts, archive retaining history, schema invariants, and fixture parity across reopen. Type check, build, rustfmt, strict Clippy, the release binary and the standard `tauri build --bundles app` (identifier `app.homebase.m1-smoke`) passed.
+- Native UI check not done. The computer-use session lacked macOS Screen Recording permission. The bundle launched from the agent shell created no profile directory, cause unconfirmed. Verify manually (below).
+- Manual check: run `npm run tauri -- dev` (or open the smoke bundle). On **Tasks → Today**, add a task, then open it and set a priority and a deadline later than its planned date. On **Home**, confirm it appears in both Today and Priority tasks. Complete it in one widget and confirm both update and Tasks → Completed lists it. Quit, relaunch and confirm the state persists. Reopen it from Completed.
+- Next slice: persisted Home layout and widget configuration (ADR-024 CSS Grid), then tags, subtasks and Kanban, Quick Capture with Inbox, and FTS.
 
 ### Session template
 - Date / agent / branch / commit:

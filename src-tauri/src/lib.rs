@@ -2,6 +2,7 @@ pub mod activity;
 pub mod db;
 pub mod recovery;
 pub mod settings;
+pub mod tasks;
 
 use serde::Serialize;
 

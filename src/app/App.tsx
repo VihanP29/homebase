@@ -1,26 +1,35 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Card, ErrorBoundary } from '../components/ui'
+import { ErrorBoundary } from '../components/ui'
 import { useSettings, useSettingsEvents } from '../features/settings/query'
 import SettingsPage from '../features/settings/SettingsPage'
+import TasksPage from '../features/tasks/TasksPage'
+import { useTaskEvents } from '../features/tasks/query'
+import { WidgetHost } from '../widgets/WidgetHost'
+import type { WidgetInstance } from '../widgets/registry'
 
 const Gallery = import.meta.env.DEV ? lazy(() => import('../dev/Gallery')) : null
-type Route = 'home' | 'settings' | 'gallery'
+type Route = 'home' | 'tasks' | 'settings' | 'gallery'
 
 function currentRoute(): Route {
   if (location.hash === '#settings') return 'settings'
+  if (location.hash === '#tasks') return 'tasks'
   if (Gallery && location.hash === '#gallery') return 'gallery'
   return 'home'
 }
 
+// Default Home widgets. Persisted, customizable layout is the next M1 slice.
+const homeWidgets: WidgetInstance[] = [
+  { id: 'today-focus', type: 'tasks', configVersion: 1, config: { title: 'Today', filter: 'today', limit: 8 } },
+  { id: 'priority-tasks', type: 'tasks', configVersion: 1, config: { title: 'Priority tasks', filter: 'priority', limit: 6 } },
+]
+
 function Home() {
-  return <div className="page-column">
-    <header className="page-header"><h1 tabIndex={-1}>Home</h1></header>
-    <Card className="empty-home">
-      <div className="empty-mark" aria-hidden="true">⌂</div>
-      <h2>Your dashboard is empty</h2>
-      <p className="muted">Make Homebase yours by choosing an appearance in Settings.</p>
-      <a href="#settings" className="button primary">Open settings</a>
-    </Card>
+  const today = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
+  return <div className="page-column wide">
+    <header className="page-header"><h1 tabIndex={-1}>Home</h1><p className="muted">{today}</p></header>
+    <div className="home-grid">
+      {homeWidgets.map(widget => <WidgetHost key={widget.id} instance={widget} />)}
+    </div>
   </div>
 }
 
@@ -29,6 +38,7 @@ export default function App() {
   const [sidebar, setSidebar] = useState(true)
   const { data } = useSettings()
   useSettingsEvents()
+  useTaskEvents()
 
   useEffect(() => {
     const updateRoute = () => setRoute(currentRoute())
@@ -41,7 +51,7 @@ export default function App() {
   }, [data?.theme])
 
   useEffect(() => {
-    const title = route === 'settings' ? 'Settings' : route === 'gallery' ? 'Development gallery' : 'Home'
+    const title = route === 'settings' ? 'Settings' : route === 'tasks' ? 'Tasks' : route === 'gallery' ? 'Development gallery' : 'Home'
     document.title = `${title} · Homebase`
     document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
   }, [route])
@@ -60,6 +70,7 @@ export default function App() {
       </div>
       <nav aria-label="Workspaces">
         {nav('home', '⌂', 'Home')}
+        {nav('tasks', '☑', 'Tasks')}
         {nav('settings', '⚙', 'Settings')}
         {Gallery && nav('gallery', '▤', 'Development gallery')}
       </nav>
@@ -70,11 +81,11 @@ export default function App() {
           aria-label={sidebar ? 'Collapse sidebar' : 'Expand sidebar'}
           aria-expanded={sidebar} aria-controls="sidebar"
           onClick={() => setSidebar(previous => !previous)}>☰</button>
-        <span>{route === 'home' ? 'Homebase' : route === 'gallery' ? 'Development' : 'Preferences'}</span>
+        <span>{route === 'home' ? 'Homebase' : route === 'tasks' ? 'Tasks' : route === 'gallery' ? 'Development' : 'Preferences'}</span>
       </header>
       <main id="main" tabIndex={-1}>
         <ErrorBoundary key={route} label="This workspace">
-          {route === 'settings' ? <SettingsPage /> : route === 'gallery' && Gallery
+          {route === 'settings' ? <SettingsPage /> : route === 'tasks' ? <TasksPage /> : route === 'gallery' && Gallery
             ? <Suspense fallback={<p role="status">Opening gallery…</p>}><Gallery /></Suspense>
             : <Home />}
         </ErrorBoundary>

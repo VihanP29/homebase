@@ -7,6 +7,7 @@ use crate::{settings, Result};
 #[derive(Debug, Clone, Copy)]
 pub enum ActivityKind {
     TaskCompleted,
+    TaskReopened,
     #[cfg(test)]
     FixtureCompleted,
 }
@@ -22,6 +23,7 @@ pub struct Activity {
 pub fn record(transaction: &Transaction<'_>, event: Activity) -> Result<bool> {
     let (event_type, entity_type) = match event.kind {
         ActivityKind::TaskCompleted => ("task.completed", "task"),
+        ActivityKind::TaskReopened => ("task.reopened", "task"),
         #[cfg(test)]
         ActivityKind::FixtureCompleted => ("fixture.completed", "fixture"),
     };

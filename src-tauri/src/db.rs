@@ -11,8 +11,9 @@ use crate::{recovery, settings, AppError, ErrorCode, Result};
 const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/001_settings.sql"),
     include_str!("../migrations/002_activity.sql"),
+    include_str!("../migrations/003_tasks.sql"),
 ];
-pub const SCHEMA_VERSION: u32 = 2;
+pub const SCHEMA_VERSION: u32 = 3;
 pub const DATABASE_NAME: &str = "homebase.sqlite3";
 const APPLICATION_ID: i64 = 0x484F4D45;
 
@@ -122,6 +123,13 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
                     metadata_json, hidden_at, operation_id FROM activity_events LIMIT 0",
         )?;
     }
+    if expected_version >= 3 {
+        crate::tasks::overview(connection)?;
+        connection.prepare(
+            "SELECT id, task_id, from_status, to_status, changed_at, operation_id
+             FROM task_transitions LIMIT 0",
+        )?;
+    }
     validate_integrity(connection)
 }
 
@@ -182,7 +190,7 @@ mod tests {
             .unwrap();
         drop(connection);
         let upgraded = profile.open().unwrap();
-        assert_eq!(schema_version(&upgraded).unwrap(), 2);
+        assert_eq!(schema_version(&upgraded).unwrap(), SCHEMA_VERSION);
         assert_eq!(settings::read(&upgraded).unwrap().revision, 7);
         let backup_root = profile.root().join("backups");
         assert_eq!(fs::read_dir(&backup_root).unwrap().count(), 1);
@@ -209,6 +217,9 @@ mod tests {
             settings::read(&profile.open().unwrap()).unwrap().revision,
             7
         );
-        assert_eq!(schema_version(&profile.open().unwrap()).unwrap(), 2);
+        assert_eq!(
+            schema_version(&profile.open().unwrap()).unwrap(),
+            SCHEMA_VERSION
+        );
     }
 }

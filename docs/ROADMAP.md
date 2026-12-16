@@ -31,6 +31,8 @@ Source for the shell, database, commands, widgets and recovery harness is in pla
 
 Depends on M0. Implement a minimal persistent task first, then render it in task screen and home; add complexity after synchronization works.
 
+In progress. Slice 1 (2026-12-15) is in source: migration 003 (areas, lists, tasks, transitions), Rust task use cases and commands, the Tasks screen (Today/Tomorrow/Upcoming/All/Completed/list views, inline creation and completion, inspector with separate planned date and deadline, archive) and two Home task widgets that share one query. The checkboxes below stay open until each item is complete. Native UI verification of this slice is pending.
+
 - [ ] Areas, lists and tasks CRUD; categories/classes, status, optional due/planned dates, priority, subtasks, dependencies, tags, duplication, quick postponement and applicable links; archive/delete and history.
 - [ ] Today, Tomorrow, Upcoming, All, area/list, Someday, Completed, task Kanban view; inline creation/completion, bulk move/reschedule, inspector, filters and keyboard alternative.
 - [ ] Task completion transaction with durable transition history and activity when enabled; idempotent retries and reopen behavior.

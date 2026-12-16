@@ -45,6 +45,14 @@ The user approved the M0 plan. Dependency and runtime verification are tracked s
 | ADR-025 | **Accepted by user 2026-12-15.** Spatial board: React Flow (MIT) with custom DOM nodes and a list/keyboard alternative. | Transformed DOM + SVG panned slightly better at 500 cards (p95 19/18/26 ms vs 25/24/23 ms; equal 18 ms at 50 cards). React Flow supplies connectors, zoom/pan, selection and embedded-control isolation that M3 requires and that would otherwise be built and maintained here. Accept only if DOM first-frame timing and accessibility checks show no blocker; otherwise retain Transformed DOM. |
 | ADR-023 | npm and Cargo lockfiles, local React state and strict TypeScript. | Additional package managers or client stores add maintenance. Reconsider shared transient state after interaction trials. Verify clean installs, licenses and macOS bundle. |
 
+## M1 decisions · 2026-12-15
+
+| ID | Decision | Rationale / tradeoff |
+|---|---|---|
+| ADR-026 | Accepted. The client generates the task UUID, so a retried create returns the existing task and a different payload under the same ID is a conflict. Status changes carry an operation UUID that is unique in `task_transitions`. | Makes lost replies safe without a separate idempotency table. Archived IDs are never reused. |
+| ADR-027 | Accepted. One `get_tasks` overview query (lists and non-archived tasks) feeds every task surface. Views filter on the client. Status toggles update optimistically, roll back on failure and always reconcile with a refetch. | Simple and consistent at personal scale. Revisit with paged or indexed queries if measurements show large task counts are slow. |
+| ADR-028 | Accepted. Today means planned for today or due today. Overdue deadlines and earlier plans appear in separate sections and are never moved automatically. | Follows the brief: no forced rollover, and the deadline stays separate from the planned date. |
+
 ## Validation backlog
 
 Resolve foundation choices and record grid and canvas results in M0. Record interfaces for later domains now and finalize recurrence in M2, attachment lifecycle by first file capture, optional providers and signing before their delivery gates.

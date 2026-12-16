@@ -12,6 +12,7 @@ use std::{
 use homebase::{
     db::Profile,
     settings::{self, Settings, SettingsUpdate},
+    tasks::{self, Overview, Task},
     AppError, ErrorCode, Result,
 };
 use rusqlite::Connection;
@@ -136,6 +137,92 @@ async fn update_settings(
     Ok(settings)
 }
 
+fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| i64::try_from(elapsed.as_millis()).unwrap_or(i64::MAX))
+        .unwrap_or(0)
+}
+
+fn decode<T: serde::de::DeserializeOwned>(value: serde_json::Value) -> Result<T> {
+    serde_json::from_value(value).map_err(|_| AppError::validation("request"))
+}
+
+fn tasks_changed(window: &WebviewWindow, changed: bool) {
+    if changed {
+        // Committed already; a missed event is reconciled by focus refresh.
+        let _ = window.emit_to("main", "homebase://changed", Changed { scope: "tasks" });
+    }
+}
+
+#[tauri::command]
+async fn get_tasks(
+    window: WebviewWindow,
+    db: tauri::State<'_, DatabaseWorker>,
+) -> Result<Overview> {
+    authorize(window.label())?;
+    db.call(|connection| tasks::overview(connection)).await
+}
+
+#[tauri::command]
+async fn create_task(
+    window: WebviewWindow,
+    db: tauri::State<'_, DatabaseWorker>,
+    task: serde_json::Value,
+) -> Result<Task> {
+    authorize(window.label())?;
+    let task: tasks::NewTask = decode(task)?;
+    let (task, changed) = db
+        .call(move |connection| tasks::create(connection, task, now_ms()))
+        .await?;
+    tasks_changed(&window, changed);
+    Ok(task)
+}
+
+#[tauri::command]
+async fn edit_task(
+    window: WebviewWindow,
+    db: tauri::State<'_, DatabaseWorker>,
+    edit: serde_json::Value,
+) -> Result<Task> {
+    authorize(window.label())?;
+    let edit: tasks::TaskEdit = decode(edit)?;
+    let (task, changed) = db
+        .call(move |connection| tasks::edit(connection, edit, now_ms()))
+        .await?;
+    tasks_changed(&window, changed);
+    Ok(task)
+}
+
+#[tauri::command]
+async fn set_task_status(
+    window: WebviewWindow,
+    db: tauri::State<'_, DatabaseWorker>,
+    change: serde_json::Value,
+) -> Result<Task> {
+    authorize(window.label())?;
+    let change: tasks::StatusChange = decode(change)?;
+    let (task, changed) = db
+        .call(move |connection| tasks::set_status(connection, change, now_ms()))
+        .await?;
+    tasks_changed(&window, changed);
+    Ok(task)
+}
+
+#[tauri::command]
+async fn archive_task(
+    window: WebviewWindow,
+    db: tauri::State<'_, DatabaseWorker>,
+    archive: serde_json::Value,
+) -> Result<()> {
+    authorize(window.label())?;
+    let archive: tasks::Archive = decode(archive)?;
+    db.call(move |connection| tasks::archive(connection, archive, now_ms()))
+        .await?;
+    tasks_changed(&window, true);
+    Ok(())
+}
+
 fn main() {
     let app = tauri::Builder::default()
         .setup(|app| {
@@ -167,7 +254,15 @@ fn main() {
                 .build()?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_settings, update_settings])
+        .invoke_handler(tauri::generate_handler![
+            get_settings,
+            update_settings,
+            get_tasks,
+            create_task,
+            edit_task,
+            set_task_status,
+            archive_task
+        ])
         .build(tauri::generate_context!())
         .expect("start Homebase");
     app.run(|handle, event| {

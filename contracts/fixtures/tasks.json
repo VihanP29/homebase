@@ -1,0 +1,21 @@
+{
+  "task": {
+    "id": "6f1d2a4e-0c1b-4d7a-9a51-2c7d1b9e8f10", "listId": "00000000-0000-4000-8000-000000000002",
+    "title": "Renew passport", "notes": "", "status": "open", "priority": 1,
+    "dueDate": "2027-01-08", "plannedDate": "2027-01-06", "completedAt": null,
+    "createdAt": 1800000000000, "updatedAt": 1800000000000, "revision": 0
+  },
+  "newTask": {
+    "id": "6f1d2a4e-0c1b-4d7a-9a51-2c7d1b9e8f10", "title": "Renew passport", "priority": 1,
+    "dueDate": "2027-01-08", "plannedDate": "2027-01-06"
+  },
+  "invalidTasks": [
+    {"status": "completed", "completedAt": null},
+    {"status": "open", "completedAt": 1800000000000},
+    {"dueDate": "2027-02-30"},
+    {"priority": 4},
+    {"title": "   "},
+    {"id": "not-a-uuid"},
+    {"extra": true}
+  ]
+}

@@ -323,3 +323,27 @@ fn reopens_after_abrupt_exit_without_committing() {
         .unwrap();
     assert_eq!(count, 0);
 }
+
+#[test]
+fn task_contract_matches_shared_fixture() {
+    let fixtures: Value =
+        serde_json::from_str(include_str!("../../contracts/fixtures/tasks.json")).unwrap();
+    let temp = tempfile::tempdir().unwrap();
+    let profile = profile(&temp);
+    let mut db = profile.open().unwrap();
+    let new: homebase::tasks::NewTask =
+        serde_json::from_value(fixtures["newTask"].clone()).unwrap();
+    let (task, created) = homebase::tasks::create(&mut db, new, 1_800_000_000_000).unwrap();
+    assert!(created);
+    assert_eq!(serde_json::to_value(task).unwrap(), fixtures["task"]);
+    let overview = serde_json::to_value(homebase::tasks::overview(&db).unwrap()).unwrap();
+    assert_eq!(overview["tasks"][0], fixtures["task"]);
+    assert_eq!(overview["lists"][0]["name"], json!("Tasks"));
+    let mut unknown = fixtures["newTask"].clone();
+    unknown["extra"] = json!(true);
+    assert!(serde_json::from_value::<homebase::tasks::NewTask>(unknown).is_err());
+    drop(db);
+    // Persisted across reopen.
+    let reopened = profile.open().unwrap();
+    assert_eq!(homebase::tasks::overview(&reopened).unwrap().tasks.len(), 1);
+}

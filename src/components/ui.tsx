@@ -10,10 +10,10 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 }
 
 const messages: Record<CommandError['code'], string> = {
-  validation: 'Check the settings and try again.',
-  not_found: 'These settings could not be found.',
-  conflict: 'Settings changed elsewhere. Reload the saved values before saving again.',
-  permission: 'Homebase denied access to these settings.',
+  validation: 'Check the entered values and try again.',
+  not_found: 'This item no longer exists. It may have been archived.',
+  conflict: 'This changed elsewhere. Reload the saved values before saving again.',
+  permission: 'Homebase denied access to this data.',
   unavailable: 'Homebase couldn’t reach its local database. Open the desktop app or retry in this window.',
   unexpected: 'Homebase couldn’t complete the request.',
 }
