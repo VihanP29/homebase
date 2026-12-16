@@ -89,8 +89,8 @@ export function applyStep(span: Span, step: NonNullable<KeyStep>): Span {
 
 /**
  * Earliest grid-aligned start at or after `from` where `duration` fits
- * without overlapping `busy`. Prefers the available window, then the rest of
- * the day. Null when the day has no gap long enough.
+ * without overlapping `busy`. Prefers the available window, then later in the day,
+ * then any earlier gap. Null when the day has no gap long enough.
  */
 export function nextFreeSlot(busy: Span[], duration: number, from: number, window: Span): number | null {
   const sorted = busy.filter(span => span.end > span.start).sort((a, b) => a.start - b.start)
@@ -102,7 +102,9 @@ export function nextFreeSlot(busy: Span[], duration: number, from: number, windo
     }
     return null
   }
-  return search(Math.max(from, window.start), window.end) ?? search(Math.max(from, 0), DAY_MINUTES)
+  return search(Math.max(from, window.start), window.end)
+    ?? search(Math.max(from, window.end), DAY_MINUTES)
+    ?? search(Math.max(from, 0), DAY_MINUTES)
 }
 
 /** Another busy source (calendar events once they exist; see busy.ts). */
