@@ -25,7 +25,7 @@ Dependencies include [AGENTS.MD](../AGENTS.MD), the master brief and supplied vi
 
 Gate: packaged offline settings save, restart and restore, migration and failure tests, keyboard and UI states, shared widget updates and recorded interaction trials all pass the M0 plan. Approve architectural choices before M1.
 
-Source for the shell, database, commands, widgets and recovery harness is in place. The M0 checkboxes track verified completion. Both lockfiles, frontend and Rust checks, native build and standard Tauri packaging passed. Packaged smoke launch, Settings restart, recovery and synchronized widgets were verified. Registry advisory and license checks passed. Physical offline acceptance, the remaining manual accessibility and layout comparison, and approval of the proposed engine ADRs (ADR-024, ADR-025) are open.
+Source for the shell, database, commands, widgets and recovery harness is in place. The M0 checkboxes track verified completion. Both lockfiles, frontend and Rust checks, native build and standard Tauri packaging passed. Packaged smoke launch, Settings restart, recovery and synchronized widgets were verified. Registry advisory and license checks passed. Physical offline acceptance, the remaining manual accessibility and layout comparison, are open. The user approved ADR-016–025 on 2026-12-15.
 
 ## M1 — Capture, tasks and home (first usable release)
 
