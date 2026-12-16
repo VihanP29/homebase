@@ -1,7 +1,9 @@
 {
   "identifier": "main",
   "description": "Local settings, tasks and change notifications for the main window.",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "allow-get-settings",
     "allow-update-settings",
@@ -11,11 +13,31 @@
     "allow-restore-backup",
     "allow-reveal-backups",
     "allow-get-tasks",
+    "allow-get-archived-tasks",
+    "allow-get-task-history",
     "allow-create-task",
     "allow-edit-task",
     "allow-set-task-status",
+    "allow-set-task-stage",
     "allow-archive-task",
     "allow-search",
+    "allow-duplicate-task",
+    "allow-add-task-dependency",
+    "allow-remove-task-dependency",
+    "allow-move-tasks",
+    "allow-reschedule-tasks",
+    "allow-set-tasks-status",
+    "allow-archive-tasks",
+    "allow-restore-task",
+    "allow-delete-tasks",
+    "allow-create-area",
+    "allow-edit-area",
+    "allow-reorder-areas",
+    "allow-set-area-archived",
+    "allow-create-list",
+    "allow-edit-list",
+    "allow-reorder-lists",
+    "allow-set-list-archived",
     "core:event:allow-listen",
     "core:event:allow-unlisten"
   ]

@@ -3,11 +3,43 @@
     "id": "6f1d2a4e-0c1b-4d7a-9a51-2c7d1b9e8f10", "listId": "00000000-0000-4000-8000-000000000002",
     "title": "Renew passport", "notes": "", "status": "open", "priority": 1,
     "dueDate": "2027-01-08", "plannedDate": "2027-01-06", "completedAt": null,
-    "createdAt": 1800000000000, "updatedAt": 1800000000000, "revision": 0
+    "createdAt": 1800000000000, "updatedAt": 1800000000000, "revision": 0,
+    "parentTaskId": null, "estimateMinutes": null, "someday": false, "stage": "todo", "tags": []
   },
   "newTask": {
     "id": "6f1d2a4e-0c1b-4d7a-9a51-2c7d1b9e8f10", "title": "Renew passport", "priority": 1,
     "dueDate": "2027-01-08", "plannedDate": "2027-01-06"
+  },
+  "createTask": {
+    "id": "7a2e3b5f-1d2c-4e8b-8b62-3d8e2c0f9a21", "title": "Read RAG paper",
+    "listId": "00000000-0000-4000-8000-000000000002", "priority": 2, "dueDate": "2027-01-20",
+    "notes": "Section 3", "estimateMinutes": 90, "someday": true, "stage": "doing",
+    "tags": ["Learning", "deep  work"]
+  },
+  "detailedTask": {
+    "id": "7a2e3b5f-1d2c-4e8b-8b62-3d8e2c0f9a21", "listId": "00000000-0000-4000-8000-000000000002",
+    "title": "Read RAG paper", "notes": "Section 3", "status": "open", "priority": 2,
+    "dueDate": "2027-01-20", "plannedDate": null, "completedAt": null,
+    "createdAt": 1800000000000, "updatedAt": 1800000000000, "revision": 0,
+    "parentTaskId": null, "estimateMinutes": 90, "someday": true, "stage": "doing",
+    "tags": ["deep work", "Learning"]
+  },
+  "taskEdit": {
+    "id": "7a2e3b5f-1d2c-4e8b-8b62-3d8e2c0f9a21", "expectedRevision": 0,
+    "listId": "00000000-0000-4000-8000-000000000002", "title": "Read RAG paper", "notes": "Section 3",
+    "priority": 2, "dueDate": "2027-01-20", "plannedDate": null, "parentTaskId": null,
+    "estimateMinutes": 90, "someday": true, "stage": "doing", "tags": ["deep work", "Learning"]
+  },
+  "area": {
+    "id": "00000000-0000-4000-8000-000000000001", "name": "Personal", "color": null, "sortOrder": 0, "revision": 0
+  },
+  "list": {
+    "id": "00000000-0000-4000-8000-000000000002", "areaId": "00000000-0000-4000-8000-000000000001",
+    "areaName": "Personal", "name": "Tasks", "sortOrder": 0, "revision": 0
+  },
+  "transition": {
+    "id": "8b3f4c6a-2e3d-4f9c-9c73-4e9f3d1a0b32", "fromStatus": "open", "toStatus": "completed",
+    "changedAt": 1800000000500
   },
   "invalidTasks": [
     {"status": "completed", "completedAt": null},
@@ -16,6 +48,17 @@
     {"priority": 4},
     {"title": "   "},
     {"id": "not-a-uuid"},
-    {"extra": true}
+    {"extra": true},
+    {"someday": true},
+    {"stage": "done"},
+    {"estimateMinutes": 0},
+    {"tags": "errands"},
+    {"tags": [""]},
+    {"parentTaskId": "6f1d2a4e-0c1b-4d7a-9a51-2c7d1b9e8f10"}
+  ],
+  "invalidAreas": [
+    {"color": "purple"},
+    {"sortOrder": 1.5},
+    {"name": 3}
   ]
 }
