@@ -10,6 +10,10 @@ pub enum ActivityKind {
     TaskReopened,
     /// An Inbox capture was converted into another entity (Agent B).
     InboxConverted,
+    /// A focus session (work mode) was completed (Agent F, M2).
+    FocusCompleted,
+    /// An end-of-day review was saved (Agent F, M2).
+    DailyReviewCompleted,
     #[cfg(test)]
     FixtureCompleted,
 }
@@ -29,6 +33,8 @@ pub fn record(transaction: &Transaction<'_>, event: Activity) -> Result<bool> {
         ActivityKind::TaskCompleted => ("task.completed", "task"),
         ActivityKind::TaskReopened => ("task.reopened", "task"),
         ActivityKind::InboxConverted => ("inbox.converted", "inbox_item"),
+        ActivityKind::FocusCompleted => ("focus_session.completed", "focus_session"),
+        ActivityKind::DailyReviewCompleted => ("daily_review.completed", "daily_review"),
         #[cfg(test)]
         ActivityKind::FixtureCompleted => ("fixture.completed", "fixture"),
     };

@@ -68,6 +68,11 @@
     "allow-create-time-block",
     "allow-edit-time-block",
     "allow-reschedule-time-block",
-    "allow-delete-time-block"
+    "allow-delete-time-block",
+    "allow-get-planner-day",
+    "allow-save-daily-plan",
+    "allow-start-focus-session",
+    "allow-change-focus-session",
+    "allow-submit-daily-review"
   ]
 }

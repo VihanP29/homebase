@@ -64,6 +64,11 @@ fn main() {
             "edit_time_block",
             "reschedule_time_block",
             "delete_time_block",
+            "get_planner_day",
+            "save_daily_plan",
+            "start_focus_session",
+            "change_focus_session",
+            "submit_daily_review",
         ]),
     ))
     .expect("generate Homebase application permissions");
