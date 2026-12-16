@@ -169,6 +169,9 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     }
     // M2 owners add their checks here: 10 calendar (E), 11 planner (F),
     // 12 recurrence and reminders (G).
+    if expected_version >= 10 {
+        crate::calendar::validate_schema(connection)?;
+    }
     validate_integrity(connection)
 }
 

@@ -41,6 +41,9 @@ const TRIGGERS: &[&str] = &[
     "search_inbox_after_insert",
     "search_inbox_after_write",
     "search_inbox_after_delete",
+    "search_calendar_after_insert",
+    "search_calendar_after_update",
+    "search_calendar_after_delete",
 ];
 
 #[derive(Debug, Deserialize)]
