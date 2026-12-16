@@ -844,6 +844,7 @@ fn same_pattern(a: &Rule, b: &Rule) -> bool {
 /// Rewrites exceptions after a series' start or rule changed: keys shift by
 /// `delta` days when the pattern moved with the start, and exceptions that no
 /// longer name an occurrence are dropped.
+#[allow(clippy::too_many_arguments)]
 fn rekey_exceptions(
     transaction: &Transaction<'_>,
     id: &str,

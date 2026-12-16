@@ -367,7 +367,7 @@ impl Rule {
     /// are skipped arithmetically so old series stay cheap.
     fn walk(&self, start: DayNumber, hint: DayNumber, mut visit: impl FnMut(DayNumber) -> bool) {
         let interval = i64::from(self.interval);
-        let limit = self.count.map_or(u32::MAX, |count| count);
+        let limit = self.count.unwrap_or(u32::MAX);
         let mut emitted: u32 = 0;
         let mut emit = |date: DayNumber, emitted: &mut u32| -> bool {
             if *emitted >= limit {
@@ -379,23 +379,22 @@ impl Rule {
         let skip = self.count.is_none() && hint > start;
         match self.frequency {
             Frequency::Daily => {
-                let mut k = if skip { (hint - start) / interval } else { 0 };
-                for _ in 0..MAX_ITERATIONS {
+                let first = if skip { (hint - start) / interval } else { 0 };
+                for k in first..first + i64::from(MAX_ITERATIONS) {
                     if !emit(start + k * interval, &mut emitted) {
                         return;
                     }
-                    k += 1;
                 }
             }
             Frequency::Weekly => {
                 let week0 = start - weekday(start);
                 let step = 7 * interval;
-                let mut period = if skip {
+                let first = if skip {
                     ((hint - week0) / step - 1).max(0)
                 } else {
                     0
                 };
-                for _ in 0..MAX_ITERATIONS {
+                for period in first..first + i64::from(MAX_ITERATIONS) {
                     let week = week0 + period * step;
                     for day in &self.by_day {
                         let date = week + day;
@@ -403,43 +402,40 @@ impl Rule {
                             return;
                         }
                     }
-                    period += 1;
                 }
             }
             Frequency::Monthly => {
                 let (year, month, day) = civil(start);
                 let base = year * 12 + (month - 1);
-                let mut period = if skip {
+                let first = if skip {
                     let (hy, hm, _) = civil(hint);
                     ((hy * 12 + hm - 1 - base) / interval - 1).max(0)
                 } else {
                     0
                 };
-                for _ in 0..MAX_ITERATIONS {
+                for period in first..first + i64::from(MAX_ITERATIONS) {
                     let index = base + period * interval;
                     let (y, m) = (index.div_euclid(12), index.rem_euclid(12) + 1);
                     if day <= days_in_month(y, m) && !emit(day_number(y, m, day), &mut emitted) {
                         return;
                     }
-                    period += 1;
                 }
             }
             Frequency::Yearly => {
                 let (year, month, day) = civil(start);
-                let mut period = if skip {
+                let first = if skip {
                     let (hy, _, _) = civil(hint);
                     ((hy - year) / interval - 1).max(0)
                 } else {
                     0
                 };
-                for _ in 0..MAX_ITERATIONS {
+                for period in first..first + i64::from(MAX_ITERATIONS) {
                     let y = year + period * interval;
                     if day <= days_in_month(y, month)
                         && !emit(day_number(y, month, day), &mut emitted)
                     {
                         return;
                     }
-                    period += 1;
                 }
             }
         }

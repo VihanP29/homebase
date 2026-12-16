@@ -9,15 +9,19 @@ Branch `m2/calendar`, baseline `a6654e3`. Updated as work lands.
 - `src-tauri/src/calendar/mod.rs`: create (idempotent client id), edit / move / delete with scope series | occurrence | following (split with new client id, COUNT carried over, exceptions re-keyed), range query (62-day bound, 2000 occurrence cap, wall-clock recurrence across DST via `time.rs`), `for_task`, `validate_schema`.
 - `src-tauri/src/calendar/ics.rs`: handwritten parser (unfold, params with quotes, unescape, VALUE=DATE, TZID, UTC, floating, DURATION, RRULE subset, EXDATE, RECURRENCE-ID, STATUS:CANCELLED, CATEGORIES→area by name, 2 MiB / 5000 component bounds, notes for unsupported rules etc.) and exporter (VTIMEZONE from jiff transitions, RRULE/EXDATE/RECURRENCE-ID, task deadlines as VEVENT or VTODO, folding/escaping). Codec unit tests pass.
 
-Last check: `cargo test --offline --lib` 82 passed (before DB-level calendar tests were added).
+
+- `src-tauri/src/calendar/tests.rs`: DB-level tests (DST series, overrides/cancel/restore, following split, series move, all-day, task/area links + search, ICS import report + idempotent re-import, export→import→export round trip). All pass.
+- `src-tauri/src/commands/calendar.rs`: 9 commands registered in `main.rs`, `build.rs`, `capabilities/main.json`.
+
+Last Rust check: fmt clean, clippy -D warnings clean, `cargo test --offline --all-features` all pass (lib 92).
 
 ## In progress
 
-- `src-tauri/src/calendar/tests.rs`: DB-level tests (DST series, overrides/cancel/restore, following split, series move, all-day, task/area links + search, ICS import report + idempotent re-import, export→import→export round trip).
+- Frontend `src/features/calendar/*`.
 
 ## Remaining
 
-- `src-tauri/src/commands/calendar.rs` + registration in `main.rs`, `build.rs`, `capabilities/main.json`.
+
 - Frontend `src/features/calendar/*` (Day/Week/Month/Agenda/Deadlines views, layers, detail panel, create dialog, drag, ICS import via `<input type=file>` and export via blob download), App.tsx listener, Home widgets `itinerary` and `upcoming-events`, Vitest tests.
 
 ## Contract requests for the lead

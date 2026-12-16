@@ -717,10 +717,10 @@ fn convert(raw: &RawEvent, import_zone: &str) -> std::result::Result<Converted, 
         },
         None => None,
     };
-    if raw.all("RRULE").count() > 1 || raw.first("RDATE").is_some() {
-        if !notes_out.contains(&"unsupported_rule") {
-            notes_out.push("unsupported_rule");
-        }
+    if (raw.all("RRULE").count() > 1 || raw.first("RDATE").is_some())
+        && !notes_out.contains(&"unsupported_rule")
+    {
+        notes_out.push("unsupported_rule");
     }
     let rule = if raw.all("RRULE").count() > 1 {
         None
@@ -918,8 +918,12 @@ fn apply(
             exceptions.retain(|exception| exception.occurrence_date != key);
             exceptions.push(StoredException {
                 occurrence_date: key,
-                replacement: (!item.cancelled)
-                    .then(|| (item.title, item.notes, item.location, item.span)),
+                replacement: (!item.cancelled).then_some((
+                    item.title,
+                    item.notes,
+                    item.location,
+                    item.span,
+                )),
             });
         }
         exceptions.sort_by(|a, b| a.occurrence_date.cmp(&b.occurrence_date));

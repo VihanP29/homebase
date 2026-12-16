@@ -844,7 +844,8 @@ fn export_import_export_round_trips() {
     let (_other_temp, mut other) = setup();
     let report = import_text(&mut other, &exported);
     assert_eq!(report.created, 3, "{report:?}");
-    let shape = |list: &[Occurrence]| -> Vec<(String, String, Option<i64>, Option<i64>, String)> {
+    type Shape = (String, String, Option<i64>, Option<i64>, String);
+    let shape = |list: &[Occurrence]| -> Vec<Shape> {
         list.iter()
             .map(|o| {
                 (

@@ -68,6 +68,15 @@
     "allow-create-time-block",
     "allow-edit-time-block",
     "allow-reschedule-time-block",
-    "allow-delete-time-block"
+    "allow-delete-time-block",
+    "allow-get-calendar-occurrences",
+    "allow-get-calendar-event",
+    "allow-get-task-calendar-events",
+    "allow-create-calendar-event",
+    "allow-edit-calendar-event",
+    "allow-move-calendar-event",
+    "allow-delete-calendar-event",
+    "allow-import-calendar-ics",
+    "allow-export-calendar-ics"
   ]
 }

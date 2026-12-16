@@ -341,6 +341,15 @@ fn main() {
             commands::schedule::reschedule_time_block,
             commands::schedule::delete_time_block,
             // M2 Agent E (calendar)
+            commands::calendar::get_calendar_occurrences,
+            commands::calendar::get_calendar_event,
+            commands::calendar::get_task_calendar_events,
+            commands::calendar::create_calendar_event,
+            commands::calendar::edit_calendar_event,
+            commands::calendar::move_calendar_event,
+            commands::calendar::delete_calendar_event,
+            commands::calendar::import_calendar_ics,
+            commands::calendar::export_calendar_ics,
             // M2 Agent F (planner)
             // M2 Agent G (recurrence, reminders)
         ])

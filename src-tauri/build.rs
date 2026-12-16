@@ -64,6 +64,15 @@ fn main() {
             "edit_time_block",
             "reschedule_time_block",
             "delete_time_block",
+            "get_calendar_occurrences",
+            "get_calendar_event",
+            "get_task_calendar_events",
+            "create_calendar_event",
+            "edit_calendar_event",
+            "move_calendar_event",
+            "delete_calendar_event",
+            "import_calendar_ics",
+            "export_calendar_ics",
         ]),
     ))
     .expect("generate Homebase application permissions");
