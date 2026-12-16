@@ -952,9 +952,12 @@ pub fn edit(connection: &mut Connection, edit: SeriesEdit, now_ms: i64) -> Resul
         let Some(task) = snapshot(&transaction, &task_id)? else {
             continue;
         };
+        // An occurrence that already matches the new template (the edit was
+        // made on it and is now applied to the whole series) is not detached.
         let pristine = previous
             .as_ref()
-            .is_some_and(|previous| untouched(&task, previous, current.anchor, &date));
+            .is_some_and(|previous| untouched(&task, previous, current.anchor, &date))
+            || untouched(&task, &valid, current.anchor, &date);
         if !pristine {
             mark(&transaction, &current.id, &date, "detached = 1", now_ms)?;
             continue;

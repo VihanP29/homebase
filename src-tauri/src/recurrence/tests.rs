@@ -575,3 +575,39 @@ fn invalid_series_requests_are_rejected() {
     bad.priority = Some(4);
     assert_eq!(attempt(&mut db, Some(bad), TZ), Some("priority"));
 }
+
+#[test]
+fn applying_an_occurrence_edit_to_the_whole_series_keeps_it_attached() {
+    let (_temp, mut db) = setup();
+    let now = at("2027-01-13");
+    let series = create_series(&mut db, daily("2027-01-13"), now).series;
+    let rows = active(&db, &series.id);
+    let edited = &rows[0].1;
+    let request: tasks::TaskEdit = serde_json::from_value(json!({
+        "id": edited.id, "expectedRevision": edited.revision, "listId": edited.list_id,
+        "title": "Water and feed plants", "notes": edited.notes, "priority": edited.priority,
+        "dueDate": edited.due_date, "plannedDate": null, "parentTaskId": null,
+        "estimateMinutes": edited.estimate_minutes, "someday": false, "stage": "todo",
+        "tags": edited.tags,
+    }))
+    .unwrap();
+    tasks::edit(&mut db, request, now).unwrap();
+    edit(
+        &mut db,
+        SeriesEdit {
+            id: series.id.clone(),
+            expected_revision: series.revision,
+            template: template("Water and feed plants"),
+            rule: daily("2027-01-13"),
+            anchor: Anchor::Due,
+        },
+        now,
+    )
+    .unwrap();
+    let recurrence = for_task(&db, &edited.id).unwrap().unwrap();
+    assert!(!recurrence.occurrence.detached);
+    assert!(!recurrence.diverged);
+    assert!(active(&db, &series.id)
+        .iter()
+        .all(|(_, task)| task.title == "Water and feed plants"));
+}
