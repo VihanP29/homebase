@@ -154,6 +154,41 @@ pub(crate) fn secured<'a, R: Runtime, M: Manager<R>>(
         .on_new_window(|_, _| NewWindowResponse::Deny)
 }
 
+/// Accepts only absolute http(s) URLs without credentials (shared contract).
+pub(crate) fn external_url(value: &str) -> Result<tauri::Url> {
+    let url = tauri::Url::parse(value).map_err(|_| AppError::validation("url"))?;
+    let allowed = value.len() <= 2048
+        && matches!(url.scheme(), "http" | "https")
+        && url.host_str().is_some()
+        && url.username().is_empty()
+        && url.password().is_none();
+    if allowed {
+        Ok(url)
+    } else {
+        Err(AppError::validation("url"))
+    }
+}
+
+/// Opens a validated web link in the default browser. The webview itself never
+/// navigates away from bundled pages.
+#[tauri::command]
+async fn open_external_url(window: WebviewWindow, url: String) -> Result<()> {
+    authorize(window.label(), MAIN)?;
+    let url = external_url(&url)?;
+    if !cfg!(target_os = "macos") {
+        return Err(AppError::new(ErrorCode::Unavailable));
+    }
+    let status = std::process::Command::new("/usr/bin/open")
+        .arg(url.as_str())
+        .status()
+        .map_err(|_| AppError::new(ErrorCode::Unavailable))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(AppError::new(ErrorCode::Unavailable))
+    }
+}
+
 #[tauri::command]
 async fn get_settings(
     window: WebviewWindow,
@@ -207,6 +242,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             get_settings,
             update_settings,
+            open_external_url,
             // Agent A (tasks)
             commands::tasks::get_tasks,
             commands::tasks::create_task,
@@ -229,6 +265,20 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn external_links_are_restricted_to_web_urls() {
+        assert!(external_url("https://example.com/a?b=1").is_ok());
+        for bad in [
+            "file:///etc/hosts",
+            "javascript:alert(1)",
+            "https://user:pw@example.com",
+            "example.com",
+            "tauri://localhost",
+        ] {
+            assert!(external_url(bad).is_err(), "{bad}");
+        }
+    }
 
     #[test]
     fn commands_check_the_calling_window() {

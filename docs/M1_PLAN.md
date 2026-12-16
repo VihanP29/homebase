@@ -18,6 +18,7 @@ The lead agent owns architecture, integration and every shared contract below. I
 | Window security | `secured(builder)` in `main.rs` | Every new window must be built through it. |
 | Permissions | `src-tauri/build.rs` command list, `capabilities/*.json` | Owners append their commands. B owns the new `capabilities/capture.json`. |
 | Dependencies | `package.json`, `Cargo.toml`, both lockfiles | Only B may add `tauri-plugin-global-shortcut` (official, MIT/Apache-2.0). No other new dependency without lead approval. |
+| External links | `open_external_url` command, `openExternal(url)` in `native.ts` | Lead. Main window, http(s) only. Use it for captured URLs and quick links. |
 | Routes | `src/app/routes.ts` | Lead. Hash form `#route/param`: `#tasks/<taskId>`, `#inbox/<itemId>`, `#notes/<noteId>`. `appEvents.openPalette` / `openCapture` window events. |
 | Typed calls | `src/lib/native.ts` (`command`, `isNull`, `listenForChange`) | Lead, except the `taskClient` block (A). Other features define clients in their own folder. |
 | Validators | `src/lib/contracts.ts` (`object`, `isId`, `isInstant`, `isRevision`, `nullable`, `isLocalDate`, `commandError`) | Lead, except the Tasks section (A). Other features put contracts in their own folder. |

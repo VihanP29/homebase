@@ -4,6 +4,7 @@ fn main() {
         tauri_build::AppManifest::new().commands(&[
             "get_settings",
             "update_settings",
+            "open_external_url",
             "get_tasks",
             "create_task",
             "edit_task",

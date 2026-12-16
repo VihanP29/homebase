@@ -5,6 +5,7 @@
   "permissions": [
     "allow-get-settings",
     "allow-update-settings",
+    "allow-open-external-url",
     "allow-get-tasks",
     "allow-create-task",
     "allow-edit-task",

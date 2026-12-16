@@ -24,6 +24,9 @@ export const settingsClient = {
   update: (update: SettingsUpdate) => command<Settings>('update_settings', { update }, isSettings),
 }
 
+/** Opens a validated http(s) link in the default browser (main window only). */
+export const openExternal = (url: string) => command<null>('open_external_url', { url }, isNull)
+
 // Owner: Agent A
 export const taskClient = {
   overview: () => command<TaskOverview>('get_tasks', undefined, isTaskOverview),
