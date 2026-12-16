@@ -15,7 +15,7 @@
 |---|---|---|
 | M0 Foundation | Partial | Frontend, Rust, packaging, smoke, advisory and license checks passed. Physical offline use, remaining interaction/accessibility checks are open. ADR-016–025 approved 2026-12-15. |
 | M1 Capture/tasks/home | Approved | All M1 slices are in source on `main` (`18f41e0`). 89 frontend and 81 Rust tests pass, including the end-to-end gate test. Native desktop UI verification of the workflows is still pending. |
-| M2 Planner/calendar | Planned | Depends on M1 |
+| M2 Planner/calendar | In progress | Baseline `a6654e3`: time semantics (jiff, DST tests), shared time blocks (009, `schedule`), routes, notification plugin. Agents E (calendar), F (planner) and G (recurrence and reminders) are working in worktrees per the [M2 plan](M2_PLAN.md). |
 | M3 Projects/boards | Planned | Canvas spike required |
 | M4 Learning/discovery | Planned | Library, Explore, Free-Time, rediscovery |
 | M5 Reflection/history | Planned | Journal, timeline, review, goals/habits |
@@ -149,6 +149,12 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 ### 2026-12-16 · M1 approval · main
 
 - The user approved M1 and asked to begin M2. The manual desktop check results were not shared in the session. Any issues it finds will be fixed as M1 follow-ups.
+
+### 2026-12-16 · M2 baseline · main
+
+- Lead: `time.rs`/`time.ts` (ADR-033), migration 009 `time_blocks` with `schedule` (task blocks set the planned date and never the due date; overlap warnings; bounded ranges; ADR-034), six schedule commands, `tauri-plugin-notification` registered with Rust-only sending (ADR-035), reserved migrations 010–012, `planner` and `calendar` routes, sidebar keys and placeholder pages, the schedule client and query, and the M2 plan.
+- Checks: `cargo test --all-features` passes 88 tests (74 lib, including 3 time and 4 schedule tests: due Friday scheduled Wednesday, DST gap, half-open overlap, retries and conflicts). Strict Clippy is clean. `npm run test` passes 94 tests. Typecheck and build pass.
+- New dependencies: `jiff` 1.1.1 (Unlicense/MIT, bundled tzdb), `tauri-plugin-notification` 2.8.1 (MIT/Apache-2.0) with transitive `notify-rust` and `mac-notification-sys`.
 
 ### Session template
 - Date / agent / branch / commit:
