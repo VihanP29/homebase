@@ -15,7 +15,7 @@ CREATE TABLE search_entity_types (
     entity_type TEXT PRIMARY KEY NOT NULL CHECK (entity_type GLOB '[a-z]*' AND length(entity_type) BETWEEN 1 AND 32)
 ) STRICT, WITHOUT ROWID;
 
-INSERT INTO search_entity_types (entity_type) VALUES ('task');
+INSERT INTO search_entity_types (entity_type) VALUES ('task'), ('note'), ('inbox_item');
 
 CREATE TABLE search_documents (
     id INTEGER PRIMARY KEY,
@@ -38,8 +38,25 @@ CREATE VIRTUAL TABLE search_index USING fts5 (
 );
 
 -- What should be indexed, derived from domain tables. Archived rows are excluded.
+-- Private notes and captures index a neutral title only: their text never
+-- reaches the index, snippets or result titles (lead, integration).
+-- Converted captures leave search; the task or note they became is indexed.
 CREATE VIEW search_sources (entity_type, entity_id, title, body, visibility, updated_at) AS
-    SELECT 'task', id, title, notes, 'standard', updated_at FROM tasks WHERE archived_at IS NULL;
+    SELECT 'task', id, title, notes, 'standard', updated_at FROM tasks WHERE archived_at IS NULL
+    UNION ALL
+    SELECT 'note', id,
+        CASE WHEN privacy = 'private' THEN coalesce(title, 'Private note')
+             ELSE coalesce(title, nullif(substr(trim(body), 1, 80), ''), 'Untitled note') END,
+        CASE WHEN privacy = 'private' THEN '' ELSE body END,
+        privacy, updated_at
+    FROM notes WHERE archived_at IS NULL
+    UNION ALL
+    SELECT 'inbox_item', id,
+        CASE WHEN privacy = 'private' THEN 'Private capture'
+             ELSE coalesce(substr(trim(raw_text), 1, 120), original_url, 'File capture') END,
+        CASE WHEN privacy = 'private' THEN '' ELSE trim(coalesce(raw_text, '') || ' ' || coalesce(original_url, '')) END,
+        privacy, updated_at
+    FROM inbox_items WHERE state = 'inbox';
 
 -- Backfill existing (v4-era) rows, then build the index in one pass.
 INSERT INTO search_documents (entity_type, entity_id, title, body, visibility, updated_at)
@@ -91,4 +108,54 @@ END;
 
 CREATE TRIGGER search_tasks_after_delete AFTER DELETE ON tasks BEGIN
     DELETE FROM search_documents WHERE entity_type = 'task' AND entity_id = OLD.id;
+END;
+
+-- Domain triggers: notes and Inbox captures (lead, integration). Each re-reads
+-- its row through search_sources, so the mapping is defined once in the view.
+CREATE TRIGGER search_notes_after_write AFTER UPDATE ON notes BEGIN
+    DELETE FROM search_documents WHERE entity_type = 'note' AND entity_id = NEW.id
+        AND NOT EXISTS (SELECT 1 FROM search_sources WHERE entity_type = 'note' AND entity_id = NEW.id);
+    INSERT INTO search_documents (entity_type, entity_id, title, body, visibility, updated_at)
+        SELECT entity_type, entity_id, title, body, visibility, updated_at FROM search_sources
+        WHERE entity_type = 'note' AND entity_id = NEW.id
+    ON CONFLICT (entity_type, entity_id) DO UPDATE SET
+        title = excluded.title, body = excluded.body,
+        visibility = excluded.visibility, updated_at = excluded.updated_at
+    WHERE title IS NOT excluded.title OR body IS NOT excluded.body
+       OR visibility IS NOT excluded.visibility OR updated_at IS NOT excluded.updated_at;
+END;
+
+CREATE TRIGGER search_notes_after_insert AFTER INSERT ON notes BEGIN
+    INSERT INTO search_documents (entity_type, entity_id, title, body, visibility, updated_at)
+        SELECT entity_type, entity_id, title, body, visibility, updated_at FROM search_sources
+        WHERE entity_type = 'note' AND entity_id = NEW.id
+    ON CONFLICT (entity_type, entity_id) DO NOTHING;
+END;
+
+CREATE TRIGGER search_notes_after_delete AFTER DELETE ON notes BEGIN
+    DELETE FROM search_documents WHERE entity_type = 'note' AND entity_id = OLD.id;
+END;
+
+CREATE TRIGGER search_inbox_after_write AFTER UPDATE ON inbox_items BEGIN
+    DELETE FROM search_documents WHERE entity_type = 'inbox_item' AND entity_id = NEW.id
+        AND NOT EXISTS (SELECT 1 FROM search_sources WHERE entity_type = 'inbox_item' AND entity_id = NEW.id);
+    INSERT INTO search_documents (entity_type, entity_id, title, body, visibility, updated_at)
+        SELECT entity_type, entity_id, title, body, visibility, updated_at FROM search_sources
+        WHERE entity_type = 'inbox_item' AND entity_id = NEW.id
+    ON CONFLICT (entity_type, entity_id) DO UPDATE SET
+        title = excluded.title, body = excluded.body,
+        visibility = excluded.visibility, updated_at = excluded.updated_at
+    WHERE title IS NOT excluded.title OR body IS NOT excluded.body
+       OR visibility IS NOT excluded.visibility OR updated_at IS NOT excluded.updated_at;
+END;
+
+CREATE TRIGGER search_inbox_after_insert AFTER INSERT ON inbox_items BEGIN
+    INSERT INTO search_documents (entity_type, entity_id, title, body, visibility, updated_at)
+        SELECT entity_type, entity_id, title, body, visibility, updated_at FROM search_sources
+        WHERE entity_type = 'inbox_item' AND entity_id = NEW.id
+    ON CONFLICT (entity_type, entity_id) DO NOTHING;
+END;
+
+CREATE TRIGGER search_inbox_after_delete AFTER DELETE ON inbox_items BEGIN
+    DELETE FROM search_documents WHERE entity_type = 'inbox_item' AND entity_id = OLD.id;
 END;

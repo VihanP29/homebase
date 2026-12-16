@@ -257,8 +257,14 @@ pub(crate) fn convert_in(
             "UPDATE inbox_items SET state = 'converted', updated_at = ?2, revision = revision + 1 WHERE id = ?1",
             params![item.id, now_ms],
         )?;
-        // Integration hook (lead): carry `inbox::tag_ids(transaction, &item.id)`
-        // over to `task_tags` here once migration 005 provides it.
+        // The capture's tags become the task's tags in the same transaction.
+        if let Some(task_id) = &task_id {
+            transaction.execute(
+                "INSERT OR IGNORE INTO task_tags (task_id, tag_id, created_at)
+                 SELECT ?1, tag_id, ?2 FROM inbox_item_tags WHERE inbox_item_id = ?3",
+                params![task_id, now_ms, item.id],
+            )?;
+        }
         activity::record(
             transaction,
             Activity {
@@ -327,6 +333,30 @@ mod tests {
                 title: None,
             }],
         }
+    }
+
+    #[test]
+    fn converted_tasks_keep_the_capture_tags() {
+        let (_temp, _profile, mut db) = open();
+        let request = NewCapture {
+            tags: vec!["Errands".into(), "Weekend".into()],
+            ..text("Buy stamps")
+        };
+        let item = capture(&mut db, request, NOW).unwrap().item;
+        let done = convert(&mut db, one(&item.id, &id(), Target::Task), NOW + 1).unwrap();
+        let task_id = done.conversions[0].task_id.clone().unwrap();
+        let mut names = db
+            .prepare(
+                "SELECT t.name FROM task_tags j JOIN tags t ON t.id = j.tag_id
+                 WHERE j.task_id = ?1 ORDER BY t.normalized_name",
+            )
+            .unwrap();
+        let names: Vec<String> = names
+            .query_map([&task_id], |row| row.get(0))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        assert_eq!(names, ["Errands", "Weekend"]);
     }
 
     #[test]

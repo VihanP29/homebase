@@ -35,6 +35,12 @@ const TRIGGERS: &[&str] = &[
     "search_tasks_after_update",
     "search_tasks_after_archive",
     "search_tasks_after_delete",
+    "search_notes_after_insert",
+    "search_notes_after_write",
+    "search_notes_after_delete",
+    "search_inbox_after_insert",
+    "search_inbox_after_write",
+    "search_inbox_after_delete",
 ];
 
 #[derive(Debug, Deserialize)]
@@ -669,11 +675,63 @@ mod tests {
     }
 
     #[test]
+    fn notes_and_open_captures_are_indexed_without_private_text() {
+        let (_temp, profile) = profile();
+        let db = profile.open().unwrap();
+        let (note, secret, capture) = (
+            Uuid::new_v4().to_string(),
+            Uuid::new_v4().to_string(),
+            Uuid::new_v4().to_string(),
+        );
+        db.execute(
+            "INSERT INTO notes (id, title, body, privacy, created_at, updated_at)
+             VALUES (?1, NULL, 'Garden layout ideas', 'standard', 1, 1),
+                    (?2, NULL, 'Therapy notes about salary', 'private', 1, 1)",
+            params![note, secret],
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO inbox_items (id, raw_text, source, captured_at, updated_at)
+             VALUES (?1, 'Look up compost bins', 'quick_capture', 1, 1)",
+            [&capture],
+        )
+        .unwrap();
+        verify(&db).unwrap();
+        assert_eq!(find(&db, "garden")[0].entity_id, note);
+        assert_eq!(find(&db, "compost")[0].entity_type, "inbox_item");
+        // Private body text is never indexed or shown, even as a title.
+        assert!(find(&db, "salary").is_empty());
+        let private: Vec<_> = find(&db, "private");
+        assert_eq!(private.len(), 1);
+        assert_eq!(private[0].title, "Private note");
+
+        // Editing, converting and archiving keep the projection in step.
+        db.execute(
+            "UPDATE notes SET body = 'Orchard plan', updated_at = 2 WHERE id = ?1",
+            [&note],
+        )
+        .unwrap();
+        assert!(find(&db, "garden").is_empty());
+        assert_eq!(find(&db, "orchard").len(), 1);
+        db.execute(
+            "UPDATE inbox_items SET state = 'converted', updated_at = 2 WHERE id = ?1",
+            [&capture],
+        )
+        .unwrap();
+        assert!(find(&db, "compost").is_empty());
+        db.execute(
+            "UPDATE notes SET archived_at = 3, updated_at = 3 WHERE id = ?1",
+            [&note],
+        )
+        .unwrap();
+        assert!(find(&db, "orchard").is_empty());
+        verify(&db).unwrap();
+    }
+
+    #[test]
     fn private_documents_match_titles_only_and_never_show_bodies() {
         let (_temp, profile) = profile();
         let mut db = profile.open().unwrap();
-        db.execute("INSERT INTO search_entity_types VALUES ('note')", [])
-            .unwrap();
         let private_id = Uuid::new_v4().to_string();
         db.execute(
             "INSERT INTO search_documents (entity_type, entity_id, title, body, visibility, updated_at)

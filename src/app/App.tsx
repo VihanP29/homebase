@@ -3,6 +3,7 @@ import { ErrorBoundary } from '../components/ui'
 import HomePage from '../features/home/HomePage'
 import InboxPage from '../features/inbox/InboxPage'
 import NotesPage from '../features/notes/NotesPage'
+import { useOpenCaptureEvents } from '../features/capture/useOpenCapture'
 import CommandPalette from '../features/search/CommandPalette'
 import { useSettings, useSettingsEvents } from '../features/settings/query'
 import SettingsPage from '../features/settings/SettingsPage'
@@ -32,6 +33,7 @@ export default function App() {
   const { data } = useSettings()
   useSettingsEvents()
   useTaskEvents()
+  useOpenCaptureEvents()
 
   useEffect(() => {
     document.documentElement.dataset.theme = data?.theme ?? 'system'
