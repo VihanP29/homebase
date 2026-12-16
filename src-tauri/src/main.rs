@@ -320,6 +320,11 @@ fn main() {
             commands::capture::show_capture_window,
             commands::capture::hide_capture_window,
             // Agent C (layout)
+            commands::layout::get_layout,
+            commands::layout::save_layout,
+            commands::layout::reset_layout,
+            commands::layout::get_navigation,
+            commands::layout::save_navigation,
             // Agent D (search)
             commands::search::search,
         ])

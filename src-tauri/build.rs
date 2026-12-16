@@ -53,6 +53,11 @@ fn main() {
             "update_capture_shortcut",
             "show_capture_window",
             "hide_capture_window",
+            "get_layout",
+            "save_layout",
+            "reset_layout",
+            "get_navigation",
+            "save_navigation",
         ]),
     ))
     .expect("generate Homebase application permissions");

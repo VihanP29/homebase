@@ -1,6 +1,6 @@
 {
   "identifier": "main",
-  "description": "Local settings, tasks, capture, notes and change notifications for the main window.",
+  "description": "Local settings, tasks, dashboard layout and change notifications for the main window.",
   "windows": [
     "main"
   ],
@@ -56,6 +56,11 @@
     "allow-update-capture-shortcut",
     "allow-show-capture-window",
     "allow-hide-capture-window",
+    "allow-get-layout",
+    "allow-save-layout",
+    "allow-reset-layout",
+    "allow-get-navigation",
+    "allow-save-navigation",
     "core:event:allow-listen",
     "core:event:allow-unlisten"
   ]

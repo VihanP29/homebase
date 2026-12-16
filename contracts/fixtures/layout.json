@@ -1,0 +1,74 @@
+{
+  "defaultLayout": {
+    "id": "00000000-0000-4000-8000-000000000101", "name": "My dashboard", "revision": 0,
+    "widgets": [
+      {"id": "00000000-0000-4000-8000-000000000111", "typeId": "today-focus", "configVersion": 1,
+       "config": {"title": "Today focus", "limit": 8}, "collapsed": false, "pinned": false,
+       "placements": {"wide": {"x": 0, "y": 0, "w": 5, "h": 8}, "compact": null}},
+      {"id": "00000000-0000-4000-8000-000000000112", "typeId": "priority-tasks", "configVersion": 1,
+       "config": {"title": "Priority tasks", "limit": 6}, "collapsed": false, "pinned": false,
+       "placements": {"wide": {"x": 5, "y": 0, "w": 4, "h": 8}, "compact": null}},
+      {"id": "00000000-0000-4000-8000-000000000113", "typeId": "quick-links", "configVersion": 1,
+       "config": {"title": "Quick links", "links": []}, "collapsed": false, "pinned": false,
+       "placements": {"wide": {"x": 9, "y": 0, "w": 3, "h": 8}, "compact": null}},
+      {"id": "00000000-0000-4000-8000-000000000114", "typeId": "upcoming-deadlines", "configVersion": 1,
+       "config": {"title": "Upcoming deadlines", "days": 14, "limit": 8, "includeOverdue": true},
+       "collapsed": false, "pinned": false,
+       "placements": {"wide": {"x": 0, "y": 8, "w": 6, "h": 7}, "compact": null}},
+      {"id": "00000000-0000-4000-8000-000000000115", "typeId": "tasks", "configVersion": 2,
+       "config": {"title": "Open tasks", "scope": {"kind": "all"}, "filter": "open", "limit": 8, "showCompleted": false},
+       "collapsed": false, "pinned": false,
+       "placements": {"wide": {"x": 6, "y": 8, "w": 6, "h": 7}, "compact": null}}
+    ]
+  },
+  "draft": {
+    "layoutId": "00000000-0000-4000-8000-000000000101", "expectedRevision": 0,
+    "widgets": [
+      {"id": "00000000-0000-4000-8000-000000000115", "typeId": "tasks", "configVersion": 2,
+       "config": {"title": "Errands", "scope": {"kind": "list", "id": "00000000-0000-4000-8000-000000000002"},
+                  "filter": "open", "limit": 5, "showCompleted": true},
+       "collapsed": true, "pinned": true,
+       "placements": {"wide": {"x": 0, "y": 0, "w": 6, "h": 6}, "compact": {"x": 0, "y": 0, "w": 6, "h": 6}}},
+      {"id": "7d4f2b8e-1a3c-4e5f-9b6d-0c2e4a6f8b1d", "typeId": "future-widget", "configVersion": 9,
+       "config": {"opaque": [1, 2, {"kept": true}]}, "collapsed": false, "pinned": false,
+       "placements": {"wide": {"x": 6, "y": 0, "w": 6, "h": 3}, "compact": {"x": 0, "y": 6, "w": 3, "h": 3}}}
+    ]
+  },
+  "savedLayout": {
+    "id": "00000000-0000-4000-8000-000000000101", "name": "My dashboard", "revision": 1,
+    "widgets": [
+      {"id": "00000000-0000-4000-8000-000000000115", "typeId": "tasks", "configVersion": 2,
+       "config": {"title": "Errands", "scope": {"kind": "list", "id": "00000000-0000-4000-8000-000000000002"},
+                  "filter": "open", "limit": 5, "showCompleted": true},
+       "collapsed": true, "pinned": true,
+       "placements": {"wide": {"x": 0, "y": 0, "w": 6, "h": 6}, "compact": {"x": 0, "y": 0, "w": 6, "h": 6}}},
+      {"id": "7d4f2b8e-1a3c-4e5f-9b6d-0c2e4a6f8b1d", "typeId": "future-widget", "configVersion": 9,
+       "config": {"opaque": [1, 2, {"kept": true}]}, "collapsed": false, "pinned": false,
+       "placements": {"wide": {"x": 6, "y": 0, "w": 6, "h": 3}, "compact": {"x": 0, "y": 6, "w": 3, "h": 3}}}
+    ]
+  },
+  "invalidDrafts": [
+    {"widget": {"placements": {"wide": {"x": 7, "y": 0, "w": 6, "h": 6}, "compact": {"x": 0, "y": 0, "w": 6, "h": 6}}}},
+    {"widget": {"placements": {"wide": {"x": 6, "y": 0, "w": 6, "h": 6}, "compact": {"x": 0, "y": 0, "w": 6, "h": 6}}}},
+    {"widget": {"placements": {"wide": {"x": 0, "y": 0, "w": 6, "h": 6}, "compact": null}}},
+    {"widget": {"placements": {"wide": {"x": 0, "y": 0, "w": 6, "h": 6}, "compact": {"x": 2, "y": 0, "w": 6, "h": 6}}}},
+    {"widget": {"placements": {"wide": {"x": -1, "y": 0, "w": 6, "h": 6}, "compact": {"x": 0, "y": 0, "w": 6, "h": 6}}}},
+    {"widget": {"config": ["not", "an", "object"]}},
+    {"widget": {"typeId": "Bad Type"}},
+    {"widget": {"id": "not-a-uuid"}},
+    {"widget": {"extra": true}},
+    {"extra": true},
+    {"expectedRevision": -1}
+  ],
+  "navigation": {"items": [
+    {"key": "tasks", "hidden": false}, {"key": "home", "hidden": false},
+    {"key": "inbox", "hidden": true}, {"key": "settings", "hidden": false}
+  ]},
+  "invalidNavigation": [
+    {"items": [{"key": "home", "hidden": true}]},
+    {"items": [{"key": "settings", "hidden": true}]},
+    {"items": [{"key": "gallery", "hidden": false}]},
+    {"items": [{"key": "tasks", "hidden": false}, {"key": "tasks", "hidden": false}]},
+    {"items": [{"key": "tasks"}]}
+  ]
+}
