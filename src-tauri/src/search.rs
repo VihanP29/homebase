@@ -291,15 +291,29 @@ pub fn validate_schema(connection: &Connection) -> Result<()> {
             return Err(AppError::new(ErrorCode::Unavailable));
         }
     }
+    Ok(())
+}
+
+/// Cheap drift check between the projection and its FTS index. The index is
+/// rebuildable, so drift is repaired at open (`repair_if_needed`) rather than
+/// treated as an unusable profile.
+pub fn index_consistent(connection: &Connection) -> Result<bool> {
     let (documents, indexed): (i64, i64) = connection.query_row(
         "SELECT (SELECT count(*) FROM search_documents), (SELECT count(*) FROM search_index_docsize)",
         [],
         |row| Ok((row.get(0)?, row.get(1)?)),
     )?;
-    if documents != indexed {
-        return Err(AppError::new(ErrorCode::Unavailable));
+    Ok(documents == indexed)
+}
+
+/// Rebuilds the projection and index when the cheap check finds drift.
+/// Returns whether a rebuild ran.
+pub fn repair_if_needed(connection: &Connection) -> Result<bool> {
+    if index_consistent(connection)? {
+        return Ok(false);
     }
-    Ok(())
+    rebuild(connection)?;
+    Ok(true)
 }
 
 /// Thorough consistency check: the FTS5 index matches its content table and
@@ -307,6 +321,9 @@ pub fn validate_schema(connection: &Connection) -> Result<()> {
 /// diagnostics and post-restore verification.
 pub fn verify(connection: &Connection) -> Result<()> {
     validate_schema(connection)?;
+    if !index_consistent(connection)? {
+        return Err(AppError::new(ErrorCode::Unavailable));
+    }
     connection
         .execute(
             "INSERT INTO search_index (search_index, rank) VALUES ('integrity-check', 1)",
@@ -609,11 +626,41 @@ mod tests {
             [],
         )
         .unwrap();
-        assert!(validate_schema(&db).is_err());
+        assert!(!index_consistent(&db).unwrap());
+        validate_schema(&db).unwrap();
         rebuild(&db).unwrap();
         verify(&db).unwrap();
         let after: Vec<_> = queries.iter().map(|query| find(&db, query)).collect();
         assert_eq!(after, before);
+    }
+
+    #[test]
+    fn opening_a_profile_repairs_index_drift() {
+        let (_temp, profile) = profile();
+        let mut db = profile.open().unwrap();
+        crate::tasks::create(
+            &mut db,
+            crate::tasks::NewTask {
+                id: uuid::Uuid::new_v4().to_string(),
+                title: "Renew passport".into(),
+                list_id: None,
+                priority: None,
+                due_date: None,
+                planned_date: None,
+            },
+            1,
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO search_index (search_index) VALUES ('delete-all')",
+            [],
+        )
+        .unwrap();
+        assert!(!index_consistent(&db).unwrap());
+        drop(db);
+        let db = profile.open().unwrap();
+        verify(&db).unwrap();
+        assert_eq!(find(&db, "passport").len(), 1);
     }
 
     #[test]

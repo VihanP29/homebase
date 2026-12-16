@@ -8,7 +8,7 @@ import { useSettings, useSettingsEvents } from '../features/settings/query'
 import SettingsPage from '../features/settings/SettingsPage'
 import TasksPage from '../features/tasks/TasksPage'
 import { useTaskEvents } from '../features/tasks/query'
-import { routeLabel, useLocation, type RouteId } from './routes'
+import { appEvents, routeLabel, useLocation, type RouteId } from './routes'
 import { Sidebar } from './Sidebar'
 
 const Gallery = import.meta.env.DEV ? lazy(() => import('../dev/Gallery')) : null
@@ -51,6 +51,10 @@ export default function App() {
           aria-expanded={sidebar} aria-controls="sidebar"
           onClick={() => setSidebar(previous => !previous)}>☰</button>
         <span>{route === 'home' ? 'Homebase' : routeLabel(route)}</span>
+        <button type="button" className="button toolbar-search" aria-keyshortcuts="Meta+K"
+          onClick={() => window.dispatchEvent(new CustomEvent(appEvents.openPalette))}>
+          <span aria-hidden="true">⌕</span> Search Homebase… <kbd>⌘K</kbd>
+        </button>
       </header>
       <main id="main" tabIndex={-1}>
         <ErrorBoundary key={route} label="This workspace">

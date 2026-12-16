@@ -214,3 +214,7 @@ button.task-title:hover { text-decoration: underline; text-decoration-color: var
 .confirm-dialog { max-width: 440px; color: var(--text); }
 .confirm-dialog::backdrop { background: rgb(0 0 0 / .35); }
 .confirm-dialog h2 { margin-top: 0; font-size: 1.05rem; }
+
+/* Toolbar search entry (opens the command palette) */
+.toolbar-search { margin-left: auto; min-width: 220px; justify-content: flex-start; gap: 8px; color: var(--text-muted); }
+.toolbar-search kbd { margin-left: auto; font: inherit; font-size: 12px; padding: 1px 6px; border: 1px solid var(--border); border-radius: 5px; }

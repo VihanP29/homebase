@@ -91,6 +91,9 @@ impl Profile {
             }
             apply_migrations(&mut connection, version)?;
         }
+        // The search index is derived data: repair drift instead of refusing
+        // to open (for example after an interrupted write or a restore).
+        crate::search::repair_if_needed(&connection)?;
         Ok(connection)
     }
 }
