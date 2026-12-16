@@ -31,7 +31,7 @@ Source for the shell, database, commands, widgets and recovery harness is in pla
 
 Depends on M0. Implement a minimal persistent task first, then render it in task screen and home; add complexity after synchronization works.
 
-In progress. Slice 1 (2026-12-15) is in source: migration 003 (areas, lists, tasks, transitions), Rust task use cases and commands, the Tasks screen (Today/Tomorrow/Upcoming/All/Completed/list views, inline creation and completion, inspector with separate planned date and deadline, archive) and two Home task widgets that share one query. The checkboxes below stay open until each item is complete. Native UI verification of this slice is pending.
+Implemented in source (2026-12-16); native UI verification pending. Slice 1 (2026-12-15) delivered persistent tasks. The remaining slices were built in parallel from baseline `adbcbdd` under the [M1 execution plan](M1_PLAN.md) and integrated on `main`. Every item below is in source with passing automated tests, and an end-to-end gate test (`src-tauri/tests/m1_gate.rs`) passes. The checkboxes stay open until the workflows are verified in the desktop app (see PROGRESS).
 
 - [ ] Areas, lists and tasks CRUD; categories/classes, status, optional due/planned dates, priority, subtasks, dependencies, tags, duplication, quick postponement and applicable links; archive/delete and history.
 - [ ] Today, Tomorrow, Upcoming, All, area/list, Someday, Completed, task Kanban view; inline creation/completion, bulk move/reschedule, inspector, filters and keyboard alternative.

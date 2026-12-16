@@ -1,6 +1,6 @@
 # M1 execution plan — remaining slices
 
-Status: in progress (2026-12-15). Slice 1 (persistent tasks, `44efe10`) is complete in source. This plan covers the rest of [ROADMAP M1](ROADMAP.md#m1--capture-tasks-and-home-first-usable-release). Parallel work starts from the baseline commit that adds this file.
+Status: integrated on `main` 2026-12-16; desktop UI verification pending (see PROGRESS). Was: in progress (2026-12-15). Slice 1 (persistent tasks, `44efe10`) is complete in source. This plan covers the rest of [ROADMAP M1](ROADMAP.md#m1--capture-tasks-and-home-first-usable-release). Parallel work starts from the baseline commit that adds this file.
 
 ## Integration owner and shared contracts
 

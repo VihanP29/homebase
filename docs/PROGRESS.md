@@ -1,6 +1,6 @@
 # Homebase — Development progress
 
-**2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
+**2026-12-16 · M1 implemented in source, desktop UI verification pending.** [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
 
 ## Current checkpoint
 
@@ -14,7 +14,7 @@
 | Milestone | Status | Evidence / notes |
 |---|---|---|
 | M0 Foundation | Partial | Frontend, Rust, packaging, smoke, advisory and license checks passed. Physical offline use, remaining interaction/accessibility checks are open. ADR-016–025 approved 2026-12-15. |
-| M1 Capture/tasks/home | In progress | Slice 1 (persistent tasks on the Tasks screen and Home widgets) is in source and passes its tests. Native UI check pending. |
+| M1 Capture/tasks/home | Partial | All M1 slices are in source on `main` (`18f41e0`). 89 frontend and 81 Rust tests pass, including the end-to-end gate test. Native desktop UI verification of the workflows is still pending. |
 | M2 Planner/calendar | Planned | Depends on M1 |
 | M3 Projects/boards | Planned | Canvas spike required |
 | M4 Learning/discovery | Planned | Library, Explore, Free-Time, rediscovery |
@@ -28,6 +28,9 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 
 | Check | Result | Evidence |
 |---|---|---|
+| M1 integrated suite (2026-12-16) | Passed | On `main` after merging all four branches: `npm run typecheck`, `npm run test -- --run` (89 passed), `npm run build`, `cargo fmt --check`, strict Clippy, `cargo test --all-features` (81 passed: 67 lib, 3 bin, 10 foundation, 1 M1 gate) |
+| M1 gate scenario (automated) | Passed | `tests/m1_gate.rs` covers: create an area and list; capture a tagged item; convert it to the list with an idempotent retry; tags carry over; set planned date and priority so one record feeds both widget filters; search finds it; complete it once, and a stale retry is a no-op with one transition; restart; back up; change the status; restore; status, list, layout and search consistency return. |
+| M1 desktop bundle | Built, UI not verified | `npm run tauri -- build --bundles app` and an isolated `app.homebase.m1-verify` bundle built and launched. The process created no profile during the check (seen before when launching from the agent shell). Computer use was unavailable because Accessibility and Screen Recording permissions are not granted. |
 | Documentation review | Passed | `git diff --check` and Markdown structure, local paths, 32 reference names, eight milestone headings and byte comparison of the master against `369eb10` |
 | SQLite scripts | Passed | Python-linked SQLite 3.54.1 with repository migrations, populated upgrade, failed upgrade rollback, CAS, private event rollback, FTS5, integrity/FK and snapshot probes |
 | Full frontend suite | 12 passed | `npm run test -- --run` with real dependencies. Includes offline reads and writes, two widget observers, lost reply reconciliation and frame sample calculation. |
@@ -124,6 +127,24 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Native UI check not done. The computer-use session lacked macOS Screen Recording permission. The bundle launched from the agent shell created no profile directory, cause unconfirmed. Verify manually (below).
 - Manual check: run `npm run tauri -- dev` (or open the smoke bundle). On **Tasks → Today**, add a task, then open it and set a priority and a deadline later than its planned date. On **Home**, confirm it appears in both Today and Priority tasks. Complete it in one widget and confirm both update and Tasks → Completed lists it. Quit, relaunch and confirm the state persists. Reopen it from Completed.
 - Next slice: persisted Home layout and widget configuration (ADR-024 CSS Grid), then tags, subtasks and Kanban, Quick Capture with Inbox, and FTS.
+
+### 2026-12-16 · M1 remaining slices (parallel) · main
+
+- Lead: shared baseline `f7b54b9`/`adbcbdd` with migration 004 (tags, activity area), reserved migrations 005–008, owner command modules, window authorization, change events to every window, routes with params, `open_external_url`, and the [M1 plan](M1_PLAN.md) with file ownership.
+- Four agents worked in isolated worktrees. A: tasks (areas and lists CRUD, subtasks, dependencies, tags, Someday, Kanban, duplication, postponement, bulk actions, archived view with restore and confirmed delete, history, keyboard, `#tasks/<id>`). B: Inbox, notes, managed attachments, the Quick Capture window and global shortcut. C: persisted dashboard with Customize/Done/Cancel, widgets and sidebar order. D: FTS5 search and the Cmd+K palette. D reported normally. A, B and C stopped on an API usage limit before reporting. The lead reviewed their diffs for scope and suspicious changes (none found), ran every check in each worktree, and committed B and C on their branches.
+- Lead integration: backup format 2 with attachments and in-app restore (Settings → Backups), search drift repair on open, notes and captures in search, capture tags carried to converted tasks, widget registration, the open-capture handler, the toolbar search entry, the `--warning` token, vitest excluding worktrees, and the gate test. ADR-029–032.
+- Not verified: the desktop UI workflows. Computer use was unavailable (macOS permissions), and the launched bundle created no profile. The checkboxes in ROADMAP stay open until the manual check below passes.
+- Manual check: run `npm run tauri -- dev`.
+  1. Settings → Quick Capture: confirm the shortcut, default ⌘⇧Space.
+  2. In another app press the shortcut. Type a task, choose Task and a list, add a tag, press Enter.
+  3. Inbox: the item shows as converted. Tasks → that list: the task has the tag.
+  4. Inspector: set planned for today and a priority.
+  5. Home: it shows in Today focus and Priority tasks. Complete it in one widget and confirm both update.
+  6. Customize: move or resize a widget, then Done. Quit and relaunch: the layout and the completed task persist.
+  7. ⌘K: search the title, and the result opens the task.
+  8. Settings → Backups: Back up now. Reopen the task. Restore the backup and confirm it is completed again.
+  9. Also check dark theme, 1024 px width and keyboard-only use of Customize and Kanban.
+- Next: run the manual check and fix what it finds, then tick the M1 boxes. M2 starts only after approval.
 
 ### Session template
 - Date / agent / branch / commit:
