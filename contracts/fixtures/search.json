@@ -1,0 +1,30 @@
+{
+  "request": { "query": "renew pass", "limit": 20 },
+  "results": [
+    {
+      "entityType": "task", "entityId": "6f1d2a4e-0c1b-4d7a-9a51-2c7d1b9e8f10", "title": "Renew passport",
+      "titleSegments": [
+        { "text": "Renew", "highlight": true }, { "text": " ", "highlight": false },
+        { "text": "passport", "highlight": true }
+      ],
+      "snippet": [
+        { "text": "…bring the old ", "highlight": false }, { "text": "passport", "highlight": true },
+        { "text": " and <b>photos</b>", "highlight": false }
+      ]
+    },
+    {
+      "entityType": "note", "entityId": "00000000-0000-4000-8000-000000000201", "title": "Diary",
+      "titleSegments": [{ "text": "Diary", "highlight": false }], "snippet": null
+    }
+  ],
+  "invalidResults": [
+    { "entityId": "not-a-uuid" },
+    { "entityType": "Task" },
+    { "entityType": "" },
+    { "title": 3 },
+    { "titleSegments": [{ "text": "x" }] },
+    { "snippet": "<mark>x</mark>" },
+    { "snippet": [{ "text": "x", "highlight": "yes" }] },
+    { "extra": true }
+  ]
+}
