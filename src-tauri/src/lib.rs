@@ -1,7 +1,11 @@
 pub mod activity;
+pub mod capture;
 pub mod db;
+pub mod layout;
 pub mod recovery;
+pub mod search;
 pub mod settings;
+pub mod tags;
 pub mod tasks;
 
 use serde::Serialize;

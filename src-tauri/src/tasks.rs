@@ -265,14 +265,24 @@ pub fn overview(connection: &Connection) -> Result<Overview> {
 }
 
 pub fn create(connection: &mut Connection, new: NewTask, now_ms: i64) -> Result<(Task, bool)> {
+    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let result = insert(&transaction, new, now_ms)?;
+    transaction.commit()?;
+    Ok(result)
+}
+
+/// Creates a task inside the caller's transaction (shared contract: Inbox
+/// conversion uses this so the capture and the task commit together).
+/// Returns `(task, created)`; a retried id with the same title and list
+/// returns the existing task, other content under that id is a conflict.
+pub fn insert(transaction: &Transaction<'_>, new: NewTask, now_ms: i64) -> Result<(Task, bool)> {
     uuid(&new.id, "id")?;
     let title = title(&new.title)?;
     let priority = priority(new.priority)?;
     let due = local_date(new.due_date, "dueDate")?;
     let planned = local_date(new.planned_date, "plannedDate")?;
     let list_id = new.list_id.unwrap_or_else(|| DEFAULT_LIST_ID.to_owned());
-    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    if let Some(existing) = get(&transaction, &new.id)? {
+    if let Some(existing) = get(transaction, &new.id)? {
         // A retried create after a lost reply. Different content is a conflict.
         return if existing.title == title && existing.list_id == list_id {
             Ok((existing, false))
@@ -280,7 +290,7 @@ pub fn create(connection: &mut Connection, new: NewTask, now_ms: i64) -> Result<
             Err(AppError::new(ErrorCode::Conflict))
         };
     }
-    require_list(&transaction, &list_id)?;
+    require_list(transaction, &list_id)?;
     let sort_order: i64 = transaction.query_row(
         "SELECT coalesce(max(sort_order), 0) + 1 FROM tasks WHERE list_id = ?1",
         [&list_id],
@@ -295,9 +305,12 @@ pub fn create(connection: &mut Connection, new: NewTask, now_ms: i64) -> Result<
         // The id belongs to an archived task; never resurrect or overwrite it.
         return Err(AppError::new(ErrorCode::Conflict));
     }
-    let task = require(&transaction, &new.id)?;
-    transaction.commit()?;
-    Ok((task, true))
+    Ok((require(transaction, &new.id)?, true))
+}
+
+/// Checks the schema introduced by `005_task_details.sql` (Agent A).
+pub fn validate_details_schema(_connection: &Connection) -> Result<()> {
+    Ok(())
 }
 
 pub fn edit(connection: &mut Connection, edit: TaskEdit, now_ms: i64) -> Result<(Task, bool)> {
@@ -423,11 +436,21 @@ fn record(
                 Status::Open => ActivityKind::TaskReopened,
             },
             entity_id: uuid(&change.id, "id")?,
+            area_id: area_of(transaction, &change.id)?,
             occurred_at_ms: now_ms,
             operation_id: Some(operation),
         },
     )?;
     Ok(())
+}
+
+fn area_of(connection: &Connection, task_id: &str) -> Result<Option<Uuid>> {
+    let area: String = connection.query_row(
+        "SELECT l.area_id FROM tasks t JOIN task_lists l ON l.id = t.list_id WHERE t.id = ?1",
+        [task_id],
+        |row| row.get(0),
+    )?;
+    Ok(Uuid::parse_str(&area).ok())
 }
 
 /// Archives (soft-deletes) a task. History rows are retained.

@@ -9,20 +9,23 @@ use std::{
     thread::{self, JoinHandle},
 };
 
+mod commands;
+
 use homebase::{
     db::Profile,
     settings::{self, Settings, SettingsUpdate},
-    tasks::{self, Overview, Task},
     AppError, ErrorCode, Result,
 };
 use rusqlite::Connection;
 use serde::Serialize;
-use tauri::{webview::NewWindowResponse, Emitter, Manager, WebviewWindow, WebviewWindowBuilder};
+use tauri::{
+    webview::NewWindowResponse, Emitter, Manager, Runtime, WebviewWindow, WebviewWindowBuilder,
+};
 use tokio::sync::oneshot;
 
 type Job = Box<dyn FnOnce(Result<&mut Connection>) + Send>;
 
-struct DatabaseWorker {
+pub(crate) struct DatabaseWorker {
     sender: Mutex<Option<SyncSender<Job>>>,
     thread: Mutex<Option<JoinHandle<()>>>,
 }
@@ -57,7 +60,7 @@ impl DatabaseWorker {
         })
     }
 
-    async fn call<T: Send + 'static>(
+    pub(crate) async fn call<T: Send + 'static>(
         &self,
         query: impl FnOnce(&mut Connection) -> Result<T> + Send + 'static,
     ) -> Result<T> {
@@ -95,17 +98,60 @@ impl DatabaseWorker {
     }
 }
 
-fn authorize(label: &str) -> Result<()> {
-    if label == "main" {
+/// Windows allowed to call a command. Capture-window commands opt in to
+/// `CAPTURE`; everything else is main-window only.
+pub(crate) const MAIN: &[&str] = &["main"];
+#[allow(dead_code)] // Used by capture commands (Agent B).
+pub(crate) const MAIN_AND_CAPTURE: &[&str] = &["main", "capture"];
+
+pub(crate) fn authorize(label: &str, allowed: &[&str]) -> Result<()> {
+    if allowed.contains(&label) {
         Ok(())
     } else {
         Err(AppError::new(ErrorCode::Permission))
     }
 }
 
+/// Payload-free invalidation. Scopes: settings, tasks, capture, layout, search.
 #[derive(Clone, Serialize)]
-struct Changed {
+pub(crate) struct Changed {
     scope: &'static str,
+}
+
+/// Notifies every Homebase window after a commit. A missed event is reconciled
+/// by the focus refresh, so emission failure is not a write failure.
+pub(crate) fn emit_changed<R: Runtime>(emitter: &impl Emitter<R>, scope: &'static str) {
+    let _ = emitter.emit("homebase://changed", Changed { scope });
+}
+
+pub(crate) fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| i64::try_from(elapsed.as_millis()).unwrap_or(i64::MAX))
+        .unwrap_or(0)
+}
+
+pub(crate) fn decode<T: serde::de::DeserializeOwned>(value: serde_json::Value) -> Result<T> {
+    serde_json::from_value(value).map_err(|_| AppError::validation("request"))
+}
+
+/// Applies Homebase's navigation restrictions to any window it creates:
+/// bundled pages (or the dev server) only, and no new windows.
+pub(crate) fn secured<'a, R: Runtime, M: Manager<R>>(
+    builder: WebviewWindowBuilder<'a, R, M>,
+) -> WebviewWindowBuilder<'a, R, M> {
+    builder
+        .on_navigation(|url| {
+            let local = url.scheme() == "tauri"
+                && url.host_str() == Some("localhost")
+                && url.port().is_none();
+            let dev = !cfg!(feature = "custom-protocol")
+                && url.scheme() == "http"
+                && url.host_str() == Some("127.0.0.1")
+                && url.port() == Some(1420);
+            (local || dev) && url.username().is_empty() && url.password().is_none()
+        })
+        .on_new_window(|_, _| NewWindowResponse::Deny)
 }
 
 #[tauri::command]
@@ -113,7 +159,7 @@ async fn get_settings(
     window: WebviewWindow,
     db: tauri::State<'_, DatabaseWorker>,
 ) -> Result<Settings> {
-    authorize(window.label())?;
+    authorize(window.label(), MAIN)?;
     db.call(|connection| settings::read(connection)).await
 }
 
@@ -123,104 +169,17 @@ async fn update_settings(
     db: tauri::State<'_, DatabaseWorker>,
     update: serde_json::Value,
 ) -> Result<Settings> {
-    authorize(window.label())?;
+    authorize(window.label(), MAIN)?;
     let update: SettingsUpdate =
         serde_json::from_value(update).map_err(|_| AppError::validation("update"))?;
     let (settings, changed) = db
         .call(move |connection| settings::update(connection, update))
         .await?;
     if changed {
-        // Commit already succeeded. Absence of a listener is reconciled by a
-        // fresh read on focus. Returning a write error would invite a retry.
-        let _ = window.emit_to("main", "homebase://changed", Changed { scope: "settings" });
+        // Commit already succeeded. Returning a write error would invite a retry.
+        emit_changed(&window, "settings");
     }
     Ok(settings)
-}
-
-fn now_ms() -> i64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|elapsed| i64::try_from(elapsed.as_millis()).unwrap_or(i64::MAX))
-        .unwrap_or(0)
-}
-
-fn decode<T: serde::de::DeserializeOwned>(value: serde_json::Value) -> Result<T> {
-    serde_json::from_value(value).map_err(|_| AppError::validation("request"))
-}
-
-fn tasks_changed(window: &WebviewWindow, changed: bool) {
-    if changed {
-        // Committed already; a missed event is reconciled by focus refresh.
-        let _ = window.emit_to("main", "homebase://changed", Changed { scope: "tasks" });
-    }
-}
-
-#[tauri::command]
-async fn get_tasks(
-    window: WebviewWindow,
-    db: tauri::State<'_, DatabaseWorker>,
-) -> Result<Overview> {
-    authorize(window.label())?;
-    db.call(|connection| tasks::overview(connection)).await
-}
-
-#[tauri::command]
-async fn create_task(
-    window: WebviewWindow,
-    db: tauri::State<'_, DatabaseWorker>,
-    task: serde_json::Value,
-) -> Result<Task> {
-    authorize(window.label())?;
-    let task: tasks::NewTask = decode(task)?;
-    let (task, changed) = db
-        .call(move |connection| tasks::create(connection, task, now_ms()))
-        .await?;
-    tasks_changed(&window, changed);
-    Ok(task)
-}
-
-#[tauri::command]
-async fn edit_task(
-    window: WebviewWindow,
-    db: tauri::State<'_, DatabaseWorker>,
-    edit: serde_json::Value,
-) -> Result<Task> {
-    authorize(window.label())?;
-    let edit: tasks::TaskEdit = decode(edit)?;
-    let (task, changed) = db
-        .call(move |connection| tasks::edit(connection, edit, now_ms()))
-        .await?;
-    tasks_changed(&window, changed);
-    Ok(task)
-}
-
-#[tauri::command]
-async fn set_task_status(
-    window: WebviewWindow,
-    db: tauri::State<'_, DatabaseWorker>,
-    change: serde_json::Value,
-) -> Result<Task> {
-    authorize(window.label())?;
-    let change: tasks::StatusChange = decode(change)?;
-    let (task, changed) = db
-        .call(move |connection| tasks::set_status(connection, change, now_ms()))
-        .await?;
-    tasks_changed(&window, changed);
-    Ok(task)
-}
-
-#[tauri::command]
-async fn archive_task(
-    window: WebviewWindow,
-    db: tauri::State<'_, DatabaseWorker>,
-    archive: serde_json::Value,
-) -> Result<()> {
-    authorize(window.label())?;
-    let archive: tasks::Archive = decode(archive)?;
-    db.call(move |connection| tasks::archive(connection, archive, now_ms()))
-        .await?;
-    tasks_changed(&window, true);
-    Ok(())
 }
 
 fn main() {
@@ -239,29 +198,24 @@ fn main() {
                 .iter()
                 .find(|window| window.label == "main" && !window.create)
                 .ok_or("missing manually created main window configuration")?;
-            WebviewWindowBuilder::from_config(app, main)?
-                .on_navigation(|url| {
-                    let local = url.scheme() == "tauri"
-                        && url.host_str() == Some("localhost")
-                        && url.port().is_none();
-                    let dev = !cfg!(feature = "custom-protocol")
-                        && url.scheme() == "http"
-                        && url.host_str() == Some("127.0.0.1")
-                        && url.port() == Some(1420);
-                    (local || dev) && url.username().is_empty() && url.password().is_none()
-                })
-                .on_new_window(|_, _| NewWindowResponse::Deny)
-                .build()?;
+            secured(WebviewWindowBuilder::from_config(app, main)?).build()?;
+            // Owner hooks: plugins, extra windows and startup reconciliation.
+            commands::capture::setup(app)?;
+            commands::layout::setup(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             get_settings,
             update_settings,
-            get_tasks,
-            create_task,
-            edit_task,
-            set_task_status,
-            archive_task
+            // Agent A (tasks)
+            commands::tasks::get_tasks,
+            commands::tasks::create_task,
+            commands::tasks::edit_task,
+            commands::tasks::set_task_status,
+            commands::tasks::archive_task,
+            // Agent B (capture)
+            // Agent C (layout)
+            // Agent D (search)
         ])
         .build(tauri::generate_context!())
         .expect("start Homebase");
@@ -277,8 +231,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_main_window_can_access_settings() {
-        assert!(authorize("main").is_ok());
-        assert_eq!(authorize("other").unwrap_err().code, ErrorCode::Permission);
+    fn commands_check_the_calling_window() {
+        assert!(authorize("main", MAIN).is_ok());
+        assert_eq!(
+            authorize("capture", MAIN).unwrap_err().code,
+            ErrorCode::Permission
+        );
+        assert!(authorize("capture", MAIN_AND_CAPTURE).is_ok());
+        assert_eq!(
+            authorize("other", MAIN_AND_CAPTURE).unwrap_err().code,
+            ErrorCode::Permission
+        );
     }
 }

@@ -8,6 +8,8 @@ use crate::{settings, Result};
 pub enum ActivityKind {
     TaskCompleted,
     TaskReopened,
+    /// An Inbox capture was converted into another entity (Agent B).
+    InboxConverted,
     #[cfg(test)]
     FixtureCompleted,
 }
@@ -16,6 +18,8 @@ pub enum ActivityKind {
 pub struct Activity {
     pub kind: ActivityKind,
     pub entity_id: Uuid,
+    /// Optional area context for timeline filters (migration 004).
+    pub area_id: Option<Uuid>,
     pub occurred_at_ms: i64,
     pub operation_id: Option<Uuid>,
 }
@@ -24,6 +28,7 @@ pub fn record(transaction: &Transaction<'_>, event: Activity) -> Result<bool> {
     let (event_type, entity_type) = match event.kind {
         ActivityKind::TaskCompleted => ("task.completed", "task"),
         ActivityKind::TaskReopened => ("task.reopened", "task"),
+        ActivityKind::InboxConverted => ("inbox.converted", "inbox_item"),
         #[cfg(test)]
         ActivityKind::FixtureCompleted => ("fixture.completed", "fixture"),
     };
@@ -32,6 +37,7 @@ pub fn record(transaction: &Transaction<'_>, event: Activity) -> Result<bool> {
         event_type,
         entity_type,
         event.entity_id,
+        event.area_id,
         event.occurred_at_ms,
         event.operation_id,
     )
@@ -42,6 +48,7 @@ fn insert(
     event_type: &str,
     entity_type: &str,
     entity_id: Uuid,
+    area_id: Option<Uuid>,
     occurred_at_ms: i64,
     operation_id: Option<Uuid>,
 ) -> Result<bool> {
@@ -49,8 +56,8 @@ fn insert(
         return Ok(false);
     }
     let inserted = transaction.execute(
-        "INSERT INTO activity_events (id, event_type, occurred_at, entity_type, entity_id, operation_id)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+        "INSERT INTO activity_events (id, event_type, occurred_at, entity_type, entity_id, operation_id, area_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
          ON CONFLICT(event_type, operation_id) DO NOTHING",
         params![
             Uuid::new_v4().to_string(),
@@ -58,7 +65,8 @@ fn insert(
             occurred_at_ms,
             entity_type,
             entity_id.to_string(),
-            operation_id.map(|id| id.to_string())
+            operation_id.map(|id| id.to_string()),
+            area_id.map(|id| id.to_string())
         ],
     )?;
     Ok(inserted == 1)
@@ -84,6 +92,7 @@ mod tests {
         let event = Activity {
             kind: ActivityKind::FixtureCompleted,
             entity_id: Uuid::new_v4(),
+            area_id: None,
             occurred_at_ms: 1_800_000_000_000,
             operation_id: Some(Uuid::new_v4()),
         };

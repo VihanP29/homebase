@@ -8,7 +8,8 @@ const errorCodes = ['validation', 'not_found', 'conflict', 'permission', 'unavai
 export type ErrorCode = typeof errorCodes[number]
 export type CommandError = { code: ErrorCode; field?: string; retryable: boolean }
 
-function object(value: unknown): value is Record<string, unknown> {
+/** Shared validators (lead-owned). Feature contract files import these. */
+export function object(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
@@ -16,7 +17,7 @@ export function isTheme(value: unknown): value is Theme {
   return themes.some(theme => theme === value)
 }
 
-function isRevision(value: unknown): value is number {
+export function isRevision(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
@@ -38,6 +39,7 @@ export function commandError(value: unknown): CommandError {
   return { code: 'unexpected', retryable: false }
 }
 
+// ---- Tasks (owner: Agent A) ----
 export type TaskStatus = 'open' | 'completed'
 export type Priority = 1 | 2 | 3
 export type TaskList = { id: string; areaId: string; areaName: string; name: string }
@@ -55,9 +57,9 @@ export type TaskEdit = {
 export type StatusChange = { id: string; status: TaskStatus; operationId: string }
 export type TaskArchive = { id: string; expectedRevision: number }
 
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
-const isId = (value: unknown): value is string => typeof value === 'string' && uuidPattern.test(value)
-const isInstant = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value)
+export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+export const isId = (value: unknown): value is string => typeof value === 'string' && uuidPattern.test(value)
+export const isInstant = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value)
 
 export function isLocalDate(value: unknown): value is string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
@@ -66,7 +68,7 @@ export function isLocalDate(value: unknown): value is string {
   return year >= 1 && date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
 }
 
-const nullable = <T>(check: (value: unknown) => value is T) => (value: unknown): value is T | null =>
+export const nullable = <T>(check: (value: unknown) => value is T) => (value: unknown): value is T | null =>
   value === null || check(value)
 const isPriority = (value: unknown): value is Priority => value === 1 || value === 2 || value === 3
 

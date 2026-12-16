@@ -12,8 +12,13 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/001_settings.sql"),
     include_str!("../migrations/002_activity.sql"),
     include_str!("../migrations/003_tasks.sql"),
+    include_str!("../migrations/004_shared.sql"),
+    include_str!("../migrations/005_task_details.sql"),
+    include_str!("../migrations/006_capture.sql"),
+    include_str!("../migrations/007_layout.sql"),
+    include_str!("../migrations/008_search.sql"),
 ];
-pub const SCHEMA_VERSION: u32 = 3;
+pub const SCHEMA_VERSION: u32 = 8;
 pub const DATABASE_NAME: &str = "homebase.sqlite3";
 const APPLICATION_ID: i64 = 0x484F4D45;
 
@@ -124,11 +129,33 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
         )?;
     }
     if expected_version >= 3 {
-        crate::tasks::overview(connection)?;
+        // Only columns that exist at version 3: an older profile is validated
+        // before its pending migrations run.
+        connection.prepare(
+            "SELECT id, list_id, title, notes, status, priority, due_date, planned_date,
+                    completed_at, sort_order, created_at, updated_at, archived_at, revision
+             FROM tasks LIMIT 0",
+        )?;
         connection.prepare(
             "SELECT id, task_id, from_status, to_status, changed_at, operation_id
              FROM task_transitions LIMIT 0",
         )?;
+    }
+    // Each owning module checks the schema its migration introduced.
+    if expected_version >= 4 {
+        crate::tags::validate_schema(connection)?;
+    }
+    if expected_version >= 5 {
+        crate::tasks::validate_details_schema(connection)?;
+    }
+    if expected_version >= 6 {
+        crate::capture::validate_schema(connection)?;
+    }
+    if expected_version >= 7 {
+        crate::layout::validate_schema(connection)?;
+    }
+    if expected_version >= 8 {
+        crate::search::validate_schema(connection)?;
     }
     validate_integrity(connection)
 }
