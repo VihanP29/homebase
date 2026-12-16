@@ -3,6 +3,8 @@ pub mod capture;
 pub mod db;
 pub mod layout;
 pub mod recovery;
+pub mod recurrence;
+pub mod reminders;
 pub mod schedule;
 pub mod search;
 pub mod settings;
