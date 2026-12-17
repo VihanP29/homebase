@@ -567,7 +567,11 @@ fn archive_and_restore_keep_links_and_leave_search() {
     );
     let (archived, changed) = set_archived(&mut db, archive(&resource, true), NOW + 1).unwrap();
     assert!(changed && archived.archived_at == Some(NOW + 1));
-    assert_eq!(archived.project_ids, [siamux.clone()], "links are kept");
+    assert_eq!(
+        archived.project_ids,
+        std::slice::from_ref(&siamux),
+        "links are kept"
+    );
     assert_eq!(found(&db), 0, "archived resources leave search");
     assert!(list_by_project(&db, &siamux).unwrap().is_empty());
     assert!(
@@ -620,7 +624,7 @@ fn project_links_are_idempotent_and_validated() {
 
     let (linked, added) = link_project(&mut db, link_to(&siamux), NOW).unwrap();
     assert!(added);
-    assert_eq!(linked.project_ids, [siamux.clone()]);
+    assert_eq!(linked.project_ids, std::slice::from_ref(&siamux));
     assert_eq!(
         linked.revision, resource.revision,
         "links do not bump the revision"

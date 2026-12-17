@@ -47,10 +47,10 @@ pub struct InboxConversion {
     pub created: bool,
 }
 
-fn by_operation(
-    connection: &Connection,
-    operation: &str,
-) -> Result<Option<(String, Option<String>, bool, i64)>> {
+/// `(item, resource, created_resource, converted_at)` of a stored conversion.
+type Stored = (String, Option<String>, bool, i64);
+
+fn by_operation(connection: &Connection, operation: &str) -> Result<Option<Stored>> {
     Ok(connection
         .query_row(
             "SELECT inbox_item_id, resource_id, created_resource, converted_at
