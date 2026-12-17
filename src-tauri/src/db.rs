@@ -171,6 +171,7 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     // 12 recurrence and reminders (G).
     if expected_version >= 10 {
         crate::calendar::validate_schema(connection)?;
+        crate::search::validate_triggers(connection, crate::search::CALENDAR_TRIGGERS)?;
     }
     if expected_version >= 11 {
         crate::planner::validate_schema(connection)?;
@@ -226,6 +227,27 @@ mod tests {
             .query_row("SELECT count(*) FROM sqlite_schema", [], |row| row.get(0))
             .unwrap();
         assert_eq!(count, 0);
+    }
+
+    /// Every released or shipped-to-dev schema version must validate as it
+    /// is and then upgrade to the current version. Validation before an
+    /// upgrade must only demand objects that version already has.
+    #[test]
+    fn every_older_version_validates_and_upgrades() {
+        for version in 1..SCHEMA_VERSION {
+            let temporary = tempfile::tempdir().unwrap();
+            let profile = Profile::lock(temporary.path()).unwrap();
+            let mut connection =
+                open_connection(&profile.database_path(), OpenFlags::default()).unwrap();
+            migrate(&mut connection, 0, &MIGRATIONS[..version as usize]).unwrap();
+            validate_profile(&connection, version)
+                .unwrap_or_else(|error| panic!("version {version} fails its own check: {error:?}"));
+            drop(connection);
+            let upgraded = profile
+                .open()
+                .unwrap_or_else(|error| panic!("upgrade from version {version} failed: {error:?}"));
+            assert_eq!(schema_version(&upgraded).unwrap(), SCHEMA_VERSION);
+        }
     }
 
     #[test]

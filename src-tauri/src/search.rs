@@ -41,6 +41,11 @@ const TRIGGERS: &[&str] = &[
     "search_inbox_after_insert",
     "search_inbox_after_write",
     "search_inbox_after_delete",
+];
+
+/// Added by `010_calendar.sql`. Checked only for profiles at version 10 or
+/// later, so an older profile still validates before it is upgraded.
+pub const CALENDAR_TRIGGERS: &[&str] = &[
     "search_calendar_after_insert",
     "search_calendar_after_update",
     "search_calendar_after_delete",
@@ -292,9 +297,14 @@ pub fn validate_schema(connection: &Connection) -> Result<()> {
          FROM search_sources LIMIT 0",
     )?;
     connection.prepare("SELECT rowid, title, body FROM search_index LIMIT 0")?;
+    validate_triggers(connection, TRIGGERS)
+}
+
+/// Every named trigger exists exactly once.
+pub fn validate_triggers(connection: &Connection, names: &[&str]) -> Result<()> {
     let mut trigger = connection
         .prepare("SELECT count(*) FROM sqlite_schema WHERE type = 'trigger' AND name = ?1")?;
-    for name in TRIGGERS {
+    for name in names {
         let present: i64 = trigger.query_row([name], |row| row.get(0))?;
         if present != 1 {
             return Err(AppError::new(ErrorCode::Unavailable));
@@ -330,6 +340,7 @@ pub fn repair_if_needed(connection: &Connection) -> Result<bool> {
 /// diagnostics and post-restore verification.
 pub fn verify(connection: &Connection) -> Result<()> {
     validate_schema(connection)?;
+    validate_triggers(connection, CALENDAR_TRIGGERS)?;
     if !index_consistent(connection)? {
         return Err(AppError::new(ErrorCode::Unavailable));
     }
