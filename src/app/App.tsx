@@ -10,6 +10,7 @@ import SettingsPage from '../features/settings/SettingsPage'
 import TasksPage from '../features/tasks/TasksPage'
 import PlannerPage from '../features/planner/PlannerPage'
 import CalendarPage from '../features/calendar/CalendarPage'
+import { useCalendarEvents } from '../features/calendar/query'
 import { useScheduleEvents } from '../features/schedule/query'
 import { useTaskEvents } from '../features/tasks/query'
 import { appEvents, routeLabel, useLocation, type RouteId } from './routes'
@@ -40,6 +41,7 @@ export default function App() {
   useTaskEvents()
   useScheduleEvents()
   // M2 owners mount their change listeners here: calendar (E), planner (F), reminders (G).
+  useCalendarEvents()
   useOpenCaptureEvents()
 
   useEffect(() => {
