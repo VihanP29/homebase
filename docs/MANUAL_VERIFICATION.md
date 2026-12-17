@@ -52,7 +52,7 @@ Shortcuts: ⌘K opens the search palette; ⌘⇧Space opens Quick Capture (globa
 | 2.15 | Calendar: create a weekly event. Edit one occurrence (**This event**), then **This and following**, then delete one occurrence. | Each scope affects only what it says. |
 | 2.16 | Switch between Day, Week, Month, Agenda and Upcoming deadlines; toggle Events, Deadlines and Tasks. | The views render, and the toggles hide and show the layers. |
 | 2.17 | Drag a task from Deadlines onto a time slot in Day or Week. | A time block is created. In Month view it is placed at 09:00 (known behaviour). |
-| 2.18 | Calendar → the **⋯** menu at the top right → **Export .ics file…**; save or copy the file. Then use **Import .ics file…** on the same file. | The import reports no duplicates and events are unchanged. If the download does not save a file, use the copy fallback and note it (known risk). |
+| 2.18 | Calendar → the **More calendar actions** menu at the top right → **Export .ics file…**; save or copy the file. Then use **Import .ics file…** on the same file. | The import reports no duplicates and events are unchanged. If the download does not save a file, use the copy fallback and note it (known risk). |
 | 2.19 | Press ⌘K and search an event title. | The event appears and opens in the Calendar. |
 | 2.20 | Calendar keyboard: select an event, press Alt+arrows to move it and Alt+Shift+↑/↓ to resize it. | Moves and resizes persist. |
 | 2.21 | Dark theme, about 1024 px width, Planner and Calendar. | Readable and nothing clipped. |
