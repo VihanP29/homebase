@@ -1,0 +1,27 @@
+/* Owner: Agent G. Reminders and recurrence, built on DESIGN_SYSTEM tokens. */
+.remind-me { display: grid; gap: 8px; }
+.remind-me > input { width: 100%; }
+.remind-presets, .reminder-actions, .weekday-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.remind-custom { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.remind-custom label { display: grid; gap: 4px; font-size: 12px; color: var(--text-muted); }
+.reminders-panel { display: grid; gap: 12px; }
+.reminder-group .section-label { display: flex; align-items: center; gap: 8px; }
+.reminder-group .section-label .button { margin-left: auto; }
+.reminder-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.reminder-row { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.reminder-row.state-missed { border-color: var(--warning); }
+.reminder-row.state-delivered { background: var(--accent-tint); }
+.reminder-text { display: grid; gap: 2px; min-width: 0; }
+.reminder-title { overflow-wrap: anywhere; }
+.reminder-row time, .reminder-text .small { font-variant-numeric: tabular-nums; }
+.recurrence-editor { display: grid; gap: 8px; }
+.series-summary { margin: 0; }
+.rule-form, .rule-fields { display: grid; gap: 8px; }
+.rule-fields label { display: grid; gap: 4px; }
+.chip-toggle { padding: 2px 10px; border-radius: 999px; min-width: 44px; }
+.chip-toggle[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.occurrence-choice { display: grid; gap: 6px; }
+.occurrence-history li { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+.occurrence-history li[aria-current="true"] { font-weight: 600; }
+.occurrence-history .occurrence-completed { color: var(--accent); }
+.reminders-widget { display: grid; gap: 10px; }

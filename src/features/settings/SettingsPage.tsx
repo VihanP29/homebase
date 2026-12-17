@@ -5,6 +5,7 @@ import { resolveSettingsDraft } from './draft'
 import { useSaveSettings, useSettings } from './query'
 import ShortcutSettings from '../capture/ShortcutSettings'
 import DataSettings from './DataSettings'
+import NotificationSettings from '../reminders/NotificationSettings'
 
 export const themeNames: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' }
 
@@ -100,6 +101,7 @@ export default function SettingsPage() {
       ? <ErrorNotice error={query.error}><Button onClick={() => void query.refetch()}>Retry</Button></ErrorNotice>
       : <p className="muted" role="status">Opening settings…</p>}
     <ShortcutSettings />
+    <NotificationSettings />
     <DataSettings />
   </div>
 }

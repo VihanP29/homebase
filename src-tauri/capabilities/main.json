@@ -68,6 +68,23 @@
     "allow-create-time-block",
     "allow-edit-time-block",
     "allow-reschedule-time-block",
-    "allow-delete-time-block"
+    "allow-delete-time-block",
+    "allow-get-reminders",
+    "allow-get-task-reminders",
+    "allow-create-reminder",
+    "allow-edit-reminder",
+    "allow-snooze-reminder",
+    "allow-dismiss-reminder",
+    "allow-acknowledge-missed-reminders",
+    "allow-delete-reminder",
+    "allow-get-notification-settings",
+    "allow-update-notification-settings",
+    "allow-send-test-notification",
+    "allow-get-task-recurrence",
+    "allow-create-task-series",
+    "allow-edit-task-series",
+    "allow-set-task-series-state",
+    "allow-detach-task-occurrence",
+    "allow-skip-task-occurrence"
   ]
 }

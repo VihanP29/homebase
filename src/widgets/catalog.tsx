@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { captureWidget } from './CaptureWidget'
 import { noteWidget } from './NoteWidget'
+import { remindersWidget } from './RemindersWidget'
 import { DeadlinesSettings, DeadlinesWidget, PriorityTasksWidget } from './DeadlineWidgets'
 import { PreferenceSettings, PreferenceWidget } from './PreferenceWidget'
 import { QuickLinksSettings, QuickLinksWidget } from './QuickLinksWidget'
@@ -95,6 +96,7 @@ export const widgetTypes: readonly RegisteredWidget[] = [
   // M2 Agent E: itinerary and upcoming events widgets.
   // M2 Agent F: focus timer and today's plan widgets.
   // M2 Agent G: reminders widget.
+  register(remindersWidget),
 ]
 
 const byId = new Map(widgetTypes.map(type => [type.id, type]))

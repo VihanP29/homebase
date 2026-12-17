@@ -343,6 +343,23 @@ fn main() {
             // M2 Agent E (calendar)
             // M2 Agent F (planner)
             // M2 Agent G (recurrence, reminders)
+            commands::reminders::get_reminders,
+            commands::reminders::get_task_reminders,
+            commands::reminders::create_reminder,
+            commands::reminders::edit_reminder,
+            commands::reminders::snooze_reminder,
+            commands::reminders::dismiss_reminder,
+            commands::reminders::acknowledge_missed_reminders,
+            commands::reminders::delete_reminder,
+            commands::reminders::get_notification_settings,
+            commands::reminders::update_notification_settings,
+            commands::reminders::send_test_notification,
+            commands::reminders::get_task_recurrence,
+            commands::reminders::create_task_series,
+            commands::reminders::edit_task_series,
+            commands::reminders::set_task_series_state,
+            commands::reminders::detach_task_occurrence,
+            commands::reminders::skip_task_occurrence,
         ])
         .build(tauri::generate_context!())
         .expect("start Homebase");
