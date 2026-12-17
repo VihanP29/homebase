@@ -1,15 +1,33 @@
 # M3 Agent J (Resources) status
 
-Branch `m3/resources`, baseline `4636e2c`.
+Branch `m3/resources`, baseline `4636e2c`. State: complete for the J scope; awaiting lead integration.
 
 ## Done
-- `migrations/016_resources.sql`: resource content type, favorite, reading status, last opened, user-set broken-link time; `resource_tags`; `resource_inbox_conversions` (provenance for Inbox to resource, since 006's `inbox_conversions` allows only task/note).
-- `src-tauri/src/resources/` (mod, inbox, tests): create from URL (normalized via `capture::url::parse`, duplicate returns existing) or managed file (same attachment or identical sha256 returns existing), idempotent client ids, edit with revision checks (URL change refuses another resource's URL with `conflict` on `url`), flags, archive/restore, record opened, link/unlink projects, list by project, library overview, Inbox conversion.
-- `commands/resources.rs` with 10 commands, registered in main.rs, build.rs, capabilities.
-- TS contracts, client, logic, query hooks.
+- `migrations/016_resources.sql` (replaces the placeholder; adds only): `resources.content_type`, `favorite`, `reading_status`, `last_opened_at`, `link_broken_at` (user-set only); indexes; `resource_tags` (shared 004 tags); `resource_inbox_conversions` (provenance for Inbox to resource, because 006's `inbox_conversions` only allows task and note targets and is never altered).
+- `db.rs` marked block: `resources::validate_schema` for version >= 16. `lib.rs`: `pub mod resources;`.
+- `src-tauri/src/resources/`:
+  - `mod.rs`: `create`/`create_in` (URL through `capture::url::parse`: scheme and host lowercased, default port and fragment dropped, path and query kept; a URL already in the Library returns that resource with `duplicate: true`; a file is a managed attachment from `upload_attachment`/`capture::attachments::store`, and the same attachment or identical sha256 returns the existing resource; client ids are idempotent, same id with another source is `conflict`; optional `projectId` links in the same transaction; an archived duplicate is returned unlinked), `edit` (revision check, title/URL/type/tags/notes; URL used by another resource is `conflict` on `url`; a URL change clears the broken mark), `set_flags` (favorite, reading status, broken link; revision check), `set_archived` (archive/restore, links kept, search drops archived), `record_opened` (last opened, no revision change), `link_project`/`unlink_project` (013 `project_resources`, idempotent, no revision change, archived projects refused), `list_by_project`, `library` (resources, project options read from 013 `projects`, tags in use, Inbox resource conversions), content type inference from URL host/path or MIME.
+  - `inbox.rs`: `convert_inbox_item` / `convert_inbox_item_in` (public; single use per capture, retry by operation id, URL or file captures only, URL wins when both, private capture text never copied, tags carried, duplicate URL/file converts into the existing resource with `createdResource: false`, capture kept and marked converted, `inbox.converted` activity), `for_item`.
+  - `tests.rs`: 11 tests (normalization and inference, link creates/dedupe/idempotency/validation, file resources and dedupe and cleanup, edits and revision conflicts and URL uniqueness, flags/open/broken links, archive/restore, project links, Inbox conversion, backup and restore returns resource files, v15 upgrade, wire shapes vs `contracts/fixtures/resources.json`).
+- `commands/resources.rs` (keeps `setup`): `get_library`, `get_project_resources`, `create_resource`, `edit_resource`, `set_resource_flags`, `archive_resource`, `record_resource_opened`, `link_resource_project`, `unlink_resource_project`, `convert_inbox_to_resource`. Registered in the marked block of `main.rs`, appended to `build.rs` and `capabilities/main.json`. Emits `resources` (and `capture` for conversions) after commit.
+- `src/features/resources/`: `contracts.ts` (runtime guards), `client.ts`, `logic.ts`, `query.ts` (`useLibrary`, `useProjectResources`, mutations, `useResourceEvents` mounted in App.tsx's marked block), `LibraryPage.tsx` (type tabs with counts, search, project/status/favorites/archived filters, sort, rows, inspector at `#library/<id>`, empty/loading/error states), `ResourceDetail.tsx`, `AddResource.tsx`, `ResourcePicker.tsx` (combobox, ↑/↓/Enter/Escape), `ProjectResources.tsx` (for H's Resources tab), `InboxConversion.tsx` (`ConvertToResourceButton`, `ResourceConversionInfo`, `canConvertToResource`), `resources.css` (tokens only).
+- Tests: `src/test/resources.test.ts` (7), `src/test/resources-render.test.tsx` (5).
 
-## In progress
-- UI: Library page, detail, ResourcePicker, project linker, Inbox conversion button.
+## Test results (2026-12-16)
+- `npm run typecheck`: pass. `npm run test -- --run`: 17 files, 148 tests pass. `npm run build`: pass.
+- `cargo fmt --check`: pass. `cargo clippy --offline --all-features --all-targets -- -D warnings`: pass. `cargo test --offline --all-features`: 143 lib + 3 + 10 + 1 + 1 pass (11 are `resources::tests`).
+- Not verified in the running desktop app (no live click-through in this run).
 
-## Remaining
-- Vitest tests, docs (ADR, DATA_MODEL notes), full checks.
+## Wiring needed from the lead
+1. Inbox UI (`src/features/inbox/InboxInspector.tsx`, ConvertSection): add `<ConvertToResourceButton item={item} />` to the "Convert to…" grid (from `../resources/InboxConversion`), and render `<ResourceConversionInfo itemId={item.id} />` for converted items whose `item.conversion` is null (resource conversions live in `resource_inbox_conversions`, listed in `Library.inboxConversions`).
+2. `capture/convert.rs` (optional): to offer `target: "resource"` through `convert_inbox_items`, call `homebase::resources::convert_inbox_item_in(&transaction, InboxToResource { item_id, operation_id, title, project_id: None }, now)` per item; otherwise the dedicated `convert_inbox_to_resource` command already works. `capture::inbox::InboxItem.conversion` stays null for resource conversions; consider exposing `resources::inbox::for_item` in the Inbox overview.
+3. Agent H: mount `<ProjectResources projectId={id} />` on the project Resources tab; boards (Agent I) can mount `<ResourcePicker onPick={(resourceId) => …} />` to place a resource. Projects can count links with SQL on `project_resources` as planned, or call `get_project_resources`.
+4. Docs: add the ADR below to `DECISIONS.md` and the 016 tables to `DATA_MODEL.md`; add a PROGRESS entry after verifying.
+5. Manual verification checks for `MANUAL_VERIFICATION.md`: add a link twice (second returns the first), add a file, link to a project, archive/restore, convert an Inbox URL capture, back up and restore with a file resource.
+
+## Proposed ADR (for the lead to number)
+Library resources (M3 J). A resource is one row per normalized URL (013 UNIQUE) or managed file. Creating one for a URL or file already present returns the existing row (`duplicate: true`) instead of failing or copying; identical file bytes (sha256) count as the same file. Inbox to resource conversions are recorded in a new `resource_inbox_conversions` table because 006's `inbox_conversions` CHECK allows only task and note and released migrations are never edited. Project links and last-opened tracking do not change the resource revision, so they never conflict with an open edit; every field edit, flag and archive is revision-checked. No network work in M3: content type is inferred locally and the broken-link state is set only by the user. Alternatives: rejecting duplicates with an error (worse capture flow), a polymorphic conversion table (loses foreign keys), fetching previews (deferred to M4 by plan).
+
+## Not in scope / deferred
+- Collections, link previews, estimated duration, resume position (M4 per M3_PLAN §14 "basic Library").
+- Permanent deletion of resources (archive only).
