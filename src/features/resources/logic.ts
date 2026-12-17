@@ -155,3 +155,17 @@ export function parseTags(value: string): string[] {
 export function formatDay(instant: number): string {
   return new Date(instant).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 }
+
+/** A small glyph per content type (decorative; the type is also shown as text). */
+export function iconFor(type: ContentType): string {
+  switch (type) {
+    case 'video': case 'course': return '▶'
+    case 'podcast': return '♪'
+    case 'pdf': case 'book': return '❏'
+    case 'image': return '▣'
+    case 'file': return '▤'
+    case 'repository': return '⌥'
+    case 'website': return '◍'
+    default: return '≡'
+  }
+}
