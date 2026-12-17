@@ -171,7 +171,9 @@ pub(crate) fn secured<'a, R: Runtime, M: Manager<R>>(
             let local = url.scheme() == "tauri"
                 && url.host_str() == Some("localhost")
                 && url.port().is_none();
-            let dev = !cfg!(feature = "custom-protocol")
+            // `tauri::is_dev()` follows Tauri's own build flag, which the CLI
+            // sets for bundles; the crate's `custom-protocol` feature is not.
+            let dev = tauri::is_dev()
                 && url.scheme() == "http"
                 && url.host_str() == Some("127.0.0.1")
                 && url.port() == Some(1420);
@@ -249,7 +251,9 @@ fn main() {
         // no notification permission is granted to any webview.
         .plugin(tauri_plugin_notification::init())
         .setup(|app| {
-            let root = if cfg!(feature = "custom-protocol") {
+            // Bundles use the per-identifier app data folder; only `tauri dev`
+            // uses the repository's `.homebase-dev` profile.
+            let root = if !tauri::is_dev() {
                 app.path().app_data_dir()?
             } else {
                 PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.homebase-dev")

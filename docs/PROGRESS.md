@@ -204,6 +204,14 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Cause: before upgrading, `search::validate_schema` checked the v8 profile against the trigger list, which now included the three calendar triggers from migration 010. Fresh profiles never hit this, so the tests missed it.
 - Fix (`1e9e58d`): calendar triggers are checked only from version 10 on (`search::CALENDAR_TRIGGERS`, `validate_triggers`). New test `db::tests::every_older_version_validates_and_upgrades` validates and upgrades a profile from every version 1 to 11. Reproduced on a copy of the dev database and confirmed that it opens after the fix. `cargo test` passes 142 tests and Clippy is clean.
 
+### 2026-12-16 · Fix: packaged builds used the dev profile · main
+
+- Found when a screen-reading tester was blocked: it could not attach to `tauri dev` (a bare executable, not a `.app`), and the packaged verification bundle showed "Homebase couldn’t reach its local database".
+- Cause: `main.rs` chose the profile root and the dev navigation allowance with `cfg!(feature = "custom-protocol")`. The Tauri 2 CLI enables `tauri/custom-protocol`, not this crate's feature, so bundles opened the repository's `.homebase-dev` profile instead of the app data folder. It was locked by a running `tauri dev`, so every command was busy, shown as unavailable. Packaged builds also allowed navigation to the dev server address. This affected every bundle since M1, and the M1 notes about "no profile created" were this bug.
+- Fix: both checks use `tauri::is_dev()`. Temporary stderr diagnostics confirmed the wrong root; with the fix, the packaged bundle creates `~/Library/Application Support/app.homebase.verify/homebase.sqlite3`, and a screenshot showed Home with its widgets loaded. Checks: `cargo test` 142, strict Clippy clean, `npm run test` 135.
+- The manual checklist now builds and opens a packaged `Homebase Verify.app` (identifier `app.homebase.verify`).
+- First tester report: 0 Pass, 0 Fail, 36 Blocked (could not attach). Rerun needed.
+
 ### Session template
 - Date / agent / branch / commit:
 - Milestone and slice:

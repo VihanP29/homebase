@@ -5,10 +5,16 @@ For a human or a screen-reading agent checking the desktop app. The automated te
 ## Setup
 
 1. Requirements: macOS, Node and npm, a Rust toolchain. Then `git pull` and `npm install`.
-2. Run `npm run tauri -- dev` from the repository root. The first build takes a few minutes. A **Homebase** window opens.
-3. Data location: the dev build stores its profile in `.homebase-dev/` at the repository root, which git ignores. **Use synthetic data only** (made-up tasks such as "Finish HW6"). For a clean start, quit the app and rename `.homebase-dev` to keep it; do not delete it.
-4. macOS may ask for notification permission the first time a reminder fires. The user must approve that prompt; an agent must not approve it on the user's behalf.
-5. Record each result as **Pass**, **Fail** (what you saw and a screenshot) or **Blocked** (why), using the report template at the end.
+2. Build a packaged test app. Screen-reading tools attach to a `.app` bundle; they cannot attach to the bare executable that `tauri dev` runs.
+   ```
+   npm run tauri -- build --bundles app --config '{"identifier":"app.homebase.verify","productName":"Homebase Verify"}'
+   open "src-tauri/target/release/bundle/macos/Homebase Verify.app"
+   ```
+   The app identifier is `app.homebase.verify` and the window title is **Homebase**. Use only this bundle. Other `.app` files in that folder may be stale.
+3. Data location: this build keeps its own profile in `~/Library/Application Support/app.homebase.verify/`, apart from the user's data. **Use synthetic data only** (made-up tasks such as "Finish HW6"). For a clean start, quit the app and rename that folder; do not delete it. To restart for the persistence checks, quit with ⌘Q and run the `open` command again.
+4. Do not run `npm run tauri -- dev` at the same time; it is not needed for this checklist.
+5. macOS may ask for notification permission the first time a reminder fires. The user must approve that prompt; an agent must not approve it on the user's behalf.
+6. Record each result as **Pass**, **Fail** (what you saw and a screenshot) or **Blocked** (why), using the report template at the end.
 
 Shortcuts: ⌘K opens the search palette; ⌘⇧Space opens Quick Capture (global, changeable in Settings).
 
@@ -24,7 +30,7 @@ Shortcuts: ⌘K opens the search palette; ⌘⇧Space opens Quick Capture (globa
 | 1.6 | Home | The task appears in both **Today focus** and **Priority tasks**. |
 | 1.7 | Complete it from one of those widgets. | Both widgets update together; no duplicate appears. |
 | 1.8 | Home → Customize. Move or resize a widget, add one from the picker, then **Done**. | The layout saves. **Cancel** discards changes instead. |
-| 1.9 | Quit Homebase (⌘Q) and run `npm run tauri -- dev` again. | The layout and the completed task persist. |
+| 1.9 | Quit Homebase (⌘Q) and open the app again. | The layout and the completed task persist. |
 | 1.10 | Press ⌘K and type part of the task title. | The task appears in results; Enter opens it. |
 | 1.11 | Tasks: create an area and a list; try the Kanban, Someday and Archived views; select several tasks and use bulk move, reschedule and complete. | Each works and persists. Delete asks for confirmation. |
 | 1.12 | Inbox: capture a link and a file (paste or drop an image). Convert one item to a **Note**. | It appears under Notes with its attachment. |
@@ -67,7 +73,7 @@ Environment: macOS version, commit (git rev-parse --short HEAD), date
 | 1.1 | | |
 ...
 Errors shown in the app (exact text):
-Terminal errors from `npm run tauri -- dev` (copy the lines):
+Terminal errors (if launched from a terminal):
 ```
 
 Send the completed report back to the development agent. It fixes failures and records results in PROGRESS. The user approves M2 after this check passes.
