@@ -21,7 +21,7 @@ export type WidgetActions = {
   announce: (message: string) => void
 }
 
-const workspaceLabels = { tasks: 'Tasks', inbox: 'Inbox', notes: 'Notes', settings: 'Settings' } as const
+const workspaceLabels = { tasks: 'Tasks', inbox: 'Inbox', notes: 'Notes', settings: 'Settings', planner: 'Planner', calendar: 'Calendar' } as const
 
 type Gesture = { pointer: number; id: string; resize: boolean; x: number; y: number; origin: Rect; start: LayoutWidget[]; last?: Rect }
 

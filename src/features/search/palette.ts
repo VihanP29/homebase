@@ -10,6 +10,7 @@ export const entityRoutes: Readonly<Record<string, { route: RouteId; label: stri
   task: { route: 'tasks', label: 'Task' },
   note: { route: 'notes', label: 'Note' },
   inbox_item: { route: 'inbox', label: 'Inbox item' },
+  calendar_event: { route: 'calendar', label: 'Event' },
 }
 
 export type PaletteCommand =
