@@ -110,7 +110,7 @@ describe('calendar date grid', () => {
     ])
     expect(lanes.get('a')).toEqual({ lane: 0, lanes: 2 })
     expect(lanes.get('b')).toEqual({ lane: 1, lanes: 2 })
-    expect(lanes.get('c')).toEqual({ lane: 0, lanes: 1 }, 'half-open: touching items do not overlap')
+    expect(lanes.get('c')).toEqual({ lane: 0, lanes: 1 }) // half-open: touching items do not overlap
   })
 
   it('builds placements for drops, drags and keyboard moves', () => {
@@ -154,7 +154,7 @@ describe('recurrence display', () => {
 
   it('round-trips the event form through timing and rule', () => {
     const draft = draftOf(allDay(), { ...series, title: 'Trip' })
-    expect(draft.endDate).toBe('2027-01-14', 'all-day end shown inclusive')
+    expect(draft.endDate).toBe('2027-01-14') // all-day end shown inclusive
     expect(timingOfDraft(draft).endDate).toBe('2027-01-15')
     expect(recurrenceOfDraft(draft)).toEqual(series.recurrence)
     expect(draftProblem(draft)).toBeNull()
@@ -189,7 +189,7 @@ describe('itinerary selections', () => {
     expect(deadlinesOn([due, done], '2027-01-15')).toEqual([due])
     expect(deadlinesOn([due], '2027-01-13')).toEqual([])
     expect(plannedOn([due], [], '2027-01-13')).toEqual([due])
-    expect(plannedOn([due], [{ ...block, taskId: due.id, kind: 'task' }], '2027-01-13')).toEqual([], 'a scheduled block replaces the chip')
+    expect(plannedOn([due], [{ ...block, taskId: due.id, kind: 'task' }], '2027-01-13')).toEqual([]) // a scheduled block replaces the chip
   })
 })
 
