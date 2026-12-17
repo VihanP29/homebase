@@ -14,6 +14,14 @@ pub enum ActivityKind {
     FocusCompleted,
     /// An end-of-day review was saved (Agent F, M2).
     DailyReviewCompleted,
+    /// M3 Agent H (projects): project lifecycle, milestones and decisions.
+    ProjectCreated,
+    ProjectStatusChanged,
+    ProjectArchived,
+    ProjectRestored,
+    MilestoneCompleted,
+    MilestoneReopened,
+    ProjectDecisionRecorded,
     #[cfg(test)]
     FixtureCompleted,
 }
@@ -35,6 +43,13 @@ pub fn record(transaction: &Transaction<'_>, event: Activity) -> Result<bool> {
         ActivityKind::InboxConverted => ("inbox.converted", "inbox_item"),
         ActivityKind::FocusCompleted => ("focus_session.completed", "focus_session"),
         ActivityKind::DailyReviewCompleted => ("daily_review.completed", "daily_review"),
+        ActivityKind::ProjectCreated => ("project.created", "project"),
+        ActivityKind::ProjectStatusChanged => ("project.status_changed", "project"),
+        ActivityKind::ProjectArchived => ("project.archived", "project"),
+        ActivityKind::ProjectRestored => ("project.restored", "project"),
+        ActivityKind::MilestoneCompleted => ("project.milestone_completed", "milestone"),
+        ActivityKind::MilestoneReopened => ("project.milestone_reopened", "milestone"),
+        ActivityKind::ProjectDecisionRecorded => ("project.decision_recorded", "project_decision"),
         #[cfg(test)]
         ActivityKind::FixtureCompleted => ("fixture.completed", "fixture"),
     };
