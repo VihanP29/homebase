@@ -7,6 +7,7 @@ pub mod planner;
 pub mod recovery;
 pub mod recurrence;
 pub mod reminders;
+pub mod resources;
 pub mod schedule;
 pub mod search;
 pub mod settings;
