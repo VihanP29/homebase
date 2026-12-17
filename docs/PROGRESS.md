@@ -1,6 +1,6 @@
 # Homebase — Development progress
 
-**2026-12-16 · M1 approved by the user; M2 started.** [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
+**2026-12-16 · M2 implemented in source; desktop UI verification pending.** [M2 plan](M2_PLAN.md) · M1 approved. [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
 
 ## Current checkpoint
 
@@ -15,7 +15,7 @@
 |---|---|---|
 | M0 Foundation | Partial | Frontend, Rust, packaging, smoke, advisory and license checks passed. Physical offline use, remaining interaction/accessibility checks are open. ADR-016–025 approved 2026-12-15. |
 | M1 Capture/tasks/home | Approved | All M1 slices are in source on `main` (`18f41e0`). 89 frontend and 81 Rust tests pass, including the end-to-end gate test. Native desktop UI verification of the workflows is still pending. |
-| M2 Planner/calendar | In progress | Baseline `a6654e3`: time semantics (jiff, DST tests), shared time blocks (009, `schedule`), routes, notification plugin. Agents E (calendar), F (planner) and G (recurrence and reminders) are working in worktrees per the [M2 plan](M2_PLAN.md). To resume after an interruption, see [M2_HANDOFF](M2_HANDOFF.md). |
+| M2 Planner/calendar | Partial | All M2 slices are integrated on `main`. 135 frontend and 141 Rust tests pass, including the M2 gate test. The app bundle builds. Desktop UI verification is pending. |
 | M3 Projects/boards | Planned | Canvas spike required |
 | M4 Learning/discovery | Planned | Library, Explore, Free-Time, rediscovery |
 | M5 Reflection/history | Planned | Journal, timeline, review, goals/habits |
@@ -155,6 +155,48 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Lead: `time.rs`/`time.ts` (ADR-033), migration 009 `time_blocks` with `schedule` (task blocks set the planned date and never the due date; overlap warnings; bounded ranges; ADR-034), six schedule commands, `tauri-plugin-notification` registered with Rust-only sending (ADR-035), reserved migrations 010–012, `planner` and `calendar` routes, sidebar keys and placeholder pages, the schedule client and query, and the M2 plan.
 - Checks: `cargo test --all-features` passes 88 tests (74 lib, including 3 time and 4 schedule tests: due Friday scheduled Wednesday, DST gap, half-open overlap, retries and conflicts). Strict Clippy is clean. `npm run test` passes 94 tests. Typecheck and build pass.
 - New dependencies: `jiff` 1.1.1 (Unlicense/MIT, bundled tzdb), `tauri-plugin-notification` 2.8.1 (MIT/Apache-2.0) with transitive `notify-rust` and `mac-notification-sys`.
+
+### 2026-12-16 · M2 integration · main
+
+- Agents F (planner) and G (recurrence and reminders) stopped on the usage limit after committing their full scope. E (calendar) was resumed after the reset and finished. None of the three reports was safety-reviewed, so the lead reviewed every branch for scope, shared-file edits (marked blocks only; two-line mounts in TaskInspector and SettingsPage), capability grants (commands only, no notification permission) and risky patterns (none found). Merged G, F, E (`9e55fb9`, `d7582f3`, `6df1049`); conflicts in the shared registration files were resolved by union, with schema hooks in migration order.
+- Lead integration (`6d10006`, `6abd406`, `7b7de07`): restore emits all M2 scopes; planner and calendar widget workspaces; events in the palette; calendar events feed Planner conflict warnings; `reminders.calendar_event_id` foreign key and validation; lazy workspace pages (main chunk 525 to 447 kB); the M2 gate test; ADR-036–040.
+- The gate test `tests/m2_gate.rs` covers:
+  1. A task due Friday and scheduled Wednesday keeps its due date.
+  2. One block record appears in the planner day and the calendar range, and a move updates both.
+  3. Overlap is a warning.
+  4. Completing a daily occurrence leaves later ones open, with their own due dates.
+  5. A review without decisions is rejected; rolling moves only the planned date; history is kept.
+  6. A calendar event appears in the week; a reminder linked to it is kept, unlinked, after the event is deleted.
+  7. Everything persists across a restart.
+  DST cases are unit tests (`time`, `schedule`, `planner` 23/25 h days, `calendar` series across DST).
+- Checks on `main`:
+  - `npm run typecheck`: passed.
+  - `npm run test -- --run`: 135 passed.
+  - `npm run build`: passed, no chunk warning.
+  - `cargo fmt --check`: clean.
+  - Strict Clippy: clean.
+  - `cargo test --all-features`: 141 passed (126 lib, 3 bin, 10 foundation, M1 gate, M2 gate).
+  - `npm run tauri -- build --bundles app`: built `Homebase.app` (20 MB).
+- Known limitations:
+  - Reminders fire only while Homebase runs.
+  - The ICS export blob download is unverified in WKWebView (a copy fallback exists).
+  - In Month view a dropped task is scheduled at 09:00.
+  - Occurrences that were edited individually offer only "This event".
+  - Changing a series rule drops exceptions that no longer match.
+  - There is no dedicated Reminders route (the panel opens from the widget and from Settings).
+  - Subtasks do not repeat.
+  - Native notification delivery is unverified.
+- Manual check: run `npm run tauri -- dev`.
+  1. Create a task due Friday. In Planner (Wednesday), drag it from the tray into the timeline: its due date stays Friday and it shows in Today's Plan and in the Calendar week.
+  2. Move or resize the block in the Calendar; the Planner and the Home itinerary update.
+  3. Add an overlapping event: the Planner shows a conflict.
+  4. Make a task repeat daily; complete today's occurrence; tomorrow's stays open.
+  5. Run the end-of-day review: roll one task forward and keep another.
+  6. Focus tab: start, pause and stop a session; check planned versus actual.
+  7. Set a reminder two minutes ahead and wait for the notification. Quit before another reminder is due, relaunch, and check that it is flagged as missed.
+  8. Calendar: create a weekly event; edit one occurrence, then this-and-following.
+  9. Export an ICS file, then import it again: nothing is duplicated.
+  10. Check dark theme, a 1024 px window and keyboard scheduling (planner keys, Alt+arrows in the calendar).
 
 ### Session template
 - Date / agent / branch / commit:

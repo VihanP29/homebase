@@ -1,5 +1,7 @@
 # M2 handoff: resume after an interruption
 
+**Closed 2026-12-16:** all three branches are merged and integrated (see PROGRESS, M2 integration). Kept as a record.
+
 Snapshot taken 2026-12-16 while three agents were still running and usage limits were near. Agents may have committed more since. **Always re-check the branches (step 1) before acting on this table.**
 
 ## Update (resume session, 2026-12-16)

@@ -47,6 +47,8 @@ Gate: create categorized task via global capture, route to list, display in two 
 
 Depends on M1 task data and events.
 
+Implemented in source (2026-12-16) and integrated on `main`; desktop UI verification is pending. Built in parallel from baseline `a6654e3` under the [M2 plan](M2_PLAN.md). Every item below is in source with passing tests, and the gate test (`src-tauri/tests/m2_gate.rs`) passes. As with M1, the boxes stay open until the workflows are verified in the desktop app and the milestone is approved.
+
 - [ ] Calendar day/week/month/agenda and upcoming deadlines, task calendar view, local events, deadlines, categories, all-day/TZ and recurrence semantics, ICS import/export.
 - [ ] Daily plans, priorities, unscheduled tray, drag into time blocks, resize/move, conflict warnings, keyboard schedule action, separate due/planned dates.
 - [ ] Home itinerary and upcoming events query same data; manual/intentional rescheduling.

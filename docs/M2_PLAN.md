@@ -1,6 +1,6 @@
 # M2 execution plan: Daily Planner, calendar and reminders
 
-Status: in progress (2026-12-16). Lead: integration owner. Baseline: the commit that adds this file.
+Status: integrated on `main` 2026-12-16; desktop UI verification pending (see PROGRESS). Was: in progress. Lead: integration owner. Baseline: the commit that adds this file.
 
 Scope: ROADMAP M2 and PRODUCT_BRIEF §5 (Planner), §15 (Calendar), reminders, focus sessions and recurrence. Visual references: `docs/references/daily_planner_mock_image.png`, `docs/references/calendar_mock_image.png`.
 
