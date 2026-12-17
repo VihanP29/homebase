@@ -149,19 +149,23 @@
 .w-itinerary li.past { opacity: .6; }
 .w-itinerary time { width: 66px; flex: 0 0 66px; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .w-itinerary .w-itinerary-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Duration and location stay on the row's line; the title yields first
+   (MANUAL_VERIFICATION 1.14). */
+.w-itinerary li > span { flex: 0 1 auto; min-width: 0; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container widget (max-width: 380px) {
+  .w-itinerary li { gap: 6px; padding: 4px 6px; }
+  .w-itinerary time { width: 54px; flex-basis: 54px; }
+}
 .w-now { display: flex; align-items: center; gap: 6px; color: var(--danger); font-size: 12px; font-weight: 600; }
 .w-now::after { content: ""; flex: 1; border-top: 2px solid var(--danger); }
 .w-links-row { display: flex; gap: 12px; flex-wrap: wrap; }
 
 /* The panel stays a side column while the calendar area is wide enough. When
-   narrower it overlays the grid only, never the header and layer controls
-   (MANUAL_VERIFICATION 2.21). */
+   narrower it stacks above the grid, so it never covers the header, the date
+   headings or the grid (MANUAL_VERIFICATION 2.21). */
 @container calendar (max-width: 760px) {
   .calendar-layout.with-panel { grid-template-columns: minmax(0, 1fr); }
-  .calendar-panel {
-    position: absolute; z-index: 20; top: 0; right: 0; width: min(320px, 92%); max-height: 100%; overflow: auto;
-    box-shadow: 0 8px 30px rgb(0 0 0 / 22%);
-  }
+  .calendar-panel { position: static; order: -1; max-height: 50vh; overflow: auto; }
 }
 @media (max-width: 900px) {
   .calendar-cell { min-height: 72px; }

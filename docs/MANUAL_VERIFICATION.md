@@ -68,6 +68,18 @@ Shortcuts: ⌘K opens the search palette; ⌘⇧Space opens Quick Capture (globa
 
 Run 2 result: 30 Pass, 4 Fail, 2 Blocked. Retest 1.10, 1.14, 2.13, 2.17 and 2.21. Check 1.2 needs a physical keyboard press of the global shortcut, which app-targeted input cannot send. Check 2.12's banner cannot be seen while the screen is shared (macOS suppresses it); logs confirmed delivery.
 
+## Retest after run 3 (commit after `51ff5d1`)
+
+Run 3: 1.10 and 2.13 passed. Fixed since: 1.14 (itinerary durations no longer run off the edge) and 2.21 (in narrow layouts the event panel stacks above the grid instead of covering it). Retest 1.14 and 2.21.
+
+2.17 needs a **physical mouse or trackpad** (the user, not synthetic input). In run 3, simulated drags started a native drag session that never received its drop, so clicks froze until Escape was pressed. Pointer-based drags (moving and resizing blocks and events) pass. With a real mouse, check:
+1. Calendar Week: drag a deadline onto a time slot. A block appears.
+2. Tasks: drag a task's handle onto another list.
+3. Tasks → Board: drag a card from To do to Doing.
+4. Sidebar: drag an entry to a new position.
+5. Capture: drop an image file onto the capture form.
+After each drag, clicks must still work. Keyboard alternatives exist for 1–3 (calendar panel "Schedule time block", bulk Move, card menu).
+
 ## Report template
 
 ```

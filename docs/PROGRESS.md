@@ -227,6 +227,17 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
   - 2.13 was not a bug: reminders less than 5 minutes late are delivered by design (ADR-036). The checklist now waits at least 6 minutes.
 - Checks: `npm run typecheck`, `npm run test -- --run` (136), `npm run build`, `cargo fmt --check`, strict Clippy and `cargo test` (142) pass. The verify bundle builds. The drag and layout fixes have not been seen on screen yet; the retest list is in MANUAL_VERIFICATION.
 
+### 2026-12-16 · Manual verification run 3 · main
+
+- On `51ff5d1`: 1.10 and 2.13 passed.
+  - 1.14 failed: itinerary block durations were cut off.
+  - 2.21 failed: the event panel covered the timeline's date headings.
+  - 2.17 failed under synthetic input for the calendar, task, Kanban and sidebar drags; clicks froze until Escape.
+- Fixes:
+  - Itinerary rows keep duration and location on the line and shrink the title first.
+  - In narrow calendar layouts the event panel stacks above the grid.
+- 2.17 is unresolved: HTML5 drag sessions do not complete under the tester's synthetic events, while pointer-based drags pass. A physical-mouse check by the user decides whether the app needs pointer-based dragging. Steps are in MANUAL_VERIFICATION, "Retest after run 3".
+
 ### Session template
 - Date / agent / branch / commit:
 - Milestone and slice:
