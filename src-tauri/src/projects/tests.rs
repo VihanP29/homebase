@@ -1159,3 +1159,34 @@ fn schema_is_validated() {
     let (_temp, db) = setup();
     validate_schema(&db).unwrap();
 }
+
+#[test]
+fn task_project_reports_the_link_for_the_inspector() {
+    let (_temp, mut db) = setup();
+    let p = project(&mut db, "Siamux").project;
+    let m = milestone(&mut db, &p.id, "Lifecycle", None);
+    let linked = create_task(
+        &mut db,
+        req(json!({ "projectId": p.id, "milestoneId": m.id,
+                    "task": { "id": id(), "title": "Trace dispatch" } })),
+        NOW,
+    )
+    .unwrap()
+    .0;
+    let link = task_project(&db, &linked.id).unwrap();
+    assert_eq!(link.project_id.as_deref(), Some(p.id.as_str()));
+    assert_eq!(link.milestone_id.as_deref(), Some(m.id.as_str()));
+    let loose = tasks::create(
+        &mut db,
+        req::<tasks::NewTask>(json!({ "id": id(), "title": "Loose" })),
+        NOW,
+    )
+    .unwrap()
+    .0;
+    assert_eq!(task_project(&db, &loose.id).unwrap().project_id, None);
+    assert_eq!(
+        task_project(&db, &id()).unwrap_err().code,
+        ErrorCode::NotFound
+    );
+    assert_eq!(task_project(&db, "bad").unwrap_err().field, Some("taskId"));
+}
