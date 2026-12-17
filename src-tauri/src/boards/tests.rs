@@ -1029,7 +1029,7 @@ fn pinned_and_space_lists_reorder_independently() {
         [b.clone(), project_board.clone(), a.clone()]
     );
     assert_eq!(ids(current.spaces), [a.clone(), b.clone()]);
-    assert_eq!(ids(current.projects), [project_board.clone()]);
+    assert_eq!(ids(current.projects), [project_board.as_str()]);
     reorder(
         &mut db,
         decode(json!({ "list": "spaces", "ids": [b, a] })),
@@ -1082,7 +1082,7 @@ fn archiving_a_board_archives_its_subtree_and_restores_it() {
             .iter()
             .map(|b| b.id.clone())
             .collect::<Vec<_>>(),
-        [child.clone()]
+        [child.as_str()]
     );
     let error = create_item(
         &mut db,
