@@ -57,7 +57,7 @@ const arrayOf = <T>(check: (value: unknown) => value is T) => (value: unknown): 
   Array.isArray(value) && value.every(check)
 
 export function isResource(value: unknown): value is Resource {
-  if (!object(value) || !keys(value, 20)) return false
+  if (!object(value) || !keys(value, 19)) return false
   const link = value.kind === 'link'
   const file = value.kind === 'file'
   return isId(value.id) && (link || file)

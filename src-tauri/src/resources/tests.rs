@@ -978,3 +978,85 @@ fn schema_validates_and_a_v15_profile_upgrades_with_defaults() {
     );
     assert_eq!(upgraded.reading_status, ReadingStatus::Unread);
 }
+
+fn keys(value: &serde_json::Value) -> Vec<String> {
+    let mut keys: Vec<String> = value.as_object().unwrap().keys().cloned().collect();
+    keys.sort();
+    keys
+}
+
+#[test]
+fn wire_shapes_match_the_shared_fixture() {
+    let fixtures: serde_json::Value =
+        serde_json::from_str(include_str!("../../../contracts/fixtures/resources.json")).unwrap();
+    let new: NewResource = serde_json::from_value(fixtures["newResource"].clone()).unwrap();
+    assert_eq!(new.content_type, Some(ContentType::Article));
+    for patch in fixtures["invalidNewResources"].as_array().unwrap() {
+        let mut request = fixtures["newResource"].clone();
+        for (key, value) in patch.as_object().unwrap() {
+            request[key] = value.clone();
+        }
+        assert!(
+            serde_json::from_value::<NewResource>(request).is_err(),
+            "{patch}"
+        );
+    }
+
+    let (_temp, _profile, mut db) = open();
+    let siamux = project(&db, "Siamux");
+    let new = NewResource {
+        id: id(),
+        project_id: Some(siamux),
+        tags: vec!["Databases".into()],
+        ..new
+    };
+    let created = create(&mut db, new, NOW).unwrap();
+    let value = serde_json::to_value(&created).unwrap();
+    assert_eq!(keys(&value), ["created", "duplicate", "linked", "resource"]);
+    assert_eq!(keys(&value["resource"]), keys(&fixtures["resource"]));
+    assert_eq!(value["resource"]["contentType"], "article");
+    assert_eq!(value["resource"]["readingStatus"], "unread");
+
+    let attachment = id();
+    attachments::store(
+        &mut db,
+        &attachment,
+        "consensus.pdf",
+        b"%PDF-1.4 synthetic",
+        NOW,
+    )
+    .unwrap();
+    let item = capture(&mut db, None, None, Some(&attachment));
+    let converted = convert_inbox_item(&mut db, convert(&item, &id()), NOW).unwrap();
+    let value = serde_json::to_value(&converted).unwrap();
+    assert_eq!(
+        keys(&value),
+        [
+            "convertedAt",
+            "created",
+            "createdResource",
+            "itemId",
+            "operationId",
+            "resource",
+            "resourceId"
+        ]
+    );
+    assert_eq!(keys(&value["resource"]), keys(&fixtures["fileResource"]));
+    assert_eq!(
+        keys(&value["resource"]["attachment"]),
+        keys(&fixtures["fileResource"]["attachment"])
+    );
+    let library = serde_json::to_value(library(&db).unwrap()).unwrap();
+    assert_eq!(
+        keys(&library),
+        ["inboxConversions", "projects", "resources", "tags"]
+    );
+    assert_eq!(
+        keys(&library["projects"][0]),
+        keys(&fixtures["projectOption"])
+    );
+    assert_eq!(
+        keys(&library["inboxConversions"][0]),
+        keys(&fixtures["convertedItem"])
+    );
+}
