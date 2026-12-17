@@ -189,6 +189,9 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     }
     // M3 owners add their checks here: 14 projects (H), 15 boards (I),
     // 16 resources (J).
+    if expected_version >= 15 {
+        crate::boards::validate_schema(connection)?;
+    }
     validate_integrity(connection)
 }
 
