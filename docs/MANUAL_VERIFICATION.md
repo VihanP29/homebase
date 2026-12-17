@@ -12,7 +12,7 @@ For a human or a screen-reading agent checking the desktop app. The automated te
    ```
    The app identifier is `app.homebase.verify` and the window title is **Homebase**. Use only this bundle. Other `.app` files in that folder may be stale.
 3. Data location: this build keeps its own profile in `~/Library/Application Support/app.homebase.verify/`, apart from the user's data. **Use synthetic data only** (made-up tasks such as "Finish HW6"). For a clean start, quit the app and rename that folder; do not delete it. To restart for the persistence checks, quit with ⌘Q and run the `open` command again.
-4. Do not run `npm run tauri -- dev` at the same time; it is not needed for this checklist.
+4. Run only one copy of Homebase at a time. Do not run `npm run tauri -- dev` alongside the bundle, and quit any running Homebase Verify (⌘Q) before opening a newly built one. A second copy cannot open the locked profile and shows "Homebase is busy or already open".
 5. macOS may ask for notification permission the first time a reminder fires. The user must approve that prompt; an agent must not approve it on the user's behalf.
 6. Record each result as **Pass**, **Fail** (what you saw and a screenshot) or **Blocked** (why), using the report template at the end.
 
@@ -35,7 +35,7 @@ Shortcuts: ⌘K opens the search palette; ⌘⇧Space opens Quick Capture (globa
 | 1.11 | Tasks: create an area and a list; try the Kanban, Someday and Archived views; select several tasks and use bulk move, reschedule and complete. | Each works and persists. Delete asks for confirmation. |
 | 1.12 | Inbox: capture a link and a file (paste or drop an image). Convert one item to a **Note**. | It appears under Notes with its attachment. |
 | 1.13 | Settings → Backups → **Back up now**. Reopen the completed task. **Restore** that backup and confirm. | After the reload, the task is completed again. |
-| 1.14 | Settings: switch to dark theme; resize the window to about 1024 px wide; operate Customize using only the keyboard. | Readable in both themes, nothing clipped, and the keyboard alone is enough. |
+| 1.14 | Settings: switch to dark theme; resize the window to about 1024 px wide; operate Customize using only the keyboard. | Readable in both themes, nothing clipped, and the keyboard alone is enough. Widget titles are not cut off; in narrow widgets the "Open" link moves into the ⋯ menu. |
 
 ## M2 — Planner, calendar and reminders
 
@@ -53,16 +53,20 @@ Shortcuts: ⌘K opens the search palette; ⌘⇧Space opens Quick Capture (globa
 | 2.10 | Planner → **Review** tab at the end of the day. | Every unfinished task requires a choice (roll to a date, keep, unplan). Rolling changes only the planned date. Submitting saves a review that stays in history. |
 | 2.11 | Planner → **Focus** tab: start, pause, resume and stop a session. Also try the Home **Focus timer** widget. | The timer runs; both controls drive the same session; planned versus actual minutes are shown. |
 | 2.12 | Create a reminder two minutes ahead (task inspector **Remind me** → custom, or the Home **Reminders** widget). Wait. | A macOS notification appears; the reminder shows as delivered. |
-| 2.13 | Create another reminder two minutes ahead, quit Homebase before it fires, wait three minutes, then relaunch. | The reminder is flagged as **missed** and stays until acknowledged. At most one summary notification appears. |
+| 2.13 | Create another reminder two minutes ahead, quit Homebase before it fires, and wait until at least **6 minutes after the reminder time**, then relaunch. | The reminder is flagged as **missed** and stays until acknowledged; at most one summary notification appears. A reminder less than 5 minutes late at relaunch is delivered normally (designed grace period, ADR-036). |
 | 2.14 | Settings → Notifications | Reminder notifications can be turned off. The note says reminders fire only while Homebase runs. |
 | 2.15 | Calendar: create a weekly event. Edit one occurrence (**This event**), then **This and following**, then delete one occurrence. | Each scope affects only what it says. |
 | 2.16 | Switch between Day, Week, Month, Agenda and Upcoming deadlines; toggle Events, Deadlines and Tasks. | The views render, and the toggles hide and show the layers. |
-| 2.17 | Drag a task from Deadlines onto a time slot in Day or Week. | A time block is created. In Month view it is placed at 09:00 (known behaviour). |
+| 2.17 | Drag a task from Deadlines onto a time slot in Day or Week. Then check that mouse clicks still work. Also drag a task row to another list in Tasks, a Kanban card between columns, and a sidebar entry to reorder it. | A time block is created. In Month view it is placed at 09:00 (known behaviour). |
 | 2.18 | Calendar → the **More calendar actions** menu at the top right → **Export .ics file…**; save or copy the file. Then use **Import .ics file…** on the same file. | The import reports no duplicates and events are unchanged. If the download does not save a file, use the copy fallback and note it (known risk). |
 | 2.19 | Press ⌘K and search an event title. | The event appears and opens in the Calendar. |
 | 2.20 | Calendar keyboard: select an event, press Alt+arrows to move it and Alt+Shift+↑/↓ to resize it. | Moves and resizes persist. |
-| 2.21 | Dark theme, about 1024 px width, Planner and Calendar. | Readable and nothing clipped. |
+| 2.21 | Dark theme, about 1024 px width, Planner and Calendar. Open an event's detail panel in Day and Week. | Readable and nothing clipped. The panel never covers the header or layer buttons. |
 | 2.22 | Quit and relaunch. | Blocks, events, reminders, series and reviews all persist. |
+
+## Retest after run 2 (commit after `ffabfbd`)
+
+Run 2 result: 30 Pass, 4 Fail, 2 Blocked. Retest 1.10, 1.14, 2.13, 2.17 and 2.21. Check 1.2 needs a physical keyboard press of the global shortcut, which app-targeted input cannot send. Check 2.12's banner cannot be seen while the screen is shared (macOS suppresses it); logs confirmed delivery.
 
 ## Report template
 

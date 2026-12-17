@@ -26,6 +26,8 @@
 .home-widget {
   position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0;
   background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  /* Widgets adapt to their own width, not the window's (MANUAL_VERIFICATION 1.14). */
+  container: widget / inline-size;
 }
 .home-widget.collapsed { align-self: start; }
 .home-widget.editing { border-color: var(--control-border); }
@@ -42,6 +44,11 @@
 .home-widget-tools { display: flex; align-items: center; gap: 2px; }
 .home-open { padding: 4px 6px; border-radius: 6px; text-decoration: none; }
 .home-open:hover { background: var(--surface-muted); }
+/* Narrow widgets keep their title readable; "Open" stays in the actions menu. */
+@container widget (max-width: 380px) {
+  .home-open { display: none; }
+  .home-widget-header { gap: 6px; padding-left: 12px; }
+}
 .home-widget-body { flex: 1; min-height: 0; overflow: auto; padding: 0 14px 12px; display: flex; flex-direction: column; gap: 6px; }
 .home-widget-body[inert] { opacity: .72; }
 .home-widget-body .quick-add { margin: 4px 0 0; }

@@ -51,8 +51,9 @@ export function resultOption(result: SearchResult): PaletteOption | null {
 }
 
 /**
- * Actions first, then search results. Typed text drives Create task and
- * Capture; navigation targets are filtered by name.
+ * Search results first when there are any, so Enter opens the best match
+ * instead of creating a duplicate (MANUAL_VERIFICATION 1.10); then actions.
+ * Typed text drives Create task and Capture; navigation is filtered by name.
  */
 export function buildSections(text: string, results: readonly SearchResult[] | undefined): PaletteSection[] {
   const typed = text.trim()
@@ -71,9 +72,10 @@ export function buildSections(text: string, results: readonly SearchResult[] | u
       actions.push(option(`navigate:${route.id}`, label, 'Navigate', { type: 'navigate', route: route.id, param: null }))
     }
   }
-  const sections: PaletteSection[] = [{ id: 'actions', label: 'Actions', options: actions }]
   const found = (results ?? []).map(resultOption).filter((item): item is PaletteOption => item !== null)
+  const sections: PaletteSection[] = []
   if (found.length > 0) sections.push({ id: 'results', label: 'Results', options: found })
+  sections.push({ id: 'actions', label: 'Actions', options: actions })
   return sections
 }
 

@@ -212,6 +212,21 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - The manual checklist now builds and opens a packaged `Homebase Verify.app` (identifier `app.homebase.verify`).
 - First tester report: 0 Pass, 0 Fail, 36 Blocked (could not attach). Rerun needed.
 
+### 2026-12-16 · Manual verification run 2 and fixes · main
+
+- Screen-reading tester on `ffabfbd` (packaged `Homebase Verify.app`): **30 Pass, 4 Fail, 2 Blocked.**
+  - Blocked: 1.2, because synthetic input cannot press the global shortcut. 2.12: delivered and confirmed in macOS logs, but the banner is suppressed while the display is shared.
+  - Fails: 1.14 (widget titles truncated and Today focus details clipped at about 1025 px), 2.13 (a reminder 1 minute late was delivered rather than missed), 2.17 (dragging a deadline onto the calendar created nothing and mouse clicks stopped working afterwards), 2.21 (the event panel covered the calendar header at about 1025 px).
+  - Side finding: in ⌘K, Enter ran the preselected "Create task" when results existed, creating duplicate tasks.
+- Fixes:
+  - 2.17: Tauri's native drag-drop handler swallowed HTML5 drag and drop on macOS. `secured()` now calls `disable_drag_drop_handler()` for every window. This also fixes the task, Kanban, sidebar and planner-tray drags and the file drops in Capture and Notes, which all use HTML5 `DataTransfer`.
+  - 1.14: widgets are size containers. In widgets narrower than 380 px the "Open" link is hidden (it stays in the ⋯ menu); Today focus stacks its ring under 460 px.
+  - 2.21: the event panel is a side column while the calendar is wider than 760 px and otherwise overlays only the grid (`position: absolute`), never the header.
+  - Palette: results come before actions, so Enter opens the best match (test updated).
+  - A busy or locked profile now shows "Homebase is busy or already open…" instead of "couldn’t reach its local database". This was found when a leftover tester instance held the lock.
+  - 2.13 was not a bug: reminders less than 5 minutes late are delivered by design (ADR-036). The checklist now waits at least 6 minutes.
+- Checks: `npm run typecheck`, `npm run test -- --run` (136), `npm run build`, `cargo fmt --check`, strict Clippy and `cargo test` (142) pass. The verify bundle builds. The drag and layout fixes have not been seen on screen yet; the retest list is in MANUAL_VERIFICATION.
+
 ### Session template
 - Date / agent / branch / commit:
 - Milestone and slice:

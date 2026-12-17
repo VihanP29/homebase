@@ -180,6 +180,10 @@ pub(crate) fn secured<'a, R: Runtime, M: Manager<R>>(
             (local || dev) && url.username().is_empty() && url.password().is_none()
         })
         .on_new_window(|_, _| NewWindowResponse::Deny)
+        // Homebase uses HTML5 drag and drop (tasks, sidebar, planner,
+        // calendar) and reads dropped files from `DataTransfer`. Tauri's native
+        // drop handler would swallow those events on macOS.
+        .disable_drag_drop_handler()
 }
 
 /// Accepts only absolute http(s) URLs without credentials (shared contract).

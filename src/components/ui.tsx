@@ -18,9 +18,16 @@ const messages: Record<CommandError['code'], string> = {
   unexpected: 'Homebase couldn’t complete the request.',
 }
 
+/** A retryable `unavailable` is a busy or locked profile, most often a second
+ * copy of Homebase that holds the profile lock. */
+const busyMessage = 'Homebase is busy or already open. If another Homebase window or copy is running, quit it, then retry.'
+
+export const errorMessage = (error: CommandError) =>
+  error.code === 'unavailable' && error.retryable ? busyMessage : messages[error.code]
+
 export function ErrorNotice({ error, children }: { error: CommandError; children?: ReactNode }) {
   return <div className="notice">
-    <p role="alert">{messages[error.code]}</p>
+    <p role="alert">{errorMessage(error)}</p>
     {children}
   </div>
 }

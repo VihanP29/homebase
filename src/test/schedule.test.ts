@@ -69,3 +69,11 @@ describe('planner busy adapter', () => {
     expect(intervals).toEqual([{ id: `${base.eventId}:2027-01-13`, title: 'COMP 301 Lecture', startMs: 1, endMs: 2, source: 'event' }])
   })
 })
+
+describe('error notice text', () => {
+  it('names a locked or busy profile instead of an unreachable database', async () => {
+    const { errorMessage } = await import('../components/ui')
+    expect(errorMessage({ code: 'unavailable', retryable: true })).toMatch(/already open/)
+    expect(errorMessage({ code: 'unavailable', retryable: false })).toMatch(/couldn’t reach its local database/)
+  })
+})

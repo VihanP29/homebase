@@ -48,20 +48,21 @@ describe('palette options', () => {
     ])
   })
 
-  it('offers typed create and capture actions, filtered navigation and routed results', () => {
+  it('puts matching results first, then typed create and capture actions and filtered navigation', () => {
     const sections = buildSections('  renew pass ', results)
-    expect(sections.map(section => section.label)).toEqual(['Actions', 'Results'])
-    const [create, capture, ...navigation] = sections[0].options
+    // Enter opens the best match rather than creating a duplicate task.
+    expect(sections.map(section => section.label)).toEqual(['Results', 'Actions'])
+    const [create, capture, ...navigation] = sections[1].options
     expect(create.command).toEqual({ type: 'create-task', title: 'renew pass' })
     expect(create.label).toBe('Create task “renew pass”')
     expect(capture.command).toEqual({ type: 'capture', text: 'renew pass' })
     expect(navigation).toEqual([])
-    expect(sections[1].options.map(option => option.command)).toEqual([
+    expect(sections[0].options.map(option => option.command)).toEqual([
       { type: 'navigate', route: 'tasks', param: results[0].entityId },
       { type: 'navigate', route: 'notes', param: results[1].entityId },
     ])
-    expect(sections[1].options[0].detail).toEqual(results[0].snippet)
-    expect(sections[1].options[1].detail).toBeNull()
+    expect(sections[0].options[0].detail).toEqual(results[0].snippet)
+    expect(sections[0].options[1].detail).toBeNull()
     expect(buildSections('task', undefined)[0].options.map(option => option.key)).toContain('navigate:tasks')
     expect(flatten(sections)).toHaveLength(4)
   })
