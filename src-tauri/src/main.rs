@@ -277,6 +277,9 @@ fn main() {
             commands::calendar::setup(app)?;
             commands::planner::setup(app)?;
             commands::reminders::setup(app)?;
+            commands::projects::setup(app)?;
+            commands::boards::setup(app)?;
+            commands::resources::setup(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -382,6 +385,9 @@ fn main() {
             commands::reminders::set_task_series_state,
             commands::reminders::detach_task_occurrence,
             commands::reminders::skip_task_occurrence,
+            // M3 Agent H (projects)
+            // M3 Agent I (boards)
+            // M3 Agent J (resources)
         ])
         .build(tauri::generate_context!())
         .expect("start Homebase");

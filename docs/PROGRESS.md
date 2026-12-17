@@ -242,6 +242,12 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 
 - The user asked to finish the run-3 changes (done, `b6caeb3`) and begin M3. M2 is recorded as accepted with the follow-ups above. They are verification items, and a failed physical drag check is fixed as an M2 follow-up.
 
+### 2026-12-16 · M3 baseline · main
+
+- Shared contract: migration 013 (boards, projects, milestones, task project/milestone links, resources, board items, connectors, search arms), `workspace.rs` (board tree, breadcrumbs, cycles, entity references), routes `projects`/`boards`/`library` with placeholder pages, change scopes, palette routes. ADR-041. Plan: [M3_PLAN](M3_PLAN.md).
+- Fix: attachment orphan cleanup would have deleted files used by resources, project covers and board cards; it now keeps them (test added).
+- Agents H (projects), I (boards) and J (resources) start from this commit.
+
 ### Session template
 - Date / agent / branch / commit:
 - Milestone and slice:

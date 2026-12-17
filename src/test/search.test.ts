@@ -71,7 +71,8 @@ describe('palette options', () => {
     const known = new Set<string>(routes.map(route => route.id))
     for (const target of Object.values(entityRoutes)) expect(known.has(target.route)).toBe(true)
     expect(entityRoutes.inbox_item.route).toBe('inbox')
-    expect(resultOption({ ...results[0], entityType: 'project' })).toBeNull()
+    expect(resultOption({ ...results[0], entityType: 'project' })?.label).toBeDefined()
+    expect(resultOption({ ...results[0], entityType: 'expense' })).toBeNull()
     expect(resultOption({ ...results[0], entityType: 'constructor' })).toBeNull()
   })
 

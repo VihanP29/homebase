@@ -308,7 +308,12 @@ pub fn cleanup_orphans(
              WHERE a.created_at < ?1
                AND NOT EXISTS (SELECT 1 FROM inbox_items i WHERE i.attachment_id = a.id)
                AND NOT EXISTS (SELECT 1 FROM task_attachments t WHERE t.attachment_id = a.id)
-               AND NOT EXISTS (SELECT 1 FROM note_attachments n WHERE n.attachment_id = a.id)",
+               AND NOT EXISTS (SELECT 1 FROM note_attachments n WHERE n.attachment_id = a.id)
+               -- M3 references (ADR-041): library files, project covers and
+               -- board image or file cards keep their attachment.
+               AND NOT EXISTS (SELECT 1 FROM resources r WHERE r.attachment_id = a.id)
+               AND NOT EXISTS (SELECT 1 FROM projects p WHERE p.cover_attachment_id = a.id)
+               AND NOT EXISTS (SELECT 1 FROM board_items b WHERE b.attachment_id = a.id)",
         )?;
         let rows = statement
             .query_map([cutoff], |row| {
@@ -509,5 +514,53 @@ mod tests {
         assert!(root.join("notes.txt").exists());
         assert_eq!(managed_files(&db).unwrap().len(), 1);
         assert_eq!(read(&db, &referenced).unwrap().1, b"kept");
+    }
+
+    #[test]
+    fn cleanup_keeps_files_used_by_resources_covers_and_boards() {
+        let (_temp, _profile, mut db) = open();
+        let now = i64::try_from(
+            SystemTime::now()
+                .duration_since(SystemTime::UNIX_EPOCH)
+                .unwrap()
+                .as_millis(),
+        )
+        .unwrap();
+        let old = now - 2 * ORPHAN_SAFETY_MS;
+        let (library, cover, card) = (id(), id(), id());
+        for (file, name) in [
+            (&library, "paper.pdf"),
+            (&cover, "cover.png"),
+            (&card, "diagram.png"),
+        ] {
+            store(&mut db, file, name, b"%PDF-1.4 synthetic", old).unwrap();
+        }
+        let board = id();
+        db.execute(
+            "INSERT INTO boards (id, title, kind, created_at, updated_at) VALUES (?1, 'Board', 'project', ?2, ?2)",
+            params![board, old],
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO projects (id, name, board_id, cover_attachment_id, created_at, updated_at)
+             VALUES (?1, 'Synthetic', ?2, ?3, ?4, ?4)",
+            params![id(), board, cover, old],
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO resources (id, kind, title, attachment_id, created_at, updated_at)
+             VALUES (?1, 'file', 'Paper', ?2, ?3, ?3)",
+            params![id(), library, old],
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO board_items (id, board_id, kind, attachment_id, x, y, width, height, created_at, updated_at)
+             VALUES (?1, ?2, 'attachment', ?3, 0, 0, 200, 160, ?4, ?4)",
+            params![id(), board, card, old],
+        )
+        .unwrap();
+        let report = cleanup_orphans(&mut db, now, ORPHAN_SAFETY_MS).unwrap();
+        assert_eq!(report.removed_rows, 0);
+        assert_eq!(managed_files(&db).unwrap().len(), 3);
     }
 }

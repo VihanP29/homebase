@@ -21,8 +21,12 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/010_calendar.sql"),
     include_str!("../migrations/011_planner.sql"),
     include_str!("../migrations/012_reminders.sql"),
+    include_str!("../migrations/013_workspace.sql"),
+    include_str!("../migrations/014_projects.sql"),
+    include_str!("../migrations/015_boards.sql"),
+    include_str!("../migrations/016_resources.sql"),
 ];
-pub const SCHEMA_VERSION: u32 = 12;
+pub const SCHEMA_VERSION: u32 = 16;
 pub const DATABASE_NAME: &str = "homebase.sqlite3";
 const APPLICATION_ID: i64 = 0x484F4D45;
 
@@ -180,6 +184,11 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
         crate::recurrence::validate_schema(connection)?;
         crate::reminders::validate_schema(connection)?;
     }
+    if expected_version >= 13 {
+        crate::workspace::validate_schema(connection)?;
+    }
+    // M3 owners add their checks here: 14 projects (H), 15 boards (I),
+    // 16 resources (J).
     validate_integrity(connection)
 }
 

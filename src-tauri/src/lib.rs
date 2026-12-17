@@ -13,6 +13,7 @@ pub mod settings;
 pub mod tags;
 pub mod tasks;
 pub mod time;
+pub mod workspace;
 
 use serde::Serialize;
 

@@ -19,6 +19,9 @@ const SettingsPage = lazy(() => import('../features/settings/SettingsPage'))
 const TasksPage = lazy(() => import('../features/tasks/TasksPage'))
 const PlannerPage = lazy(() => import('../features/planner/PlannerPage'))
 const CalendarPage = lazy(() => import('../features/calendar/CalendarPage'))
+const ProjectsPage = lazy(() => import('../features/projects/ProjectsPage'))
+const BoardsPage = lazy(() => import('../features/boards/BoardsPage'))
+const LibraryPage = lazy(() => import('../features/resources/LibraryPage'))
 const Gallery = import.meta.env.DEV ? lazy(() => import('../dev/Gallery')) : null
 
 function Workspace({ route }: { route: RouteId }) {
@@ -27,6 +30,9 @@ function Workspace({ route }: { route: RouteId }) {
     case 'tasks': return <TasksPage />
     case 'planner': return <PlannerPage />
     case 'calendar': return <CalendarPage />
+    case 'projects': return <ProjectsPage />
+    case 'boards': return <BoardsPage />
+    case 'library': return <LibraryPage />
     case 'notes': return <NotesPage />
     case 'settings': return <SettingsPage />
     case 'gallery': return Gallery
@@ -47,6 +53,7 @@ export default function App() {
   useReminderEvents()
   usePlannerEvents()
   useCalendarEvents()
+  // M3 owners mount their change listeners here: projects (H), boards (I), resources (J).
   useOpenCaptureEvents()
 
   useEffect(() => {
