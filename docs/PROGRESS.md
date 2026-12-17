@@ -198,6 +198,12 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
   9. Export an ICS file, then import it again: nothing is duplicated.
   10. Check dark theme, a 1024 px window and keyboard scheduling (planner keys, Alt+arrows in the calendar).
 
+### 2026-12-16 · M2 fix: existing profiles failed to open · main
+
+- Symptom (user, `tauri dev`): "Homebase couldn’t reach its local database". The dev profile was still at version 8 with no changes, because the upgrade rolled back.
+- Cause: before upgrading, `search::validate_schema` checked the v8 profile against the trigger list, which now included the three calendar triggers from migration 010. Fresh profiles never hit this, so the tests missed it.
+- Fix (`1e9e58d`): calendar triggers are checked only from version 10 on (`search::CALENDAR_TRIGGERS`, `validate_triggers`). New test `db::tests::every_older_version_validates_and_upgrades` validates and upgrades a profile from every version 1 to 11. Reproduced on a copy of the dev database and confirmed that it opens after the fix. `cargo test` passes 142 tests and Clippy is clean.
+
 ### Session template
 - Date / agent / branch / commit:
 - Milestone and slice:
