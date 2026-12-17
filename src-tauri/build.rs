@@ -95,6 +95,17 @@ fn main() {
             "delete_calendar_event",
             "import_calendar_ics",
             "export_calendar_ics",
+            // M3 Agent J (resources)
+            "get_library",
+            "get_project_resources",
+            "create_resource",
+            "edit_resource",
+            "set_resource_flags",
+            "archive_resource",
+            "record_resource_opened",
+            "link_resource_project",
+            "unlink_resource_project",
+            "convert_inbox_to_resource",
         ]),
     ))
     .expect("generate Homebase application permissions");

@@ -388,6 +388,16 @@ fn main() {
             // M3 Agent H (projects)
             // M3 Agent I (boards)
             // M3 Agent J (resources)
+            commands::resources::get_library,
+            commands::resources::get_project_resources,
+            commands::resources::create_resource,
+            commands::resources::edit_resource,
+            commands::resources::set_resource_flags,
+            commands::resources::archive_resource,
+            commands::resources::record_resource_opened,
+            commands::resources::link_resource_project,
+            commands::resources::unlink_resource_project,
+            commands::resources::convert_inbox_to_resource,
         ])
         .build(tauri::generate_context!())
         .expect("start Homebase");

@@ -99,6 +99,16 @@
     "allow-move-calendar-event",
     "allow-delete-calendar-event",
     "allow-import-calendar-ics",
-    "allow-export-calendar-ics"
+    "allow-export-calendar-ics",
+    "allow-get-library",
+    "allow-get-project-resources",
+    "allow-create-resource",
+    "allow-edit-resource",
+    "allow-set-resource-flags",
+    "allow-archive-resource",
+    "allow-record-resource-opened",
+    "allow-link-resource-project",
+    "allow-unlink-resource-project",
+    "allow-convert-inbox-to-resource"
   ]
 }

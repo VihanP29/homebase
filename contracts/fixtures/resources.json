@@ -1,0 +1,46 @@
+{
+  "resource": {
+    "id": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d01", "kind": "link", "title": "Interesting video on database storage internals",
+    "url": "https://www.youtube.com/watch?v=synthetic#t=30", "host": "www.youtube.com", "attachment": null,
+    "notes": "Deep dive into how modern databases store data.", "contentType": "video", "favorite": true,
+    "readingStatus": "in_progress", "lastOpenedAt": 1800000300000, "linkBrokenAt": null,
+    "tags": [{ "id": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f60", "name": "Databases" }],
+    "projectIds": ["6b1d3f5a-2e4c-4b7d-9f0a-1b2c3d4e5f02"], "sourceInboxItemId": null,
+    "createdAt": 1800000000000, "updatedAt": 1800000200000, "archivedAt": null, "revision": 2
+  },
+  "fileResource": {
+    "id": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d03", "kind": "file", "title": "Consensus and replication",
+    "url": null, "host": null,
+    "attachment": {
+      "id": "8c3f6c1e-2b6f-4a51-9d2e-7d9b1f0c4a21", "name": "consensus.pdf", "mimeType": "application/pdf",
+      "byteSize": 482130, "createdAt": 1800000000000
+    },
+    "notes": "", "contentType": "pdf", "favorite": false, "readingStatus": "unread", "lastOpenedAt": null,
+    "linkBrokenAt": null, "tags": [], "projectIds": [], "sourceInboxItemId": "1b6e4f0a-7c2d-4e8f-9a3b-5d6c7e8f9a01",
+    "createdAt": 1800000000000, "updatedAt": 1800000000000, "archivedAt": null, "revision": 0
+  },
+  "invalidResources": [
+    { "kind": "note" },
+    { "title": "  " },
+    { "url": null },
+    { "attachment": { "id": "8c3f6c1e-2b6f-4a51-9d2e-7d9b1f0c4a21", "name": "x.pdf", "mimeType": "application/pdf", "byteSize": 1, "createdAt": 1 } },
+    { "contentType": "gif" },
+    { "readingStatus": "skimmed" },
+    { "favorite": 1 },
+    { "projectIds": ["not-an-id"] },
+    { "revision": -1 },
+    { "extra": true }
+  ],
+  "projectOption": { "id": "6b1d3f5a-2e4c-4b7d-9f0a-1b2c3d4e5f02", "name": "Siamux", "archived": false },
+  "convertedItem": { "itemId": "1b6e4f0a-7c2d-4e8f-9a3b-5d6c7e8f9a01", "resourceId": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d03", "convertedAt": 1800000000000 },
+  "newResource": {
+    "id": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d04", "url": "https://example.com/storage", "title": "Storage engines",
+    "notes": "", "contentType": "article", "tags": ["Databases"], "projectId": "6b1d3f5a-2e4c-4b7d-9f0a-1b2c3d4e5f02"
+  },
+  "invalidNewResources": [
+    { "id": 7 },
+    { "contentType": "gif" },
+    { "unknown": true },
+    { "tags": "Databases" }
+  ]
+}
