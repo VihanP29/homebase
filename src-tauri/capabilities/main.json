@@ -85,6 +85,11 @@
     "allow-edit-task-series",
     "allow-set-task-series-state",
     "allow-detach-task-occurrence",
-    "allow-skip-task-occurrence"
+    "allow-skip-task-occurrence",
+    "allow-get-planner-day",
+    "allow-save-daily-plan",
+    "allow-start-focus-session",
+    "allow-change-focus-session",
+    "allow-submit-daily-review"
   ]
 }

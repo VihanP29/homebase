@@ -81,6 +81,11 @@ fn main() {
             "set_task_series_state",
             "detach_task_occurrence",
             "skip_task_occurrence",
+            "get_planner_day",
+            "save_daily_plan",
+            "start_focus_session",
+            "change_focus_session",
+            "submit_daily_review",
         ]),
     ))
     .expect("generate Homebase application permissions");

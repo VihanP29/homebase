@@ -342,6 +342,11 @@ fn main() {
             commands::schedule::delete_time_block,
             // M2 Agent E (calendar)
             // M2 Agent F (planner)
+            commands::planner::get_planner_day,
+            commands::planner::save_daily_plan,
+            commands::planner::start_focus_session,
+            commands::planner::change_focus_session,
+            commands::planner::submit_daily_review,
             // M2 Agent G (recurrence, reminders)
             commands::reminders::get_reminders,
             commands::reminders::get_task_reminders,

@@ -2,6 +2,7 @@ pub mod activity;
 pub mod capture;
 pub mod db;
 pub mod layout;
+pub mod planner;
 pub mod recovery;
 pub mod recurrence;
 pub mod reminders;
