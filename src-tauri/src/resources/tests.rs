@@ -770,6 +770,9 @@ fn inbox_url_and_file_captures_convert_once_into_resources() {
         inbox::for_item(&db, &item).unwrap(),
         Some(resource.id.clone())
     );
+    let listed = library(&db).unwrap().inbox_conversions;
+    assert_eq!(listed[0].item_id, item);
+    assert_eq!(listed[0].resource_id.as_deref(), Some(resource.id.as_str()));
     assert_eq!(
         count(
             &db,

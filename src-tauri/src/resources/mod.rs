@@ -128,6 +128,18 @@ pub struct Library {
     pub projects: Vec<ProjectOption>,
     /// Tags used by at least one resource.
     pub tags: Vec<Tag>,
+    /// Inbox captures converted into resources (for the Inbox's converted
+    /// state; 006's `inbox_conversions` holds only tasks and notes).
+    pub inbox_conversions: Vec<ConvertedItem>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConvertedItem {
+    pub item_id: String,
+    /// Null once the resource is permanently deleted.
+    pub resource_id: Option<String>,
+    pub converted_at: i64,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -457,10 +469,24 @@ pub fn library(connection: &Connection) -> Result<Library> {
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut statement = connection.prepare(
+        "SELECT inbox_item_id, resource_id, converted_at FROM resource_inbox_conversions
+         ORDER BY converted_at DESC, inbox_item_id",
+    )?;
+    let inbox_conversions = statement
+        .query_map([], |row| {
+            Ok(ConvertedItem {
+                item_id: row.get(0)?,
+                resource_id: row.get(1)?,
+                converted_at: row.get(2)?,
+            })
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(Library {
         resources,
         projects,
         tags,
+        inbox_conversions,
     })
 }
 
