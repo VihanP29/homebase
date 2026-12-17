@@ -17,11 +17,12 @@ Branch `m3/projects`, baseline `4636e2c`. Scope: M3_PLAN "H Projects" row.
 - **Home widgets** registered in `widgets/catalog.tsx` (marked block): `active-projects`, `next-actions`, `milestones`, `project-activity`.
 - `App.tsx` mounts `useProjectEvents()` in the M3 block.
 
-## Test results (last run)
+## Test results (last run, 2026-12-16)
 
-- `cargo test --offline --all-features`: see "Final checks" below.
-- Rust project tests: 19 in `projects::tests`, covering every rule listed above.
-- Vitest: `src/test/projects.test.ts` (9) and `src/test/projects-render.test.tsx` (6).
+- `npm run typecheck`: passes. `npm run test -- --run`: 17 files, 151 tests passed (15 are new project tests: `src/test/projects.test.ts` has 9, `src/test/projects-render.test.tsx` has 6). `npm run build`: passes.
+- `cargo fmt --check` and `cargo clippy --offline --all-features --all-targets -- -D warnings`: clean.
+- `cargo test --offline --all-features`: 165 passed: lib 150 (19 of them in `projects::tests`), bin 3, foundation 10, m1_gate 1, m2_gate 1.
+- Not done: I did not click through the workflows in the running desktop app. Only render smoke tests and Rust use-case tests cover them.
 
 ## Remaining / known limits
 

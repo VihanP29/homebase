@@ -172,3 +172,4 @@
 .w-action span, .w-milestone span { flex: 1; min-width: 0; }
 .w-action a, .w-milestone a { color: inherit; }
 .w-action .small, .w-milestone .small { display: block; }
+.project-fieldset label.button:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
