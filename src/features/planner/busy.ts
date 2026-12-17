@@ -1,18 +1,25 @@
 /**
  * Extra busy intervals for Planner conflict warnings (ADR-034: the Planner
- * computes event conflicts from both sources on the client).
- *
- * Integration point for the lead: when the Calendar (Agent E) merges, return
- * the day's timed events here, e.g. from the calendar's range query, mapped
- * to `BusyInterval`. Until then the day has no event intervals and the
- * timeline shows only time blocks. Nothing else in the Planner changes.
+ * computes event conflicts from both sources on the client). Timed calendar
+ * occurrences of the day come from the Calendar's own range query, so the
+ * Planner, Calendar and Home share one cached record set.
  */
+import { useOccurrences } from '../calendar/query'
+import type { Occurrence } from '../calendar/contracts'
+import { addDays } from '../../lib/time'
 import type { BusyInterval } from './geometry'
 
 export type BusyState = { intervals: BusyInterval[]; ready: boolean }
 
-const none: BusyState = { intervals: [], ready: true }
+/** Timed occurrences become busy intervals; all-day events do not block time. */
+export function eventIntervals(occurrences: readonly Occurrence[]): BusyInterval[] {
+  return occurrences.flatMap(occurrence => occurrence.allDay || occurrence.startMs === null || occurrence.endMs === null
+    ? []
+    : [{ id: `${occurrence.eventId}:${occurrence.occurrenceDate}`, title: occurrence.title, startMs: occurrence.startMs, endMs: occurrence.endMs, source: 'event' as const }])
+}
 
-export function useBusyIntervals(_date: string): BusyState {
-  return none
+export function useBusyIntervals(date: string): BusyState {
+  const query = useOccurrences(date, addDays(date, 1))
+  // A failed calendar read must not block planning: show blocks only.
+  return { intervals: query.data ? eventIntervals(query.data.occurrences) : [], ready: !query.isPending }
 }

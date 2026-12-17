@@ -439,10 +439,17 @@ pub fn create(
         let block =
             blocks::get(&transaction, block_id)?.ok_or(AppError::validation("timeBlockId"))?;
         Some(block.title)
+    } else if let Some(event_id) = &new.calendar_event_id {
+        tasks::uuid(event_id, "calendarEventId")?;
+        let title: Option<String> = transaction
+            .query_row(
+                "SELECT title FROM calendar_events WHERE id = ?1",
+                [event_id],
+                |row| row.get(0),
+            )
+            .optional()?;
+        Some(title.ok_or(AppError::validation("calendarEventId"))?)
     } else {
-        if let Some(event_id) = &new.calendar_event_id {
-            tasks::uuid(event_id, "calendarEventId")?;
-        }
         None
     };
     let title = match (new.title.as_deref(), linked_title) {

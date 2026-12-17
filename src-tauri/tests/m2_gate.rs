@@ -1,12 +1,12 @@
 //! M2 acceptance gate (ROADMAP), at the library level. Synthetic data only.
 //! The Planner, Calendar and Home widgets read time blocks through
 //! `schedule::list` and `planner::overview`, which are exercised here.
-//! The calendar-event step is added when `m2/calendar` merges.
 
 use homebase::{
+    calendar,
     db::Profile,
     planner::{self, DayQuery},
-    recurrence,
+    recurrence, reminders,
     schedule::{self, BlockKind, NewBlock, Placement, RangeQuery, Reschedule},
     tasks::{self, Status, StatusChange},
 };
@@ -236,6 +236,45 @@ fn schedule_plan_recur_and_review() {
             .iter()
             .any(|item| item.task_id.as_deref() == Some(candidate.task_id.as_str())));
     }
+
+    // 5. Calendar events share the week with blocks; a reminder can link an
+    // event and survives the event's deletion, unlinked.
+    let lecture = calendar::create(
+        &mut db,
+        decode(json!({
+            "id": id(), "title": "COMP 301 Lecture",
+            "timing": { "allDay": false, "startDate": "2027-01-14", "startTime": "09:00",
+                        "endDate": "2027-01-14", "endTime": "10:15", "timeZone": TZ },
+        })),
+        NOW,
+    )
+    .unwrap()
+    .event;
+    let calendar_week = calendar::list(
+        &db,
+        &decode(json!({ "from": "2027-01-10", "to": "2027-01-17", "timeZone": TZ })),
+    )
+    .unwrap();
+    assert_eq!(calendar_week.occurrences.len(), 1);
+    let reminder = reminders::create(
+        &mut db,
+        decode(json!({
+            "id": id(), "date": "2027-01-14", "time": "08:45", "timeZone": TZ,
+            "calendarEventId": lecture.id,
+        })),
+        NOW,
+    )
+    .unwrap()
+    .reminder;
+    assert_eq!(reminder.title, "COMP 301 Lecture");
+    calendar::delete(
+        &mut db,
+        decode(json!({ "id": lecture.id, "expectedRevision": lecture.revision })),
+        NOW + 6,
+    )
+    .unwrap();
+    let kept = reminders::get(&db, &reminder.id).unwrap().unwrap();
+    assert_eq!(kept.calendar_event_id, None);
 
     // Restart: everything persists.
     drop(db);

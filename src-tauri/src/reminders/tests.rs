@@ -97,6 +97,9 @@ fn creates_reminders_idempotently_and_resolves_local_time() {
     let mut missing = new("x", "2027-03-14", "11:00");
     missing.task_id = Some(id());
     assert_eq!(field(&mut db, missing), Some("taskId"));
+    let mut no_event = new("x", "2027-03-14", "11:00");
+    no_event.calendar_event_id = Some(id());
+    assert_eq!(field(&mut db, no_event), Some("calendarEventId"));
 }
 
 #[test]

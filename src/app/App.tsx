@@ -1,15 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { ErrorBoundary } from '../components/ui'
 import HomePage from '../features/home/HomePage'
-import InboxPage from '../features/inbox/InboxPage'
-import NotesPage from '../features/notes/NotesPage'
 import { useOpenCaptureEvents } from '../features/capture/useOpenCapture'
 import CommandPalette from '../features/search/CommandPalette'
 import { useSettings, useSettingsEvents } from '../features/settings/query'
-import SettingsPage from '../features/settings/SettingsPage'
-import TasksPage from '../features/tasks/TasksPage'
-import PlannerPage from '../features/planner/PlannerPage'
-import CalendarPage from '../features/calendar/CalendarPage'
 import { useCalendarEvents } from '../features/calendar/query'
 import { useScheduleEvents } from '../features/schedule/query'
 import { usePlannerEvents } from '../features/planner/query'
@@ -18,6 +12,13 @@ import { useReminderEvents } from '../features/reminders/query'
 import { appEvents, routeLabel, useLocation, type RouteId } from './routes'
 import { Sidebar } from './Sidebar'
 
+// Workspaces load on first visit so Home starts with a smaller bundle.
+const InboxPage = lazy(() => import('../features/inbox/InboxPage'))
+const NotesPage = lazy(() => import('../features/notes/NotesPage'))
+const SettingsPage = lazy(() => import('../features/settings/SettingsPage'))
+const TasksPage = lazy(() => import('../features/tasks/TasksPage'))
+const PlannerPage = lazy(() => import('../features/planner/PlannerPage'))
+const CalendarPage = lazy(() => import('../features/calendar/CalendarPage'))
 const Gallery = import.meta.env.DEV ? lazy(() => import('../dev/Gallery')) : null
 
 function Workspace({ route }: { route: RouteId }) {
@@ -73,7 +74,9 @@ export default function App() {
       </header>
       <main id="main" tabIndex={-1}>
         <ErrorBoundary key={route} label="This workspace">
-          <Workspace route={route} />
+          <Suspense fallback={<p role="status" className="workspace-loading">Opening {routeLabel(route)}…</p>}>
+            <Workspace route={route} />
+          </Suspense>
         </ErrorBoundary>
       </main>
     </div>

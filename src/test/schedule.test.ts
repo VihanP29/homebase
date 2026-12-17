@@ -53,3 +53,19 @@ describe('time block contract', () => {
     expect(mergeBlock(undefined, newer)).toBeUndefined()
   })
 })
+
+describe('planner busy adapter', () => {
+  it('maps timed calendar occurrences and ignores all-day ones', async () => {
+    const { eventIntervals } = await import('../features/planner/busy')
+    const base = {
+      eventId: '6f1c2a40-0000-4000-8000-000000000002', occurrenceDate: '2027-01-13', title: 'COMP 301 Lecture', notes: '', location: '',
+      areaId: null, taskId: null, timeZone: 'America/New_York', startDate: '2027-01-13', endDate: '2027-01-13',
+      recurring: false, overridden: false, revision: 0,
+    }
+    const intervals = eventIntervals([
+      { ...base, allDay: false, startTime: '09:00', endTime: '10:15', startMs: 1, endMs: 2 },
+      { ...base, allDay: true, startTime: null, endTime: null, startMs: null, endMs: null },
+    ])
+    expect(intervals).toEqual([{ id: `${base.eventId}:2027-01-13`, title: 'COMP 301 Lecture', startMs: 1, endMs: 2, source: 'event' }])
+  })
+})

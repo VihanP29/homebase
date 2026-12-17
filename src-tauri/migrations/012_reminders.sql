@@ -68,8 +68,8 @@ CREATE INDEX recurrence_occurrences_by_task ON recurrence_occurrences (task_id) 
 -- resolved instant (ADR-033). `due_at` is the next instant the scheduler acts
 -- on: `fire_at` while scheduled, `snoozed_until` while snoozed, NULL once
 -- delivered, missed or dismissed. Links are typed and at most one is set.
--- `calendar_event_id` has no foreign key yet: calendar events arrive on
--- another branch (Agent E) and the lead adds the constraint at integration.
+-- `calendar_event_id` references the series (010); deleting the event keeps
+-- the reminder unlinked.
 CREATE TABLE reminders (
     id TEXT PRIMARY KEY NOT NULL CHECK (length(id) = 36),
     title TEXT NOT NULL CHECK (length(trim(title)) BETWEEN 1 AND 200),
@@ -80,7 +80,7 @@ CREATE TABLE reminders (
     fire_at INTEGER NOT NULL,
     task_id TEXT REFERENCES tasks (id) ON DELETE SET NULL,
     time_block_id TEXT REFERENCES time_blocks (id) ON DELETE SET NULL,
-    calendar_event_id TEXT CHECK (calendar_event_id IS NULL OR length(calendar_event_id) = 36),
+    calendar_event_id TEXT REFERENCES calendar_events (id) ON DELETE SET NULL,
     state TEXT NOT NULL DEFAULT 'scheduled'
         CHECK (state IN ('scheduled', 'snoozed', 'delivered', 'missed', 'dismissed')),
     due_at INTEGER,
