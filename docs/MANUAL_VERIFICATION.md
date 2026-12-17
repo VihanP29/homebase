@@ -1,0 +1,73 @@
+# Manual verification checklist (M1 and M2)
+
+For a human or a screen-reading agent checking the desktop app. The automated tests (`npm run test -- --run`, `cargo test --all-features`, and the gate tests `src-tauri/tests/m1_gate.rs` and `m2_gate.rs`) already pass. This list covers what they cannot see: the real UI, windows, drag, keyboard, native notifications and restarts.
+
+## Setup
+
+1. Requirements: macOS, Node and npm, a Rust toolchain. Then `git pull` and `npm install`.
+2. Run `npm run tauri -- dev` from the repository root. The first build takes a few minutes. A **Homebase** window opens.
+3. Data location: the dev build stores its profile in `.homebase-dev/` at the repository root, which git ignores. **Use synthetic data only** (made-up tasks such as "Finish HW6"). For a clean start, quit the app and rename `.homebase-dev` to keep it; do not delete it.
+4. macOS may ask for notification permission the first time a reminder fires. The user must approve that prompt; an agent must not approve it on the user's behalf.
+5. Record each result as **Pass**, **Fail** (what you saw and a screenshot) or **Blocked** (why), using the report template at the end.
+
+Shortcuts: ⌘K opens the search palette; ⌘⇧Space opens Quick Capture (global, changeable in Settings).
+
+## M1 — Capture, tasks and home
+
+| # | Steps | Expected |
+|---|---|---|
+| 1.1 | Settings → Quick Capture | The shortcut is shown (default ⌘⇧Space) and can be changed and saved. |
+| 1.2 | Switch to another app and press the shortcut. Type "Finish HW6 design", choose **Task**, pick a list, add the tag "homework", press Enter. | A small capture window appears and closes after saving. |
+| 1.3 | Homebase → Inbox | The capture is listed as converted. |
+| 1.4 | Tasks → that list | The task is there with the tag "homework". |
+| 1.5 | Open the task (click it). In the inspector, set **Planned** to today and give it a priority. | The changes save without error and remain after closing the inspector. |
+| 1.6 | Home | The task appears in both **Today focus** and **Priority tasks**. |
+| 1.7 | Complete it from one of those widgets. | Both widgets update together; no duplicate appears. |
+| 1.8 | Home → Customize. Move or resize a widget, add one from the picker, then **Done**. | The layout saves. **Cancel** discards changes instead. |
+| 1.9 | Quit Homebase (⌘Q) and run `npm run tauri -- dev` again. | The layout and the completed task persist. |
+| 1.10 | Press ⌘K and type part of the task title. | The task appears in results; Enter opens it. |
+| 1.11 | Tasks: create an area and a list; try the Kanban, Someday and Archived views; select several tasks and use bulk move, reschedule and complete. | Each works and persists. Delete asks for confirmation. |
+| 1.12 | Inbox: capture a link and a file (paste or drop an image). Convert one item to a **Note**. | It appears under Notes with its attachment. |
+| 1.13 | Settings → Backups → **Back up now**. Reopen the completed task. **Restore** that backup and confirm. | After the reload, the task is completed again. |
+| 1.14 | Settings: switch to dark theme; resize the window to about 1024 px wide; operate Customize using only the keyboard. | Readable in both themes, nothing clipped, and the keyboard alone is enough. |
+
+## M2 — Planner, calendar and reminders
+
+| # | Steps | Expected |
+|---|---|---|
+| 2.1 | Create a task due this **Friday** (Tasks, inspector **Due**). Open **Planner** on Wednesday (use the date arrows) and drag the task from the Unscheduled tray onto the timeline. Alternatively select it in the tray and press **S**. | A block appears; the task's due date is still Friday and its planned date is Wednesday. |
+| 2.2 | Look at Today's Plan (right column) and at Calendar → Week for that week. | The same block appears in both. |
+| 2.3 | In the Planner, drag the block to move it and drag its edge to resize it (15-minute steps). Then select it and use ↑/↓ and Shift+↑/↓. | Moves and resizes persist. |
+| 2.4 | Calendar → Week: drag the same block to another time. Then go to Home and add the **Itinerary** widget if it isn't there. | The Planner and Home itinerary show the new time. |
+| 2.5 | Calendar → **+ Event**: create an event overlapping the block. | The Planner shows a conflict warning on the block. |
+| 2.6 | Add blocks beyond the available hours. | An overload indicator shows, with optional suggestions. |
+| 2.7 | Tasks: open a task and set it to repeat daily (recurrence editor in the inspector). | Several upcoming occurrences appear as separate tasks. |
+| 2.8 | Complete today's occurrence. | Tomorrow's occurrence stays open with its own due date. |
+| 2.9 | Edit one occurrence and choose **this occurrence**; then edit and choose **whole series**. | Only that occurrence changes in the first case; future open ones change in the second; completed ones never change. |
+| 2.10 | Planner → **Review** tab at the end of the day. | Every unfinished task requires a choice (roll to a date, keep, unplan). Rolling changes only the planned date. Submitting saves a review that stays in history. |
+| 2.11 | Planner → **Focus** tab: start, pause, resume and stop a session. Also try the Home **Focus timer** widget. | The timer runs; both controls drive the same session; planned versus actual minutes are shown. |
+| 2.12 | Create a reminder two minutes ahead (task inspector **Remind me** → custom, or the Home **Reminders** widget). Wait. | A macOS notification appears; the reminder shows as delivered. |
+| 2.13 | Create another reminder two minutes ahead, quit Homebase before it fires, wait three minutes, then relaunch. | The reminder is flagged as **missed** and stays until acknowledged. At most one summary notification appears. |
+| 2.14 | Settings → Notifications | Reminder notifications can be turned off. The note says reminders fire only while Homebase runs. |
+| 2.15 | Calendar: create a weekly event. Edit one occurrence (**This event**), then **This and following**, then delete one occurrence. | Each scope affects only what it says. |
+| 2.16 | Switch between Day, Week, Month, Agenda and Upcoming deadlines; toggle Events, Deadlines and Tasks. | The views render, and the toggles hide and show the layers. |
+| 2.17 | Drag a task from Deadlines onto a time slot in Day or Week. | A time block is created. In Month view it is placed at 09:00 (known behaviour). |
+| 2.18 | Calendar → the **⋯** menu at the top right → **Export .ics file…**; save or copy the file. Then use **Import .ics file…** on the same file. | The import reports no duplicates and events are unchanged. If the download does not save a file, use the copy fallback and note it (known risk). |
+| 2.19 | Press ⌘K and search an event title. | The event appears and opens in the Calendar. |
+| 2.20 | Calendar keyboard: select an event, press Alt+arrows to move it and Alt+Shift+↑/↓ to resize it. | Moves and resizes persist. |
+| 2.21 | Dark theme, about 1024 px width, Planner and Calendar. | Readable and nothing clipped. |
+| 2.22 | Quit and relaunch. | Blocks, events, reminders, series and reviews all persist. |
+
+## Report template
+
+```
+Environment: macOS version, commit (git rev-parse --short HEAD), date
+| # | Result (Pass/Fail/Blocked) | Notes / screenshot |
+|---|---|---|
+| 1.1 | | |
+...
+Errors shown in the app (exact text):
+Terminal errors from `npm run tauri -- dev` (copy the lines):
+```
+
+Send the completed report back to the development agent. It fixes failures and records results in PROGRESS. The user approves M2 after this check passes.

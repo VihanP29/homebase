@@ -135,7 +135,7 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Lead integration: backup format 2 with attachments and in-app restore (Settings → Backups), search drift repair on open, notes and captures in search, capture tags carried to converted tasks, widget registration, the open-capture handler, the toolbar search entry, the `--warning` token, vitest excluding worktrees, and the gate test. ADR-029–032.
 - Not verified: the desktop UI workflows. Computer use was unavailable (macOS permissions), and the launched bundle created no profile. The checkboxes in ROADMAP stay open until the manual check below passes.
 - Manual check: run `npm run tauri -- dev`.
-  1. Settings → Quick Capture: confirm the shortcut, default ⌘⇧Space.
+  1. See [MANUAL_VERIFICATION](MANUAL_VERIFICATION.md) for the consolidated M1 and M2 checklist. Settings → Quick Capture: confirm the shortcut, default ⌘⇧Space.
   2. In another app press the shortcut. Type a task, choose Task and a list, add a tag, press Enter.
   3. Inbox: the item shows as converted. Tasks → that list: the task has the tag.
   4. Inspector: set planned for today and a priority.
