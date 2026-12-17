@@ -4,6 +4,7 @@ import { focusTimerWidget, todaysPlanWidget } from '../features/planner/widgets'
 import { itineraryWidget, upcomingEventsWidget } from '../features/calendar/widgets'
 import { noteWidget } from './NoteWidget'
 import { remindersWidget } from './RemindersWidget'
+import { activeProjectsWidget, milestonesWidget, nextActionsWidget, projectActivityWidget } from '../features/projects/widgets'
 import { DeadlinesSettings, DeadlinesWidget, PriorityTasksWidget } from './DeadlineWidgets'
 import { PreferenceSettings, PreferenceWidget } from './PreferenceWidget'
 import { QuickLinksSettings, QuickLinksWidget } from './QuickLinksWidget'
@@ -103,6 +104,11 @@ export const widgetTypes: readonly RegisteredWidget[] = [
   register(todaysPlanWidget),
   // M2 Agent G: reminders widget.
   register(remindersWidget),
+  // M3 Agent H: project widgets.
+  register(activeProjectsWidget),
+  register(nextActionsWidget),
+  register(milestonesWidget),
+  register(projectActivityWidget),
 ]
 
 const byId = new Map(widgetTypes.map(type => [type.id, type]))

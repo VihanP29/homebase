@@ -98,6 +98,7 @@ fn main() {
             // M3 Agent H (projects)
             "get_projects",
             "get_project",
+            "get_task_project",
             "get_project_activity",
             "get_milestones_in_range",
             "create_project",

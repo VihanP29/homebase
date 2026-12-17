@@ -510,3 +510,34 @@ pub fn milestones_in_range(
     })?;
     Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
 }
+
+/// The project link of any visible task (for the task inspector's picker).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskProject {
+    pub task_id: String,
+    pub project_id: Option<String>,
+    pub milestone_id: Option<String>,
+    pub revision: i64,
+}
+
+pub fn task_project(connection: &Connection, task_id: &str) -> Result<TaskProject> {
+    tasks::uuid(task_id, "taskId")?;
+    connection
+        .query_row(
+            &format!(
+                "SELECT t.project_id, t.milestone_id, t.revision FROM {VISIBLE_TASK} AND t.id = ?1"
+            ),
+            [task_id],
+            |row| {
+                Ok(TaskProject {
+                    task_id: task_id.to_owned(),
+                    project_id: row.get(0)?,
+                    milestone_id: row.get(1)?,
+                    revision: row.get(2)?,
+                })
+            },
+        )
+        .optional()?
+        .ok_or(AppError::new(crate::ErrorCode::NotFound))
+}

@@ -388,6 +388,7 @@ fn main() {
             // M3 Agent H (projects)
             commands::projects::get_projects,
             commands::projects::get_project,
+            commands::projects::get_task_project,
             commands::projects::get_project_activity,
             commands::projects::get_milestones_in_range,
             commands::projects::create_project,

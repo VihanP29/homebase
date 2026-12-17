@@ -25,9 +25,9 @@ pub use planning::{
     NewObjective, NewPhase, Objective, ObjectiveEdit, ObjectiveKind, Phase, PhaseEdit, PhaseStatus,
 };
 pub use read::{
-    activity, detail, milestones_in_range, overview, ActivityItem, ActivityQuery,
+    activity, detail, milestones_in_range, overview, task_project, ActivityItem, ActivityQuery,
     CalendarMilestone, MilestoneRange, ProjectDetail, ProjectNote, ProjectResource,
-    ProjectsOverview,
+    ProjectsOverview, TaskProject,
 };
 pub use rules::{backlog, current_milestone, next_action, progress, Progress};
 pub use write::{

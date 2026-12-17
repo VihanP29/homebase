@@ -7,6 +7,7 @@ import { useSettings, useSettingsEvents } from '../features/settings/query'
 import { useCalendarEvents } from '../features/calendar/query'
 import { useScheduleEvents } from '../features/schedule/query'
 import { usePlannerEvents } from '../features/planner/query'
+import { useProjectEvents } from '../features/projects/query'
 import { useTaskEvents } from '../features/tasks/query'
 import { useReminderEvents } from '../features/reminders/query'
 import { appEvents, routeLabel, useLocation, type RouteId } from './routes'
@@ -54,6 +55,7 @@ export default function App() {
   usePlannerEvents()
   useCalendarEvents()
   // M3 owners mount their change listeners here: projects (H), boards (I), resources (J).
+  useProjectEvents()
   useOpenCaptureEvents()
 
   useEffect(() => {

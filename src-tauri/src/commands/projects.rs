@@ -8,6 +8,7 @@ use homebase::{
     projects::{
         self, ActivityItem, CalendarMilestone, CaptureKind, CaptureResult, Decision, Milestone,
         Objective, Phase, ProjectDetail, ProjectSummary, ProjectTask, ProjectsOverview,
+        TaskProject,
     },
     Result,
 };
@@ -63,6 +64,17 @@ pub async fn get_project(
 ) -> Result<ProjectDetail> {
     authorize(window.label(), MAIN)?;
     db.call(move |connection| projects::detail(connection, &id))
+        .await
+}
+
+#[tauri::command]
+pub async fn get_task_project(
+    window: WebviewWindow,
+    db: tauri::State<'_, DatabaseWorker>,
+    id: String,
+) -> Result<TaskProject> {
+    authorize(window.label(), MAIN)?;
+    db.call(move |connection| projects::task_project(connection, &id))
         .await
 }
 
