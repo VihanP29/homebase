@@ -90,6 +90,15 @@
     "allow-save-daily-plan",
     "allow-start-focus-session",
     "allow-change-focus-session",
-    "allow-submit-daily-review"
+    "allow-submit-daily-review",
+    "allow-get-calendar-occurrences",
+    "allow-get-calendar-event",
+    "allow-get-task-calendar-events",
+    "allow-create-calendar-event",
+    "allow-edit-calendar-event",
+    "allow-move-calendar-event",
+    "allow-delete-calendar-event",
+    "allow-import-calendar-ics",
+    "allow-export-calendar-ics"
   ]
 }

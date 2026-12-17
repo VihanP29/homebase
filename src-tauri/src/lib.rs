@@ -1,4 +1,5 @@
 pub mod activity;
+pub mod calendar;
 pub mod capture;
 pub mod db;
 pub mod layout;
