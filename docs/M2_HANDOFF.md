@@ -2,7 +2,16 @@
 
 Snapshot taken 2026-12-16 while three agents were still running and usage limits were near. Agents may have committed more since. **Always re-check the branches (step 1) before acting on this table.**
 
-## State
+## Update (resume session, 2026-12-16)
+
+- G (`m2/reminders`, `03d6eb4`) and F (`m2/planner`, `b9a3443`) finished their scope. Each passed all checks in its own copy. The lead reviewed both (scope, shared-file edits, capabilities, risky patterns: clean) and merged them into `main` (`9e55fb9`, `d7582f3`).
+  - `main` after the merges: 117 frontend tests and 121 Rust tests pass (107 lib); typecheck, build, fmt and strict Clippy pass.
+  - Build warning: the main JS chunk is 525 kB. Split it with lazy routes at integration.
+- Lead contract requests done (`6d10006`): restore emits all M2 scopes; `planner` and `calendar` widget workspaces; `calendar_event` in the palette.
+- E (`m2/calendar`) was resumed. The Rust side (schema, rules, ICS, 9 commands) was committed. The frontend was in progress.
+- Remaining after E: merge E; reconcile `calendar/rule.rs` with `recurrence/rule.rs`; feed events into `planner/busy.ts`; FK `reminders.calendar_event_id`; record ADR-036 (G's proposed text in `docs/handoff/M2_G_STATUS.md` on `m2/reminders`, now on `main`); the M2 gate test; docs; lazy routes.
+
+## State (original snapshot)
 
 - `main` holds the M2 baseline `a6654e3` (time semantics, `time_blocks`, routes, the notification plugin, the [M2 plan](M2_PLAN.md)) plus the progress commit. All checks passed at the baseline: 88 Rust and 94 frontend tests.
 - Each agent works in its own worktree, branched from `a6654e3`. Nothing is merged and nothing is pushed.
