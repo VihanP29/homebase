@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { captureWidget } from './CaptureWidget'
+import { itineraryWidget, upcomingEventsWidget } from '../features/calendar/widgets'
 import { noteWidget } from './NoteWidget'
 import { DeadlinesSettings, DeadlinesWidget, PriorityTasksWidget } from './DeadlineWidgets'
 import { PreferenceSettings, PreferenceWidget } from './PreferenceWidget'
@@ -93,6 +94,8 @@ export const widgetTypes: readonly RegisteredWidget[] = [
   register(noteWidget),
   register(captureWidget),
   // M2 Agent E: itinerary and upcoming events widgets.
+  register(itineraryWidget),
+  register(upcomingEventsWidget),
   // M2 Agent F: focus timer and today's plan widgets.
   // M2 Agent G: reminders widget.
 ]
