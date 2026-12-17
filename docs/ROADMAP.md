@@ -47,14 +47,14 @@ Gate: create categorized task via global capture, route to list, display in two 
 
 Depends on M1 task data and events.
 
-Implemented in source (2026-12-16) and integrated on `main`; desktop UI verification is pending. Built in parallel from baseline `a6654e3` under the [M2 plan](M2_PLAN.md). Every item below is in source with passing tests, and the gate test (`src-tauri/tests/m2_gate.rs`) passes. As with M1, the boxes stay open until the workflows are verified in the desktop app and the milestone is approved.
+Accepted by the user to proceed to M3 on 2026-12-16. Desktop verification (3 runs, packaged `Homebase Verify.app`) passed every check except these open follow-ups: 2.17 HTML5 drag and drop under a physical mouse (unverified; synthetic drags do not complete), retests of 1.14 and 2.21 after the layout fixes in `b6caeb3`, and 1.2, the global shortcut pressed on a physical keyboard. See MANUAL_VERIFICATION.
 
-- [ ] Calendar day/week/month/agenda and upcoming deadlines, task calendar view, local events, deadlines, categories, all-day/TZ and recurrence semantics, ICS import/export.
-- [ ] Daily plans, priorities, unscheduled tray, drag into time blocks, resize/move, conflict warnings, keyboard schedule action, separate due/planned dates.
-- [ ] Home itinerary and upcoming events query same data; manual/intentional rescheduling.
-- [ ] Recurring tasks with distinct occurrence history, bounded materialization, edit series vs occurrence policy.
-- [ ] Reminder capture, personal reminder widget and native notifications while running, reconcile missed reminders at launch; explicitly document quit/background limits.
-- [ ] Focus sessions and timer widget, available-time indicators, optional overload suggestions, planned vs actual, end-of-day review and intentional rollover.
+- [x] Calendar day/week/month/agenda and upcoming deadlines, task calendar view, local events, deadlines, categories, all-day/TZ and recurrence semantics, ICS import/export.
+- [x] Daily plans, priorities, unscheduled tray, drag into time blocks, resize/move, conflict warnings, keyboard schedule action, separate due/planned dates.
+- [x] Home itinerary and upcoming events query same data; manual/intentional rescheduling.
+- [x] Recurring tasks with distinct occurrence history, bounded materialization, edit series vs occurrence policy.
+- [x] Reminder capture, personal reminder widget and native notifications while running, reconcile missed reminders at launch; explicitly document quit/background limits.
+- [x] Focus sessions and timer widget, available-time indicators, optional overload suggestions, planned vs actual, end-of-day review and intentional rollover.
 
 Gate: task due Friday scheduled Wednesday without changing due date; time block updates planner/calendar/home; recurring completion does not affect future occurrence; DST/overlap tests; end-of-day review preserves unfinished work.
 

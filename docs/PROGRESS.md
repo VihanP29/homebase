@@ -1,6 +1,6 @@
 # Homebase — Development progress
 
-**2026-12-16 · M2 implemented in source; desktop UI verification pending.** [M2 plan](M2_PLAN.md) · M1 approved. [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
+**2026-12-16 · M2 accepted with follow-ups; M3 in progress.** [M2 plan](M2_PLAN.md) · M1 approved. [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
 
 ## Current checkpoint
 
@@ -15,7 +15,7 @@
 |---|---|---|
 | M0 Foundation | Partial | Frontend, Rust, packaging, smoke, advisory and license checks passed. Physical offline use, remaining interaction/accessibility checks are open. ADR-016–025 approved 2026-12-15. |
 | M1 Capture/tasks/home | Approved | All M1 slices are in source on `main` (`18f41e0`). 89 frontend and 81 Rust tests pass, including the end-to-end gate test. Native desktop UI verification of the workflows is still pending. |
-| M2 Planner/calendar | Partial | All M2 slices are integrated on `main`. 135 frontend and 141 Rust tests pass, including the M2 gate test. The app bundle builds. Desktop UI verification is pending. |
+| M2 Planner/calendar | Accepted with follow-ups | The user directed M3 to begin on 2026-12-16. Open: 2.17 physical-mouse drag check; 1.14 and 2.21 retests; 1.2 physical shortcut. |
 | M3 Projects/boards | Planned | Canvas spike required |
 | M4 Learning/discovery | Planned | Library, Explore, Free-Time, rediscovery |
 | M5 Reflection/history | Planned | Journal, timeline, review, goals/habits |
@@ -237,6 +237,10 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
   - Itinerary rows keep duration and location on the line and shrink the title first.
   - In narrow calendar layouts the event panel stacks above the grid.
 - 2.17 is unresolved: HTML5 drag sessions do not complete under the tester's synthetic events, while pointer-based drags pass. A physical-mouse check by the user decides whether the app needs pointer-based dragging. Steps are in MANUAL_VERIFICATION, "Retest after run 3".
+
+### 2026-12-16 · M2 accepted to proceed; M3 begins · main
+
+- The user asked to finish the run-3 changes (done, `b6caeb3`) and begin M3. M2 is recorded as accepted with the follow-ups above. They are verification items, and a failed physical drag check is fixed as an M2 follow-up.
 
 ### Session template
 - Date / agent / branch / commit:
