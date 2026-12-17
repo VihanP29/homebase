@@ -398,8 +398,8 @@ pub fn edit(
     Ok((summary, true))
 }
 
-/// Archives or restores a project. Its tasks, milestones and board are kept
-/// untouched, so restoring brings everything back as it was.
+/// Archives or restores a project with its root board. Tasks, milestones and
+/// board contents are kept untouched, so restoring brings everything back.
 pub fn set_archived(
     connection: &mut Connection,
     change: ProjectArchive,
@@ -417,6 +417,21 @@ pub fn set_archived(
         "UPDATE projects SET archived_at = ?2, updated_at = ?3, revision = revision + 1 WHERE id = ?1",
         params![change.id, archived_at, now_ms],
     )?;
+    // The root board follows its project (and leaves search with it). A board
+    // archived on its own before the project stays archived after a restore.
+    if change.archived {
+        transaction.execute(
+            "UPDATE boards SET archived_at = ?2, updated_at = ?2, revision = revision + 1
+             WHERE id = ?1 AND archived_at IS NULL AND revision < 9007199254740991",
+            params![current.board_id, now_ms],
+        )?;
+    } else {
+        transaction.execute(
+            "UPDATE boards SET archived_at = NULL, updated_at = ?3, revision = revision + 1
+             WHERE id = ?1 AND archived_at = ?2 AND revision < 9007199254740991",
+            params![current.board_id, current.archived_at, now_ms],
+        )?;
+    }
     let kind = if change.archived {
         ActivityKind::ProjectArchived
     } else {
@@ -644,7 +659,8 @@ pub fn create_task(
         new.task,
         now_ms,
     )?;
-    let task = read::project_task(&transaction, &id)?.ok_or(AppError::new(ErrorCode::Unexpected))?;
+    let task =
+        read::project_task(&transaction, &id)?.ok_or(AppError::new(ErrorCode::Unexpected))?;
     transaction.commit()?;
     Ok((task, !existed))
 }

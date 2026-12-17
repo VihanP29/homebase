@@ -261,7 +261,8 @@ fn objective(connection: &Connection, id: &str) -> Result<Option<Objective>> {
         .optional()?)
 }
 
-const PHASE_COLUMNS: &str = "id, project_id, title, notes, start_date, end_date, status, sort_order,
+const PHASE_COLUMNS: &str =
+    "id, project_id, title, notes, start_date, end_date, status, sort_order,
     created_at, updated_at, revision";
 
 fn phase_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Phase> {
@@ -438,7 +439,11 @@ pub fn edit_objective(
     Ok((updated, true))
 }
 
-pub fn delete_objective(connection: &mut Connection, delete: ItemDelete, now_ms: i64) -> Result<()> {
+pub fn delete_objective(
+    connection: &mut Connection,
+    delete: ItemDelete,
+    now_ms: i64,
+) -> Result<()> {
     uuid(&delete.id, "id")?;
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let current = objective(&transaction, &delete.id)?.ok_or(AppError::new(ErrorCode::NotFound))?;

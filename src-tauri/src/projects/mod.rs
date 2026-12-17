@@ -12,18 +12,17 @@
 mod planning;
 mod read;
 mod rules;
-mod write;
 #[cfg(test)]
 mod tests;
+mod write;
 
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 
 pub use planning::{
-    create_decision, create_objective, create_phase, delete_objective, delete_phase,
-    edit_decision, edit_objective, edit_phase, Decision, DecisionEdit, DecisionStatus,
-    ItemDelete, NewDecision, NewObjective, NewPhase, Objective, ObjectiveEdit, ObjectiveKind,
-    Phase, PhaseEdit, PhaseStatus,
+    create_decision, create_objective, create_phase, delete_objective, delete_phase, edit_decision,
+    edit_objective, edit_phase, Decision, DecisionEdit, DecisionStatus, ItemDelete, NewDecision,
+    NewObjective, NewPhase, Objective, ObjectiveEdit, ObjectiveKind, Phase, PhaseEdit, PhaseStatus,
 };
 pub use read::{
     activity, detail, milestones_in_range, overview, ActivityItem, ActivityQuery,
@@ -270,7 +269,8 @@ fn check_revision(current: i64, expected: i64) -> Result<()> {
     bump_guard(current)
 }
 
-const PROJECT_COLUMNS: &str = "id, name, description, status, area_id, board_id, cover_attachment_id,
+const PROJECT_COLUMNS: &str =
+    "id, name, description, status, area_id, board_id, cover_attachment_id,
     progress_mode, manual_progress, pinned_task_id, sort_order, created_at, updated_at, archived_at,
     revision";
 

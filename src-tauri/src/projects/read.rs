@@ -13,7 +13,8 @@ use super::{
 use crate::{tasks, AppError, Result};
 
 /// Visible tasks: not archived, in an active list of an active area.
-const VISIBLE_TASK: &str = "tasks t JOIN task_lists l ON l.id = t.list_id JOIN areas a ON a.id = l.area_id
+const VISIBLE_TASK: &str =
+    "tasks t JOIN task_lists l ON l.id = t.list_id JOIN areas a ON a.id = l.area_id
     WHERE t.archived_at IS NULL AND l.archived_at IS NULL AND a.archived_at IS NULL";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -297,11 +298,9 @@ pub(super) fn summary(connection: &Connection, id: &str) -> Result<ProjectSummar
 
 pub(super) fn project_task(connection: &Connection, id: &str) -> Result<Option<ProjectTask>> {
     let project: Option<String> = connection
-        .query_row(
-            "SELECT project_id FROM tasks WHERE id = ?1",
-            [id],
-            |row| row.get(0),
-        )
+        .query_row("SELECT project_id FROM tasks WHERE id = ?1", [id], |row| {
+            row.get(0)
+        })
         .optional()?
         .flatten();
     let Some(project) = project else {
