@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import RecommendationSettings from '../freetime/RecommendationSettings'
 import { Button, Card, ErrorNotice } from '../../components/ui'
 import { themes, type CommandError, type Settings, type Theme } from '../../lib/contracts'
 import { resolveSettingsDraft } from './draft'
@@ -102,6 +103,7 @@ export default function SettingsPage() {
       : <p className="muted" role="status">Opening settings…</p>}
     <ShortcutSettings />
     <NotificationSettings />
+    <RecommendationSettings />
     <DataSettings />
   </div>
 }
