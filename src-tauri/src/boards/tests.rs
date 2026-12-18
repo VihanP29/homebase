@@ -193,6 +193,62 @@ fn places_every_reference_kind_and_reads_display_data() {
 }
 
 #[test]
+fn m4_cards_show_topics_explore_items_and_collections() {
+    let (_temp, mut db) = setup();
+    let board = space(&mut db, "Interests");
+    let (topic, item, collection, resource) = (id(), id(), id(), id());
+    db.execute_batch(&format!(
+        "INSERT INTO learning_topics (id, title, state, next_step, created_at, updated_at)
+             VALUES ('{topic}', 'Compilers', 'exploring', 'Read chapter 2', {NOW}, {NOW});
+         INSERT INTO explore_items (id, title, category, created_at, updated_at)
+             VALUES ('{item}', 'Somi Cafe', 'restaurant', {NOW}, {NOW});
+         INSERT INTO resource_collections (id, title, created_at, updated_at)
+             VALUES ('{collection}', 'Systems reading', {NOW}, {NOW});
+         INSERT INTO resources (id, kind, title, url, normalized_url, created_at, updated_at)
+             VALUES ('{resource}', 'link', 'Raft', 'https://raft.github.io/', 'https://raft.github.io/', {NOW}, {NOW});
+         INSERT INTO collection_resources (collection_id, resource_id, created_at)
+             VALUES ('{collection}', '{resource}', {NOW});"
+    ))
+    .unwrap();
+    for (kind, target) in [
+        ("learning_topic", topic.as_str()),
+        ("explore_item", item.as_str()),
+        ("collection", collection.as_str()),
+    ] {
+        let placed = place(&mut db, &board, kind, target);
+        assert_eq!(placed.state, TargetState::Ok, "{kind}");
+        assert_eq!(placed.target_id.as_deref(), Some(target), "{kind}");
+    }
+    let items = view(&db, &board).unwrap().items;
+    assert!(
+        matches!(&items[0].entity, Some(EntityView::LearningTopic { title, state, next_step, .. })
+            if title == "Compilers" && state == "exploring" && next_step == "Read chapter 2")
+    );
+    assert!(
+        matches!(&items[1].entity, Some(EntityView::ExploreItem { category, state, .. })
+            if category == "restaurant" && state == "saved")
+    );
+    assert!(matches!(
+        &items[2].entity,
+        Some(EntityView::Collection {
+            resource_count: 1,
+            ..
+        })
+    ));
+    // Archiving the topic greys its card; deleting the item leaves a missing card.
+    db.execute(
+        "UPDATE learning_topics SET archived_at = ?1 WHERE id = ?2",
+        params![NOW, topic],
+    )
+    .unwrap();
+    db.execute("DELETE FROM explore_items WHERE id = ?1", [&item])
+        .unwrap();
+    let items = view(&db, &board).unwrap().items;
+    assert_eq!(items[0].state, TargetState::Archived);
+    assert_eq!(items[1].state, TargetState::Missing);
+}
+
+#[test]
 fn missing_targets_are_refused_and_deleted_targets_stay_as_missing_cards() {
     let (_temp, mut db) = setup();
     let board = space(&mut db, "Ideas");

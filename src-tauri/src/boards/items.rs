@@ -34,10 +34,14 @@ pub enum ItemKind {
     Group,
     Label,
     DecisionLog,
+    // M4 (ADR-045): learning topics, Explore items and resource collections.
+    LearningTopic,
+    ExploreItem,
+    Collection,
 }
 
 impl ItemKind {
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 18] = [
         Self::Task,
         Self::Note,
         Self::Milestone,
@@ -53,6 +57,9 @@ impl ItemKind {
         Self::Group,
         Self::Label,
         Self::DecisionLog,
+        Self::LearningTopic,
+        Self::ExploreItem,
+        Self::Collection,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -72,6 +79,9 @@ impl ItemKind {
             Self::Group => "group",
             Self::Label => "label",
             Self::DecisionLog => "decision_log",
+            Self::LearningTopic => "learning_topic",
+            Self::ExploreItem => "explore_item",
+            Self::Collection => "collection",
         }
     }
 
@@ -95,6 +105,9 @@ impl ItemKind {
             Self::Board => EntityType::Board,
             Self::Project => EntityType::Project,
             Self::InboxItem => EntityType::InboxItem,
+            Self::LearningTopic => EntityType::LearningTopic,
+            Self::ExploreItem => EntityType::ExploreItem,
+            Self::Collection => EntityType::Collection,
             _ => return None,
         })
     }
@@ -193,6 +206,27 @@ pub enum EntityView {
         private: bool,
         attachment_name: Option<String>,
     },
+    #[serde(rename_all = "camelCase")]
+    LearningTopic {
+        id: String,
+        title: String,
+        state: String,
+        next_step: String,
+    },
+    #[serde(rename_all = "camelCase")]
+    ExploreItem {
+        id: String,
+        title: String,
+        category: String,
+        state: String,
+        image_attachment_id: Option<String>,
+    },
+    #[serde(rename_all = "camelCase")]
+    Collection {
+        id: String,
+        title: String,
+        resource_count: i64,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -235,12 +269,12 @@ pub struct ItemGeometry {
 const ITEM_COLUMNS: &str = "b.id, b.board_id, b.kind, b.task_id, b.note_id, b.milestone_id,
     b.resource_id, b.attachment_id, b.child_board_id, b.project_id, b.inbox_item_id,
     b.parent_item_id, b.content, b.x, b.y, b.width, b.height, b.z, b.created_at, b.updated_at,
-    b.revision";
+    b.revision, b.learning_topic_id, b.explore_item_id, b.collection_id";
 
 fn item_from_row(row: &Row<'_>) -> rusqlite::Result<Item> {
     let kind = ItemKind::parse(&row.get::<_, String>(2)?)?;
     let mut target_id = None;
-    for index in 3..=10 {
+    for index in (3..=10).chain(21..=23) {
         if let Some(value) = row.get::<_, Option<String>>(index)? {
             target_id = Some(value);
         }
@@ -479,6 +513,62 @@ fn view_rows(
                     url: row.get(5)?,
                     state: row.get(6)?,
                     attachment_name: row.get(7)?,
+                },
+            ))
+        },
+    )?;
+    run(
+        format!(
+            "SELECT b.id, t.archived_at IS NOT NULL, t.id, t.title, t.state, t.next_step
+             FROM board_items b JOIN learning_topics t ON t.id = b.learning_topic_id WHERE {filter}"
+        ),
+        &|row| {
+            Ok((
+                row.get(0)?,
+                row.get(1)?,
+                EntityView::LearningTopic {
+                    id: row.get(2)?,
+                    title: row.get(3)?,
+                    state: row.get(4)?,
+                    next_step: row.get(5)?,
+                },
+            ))
+        },
+    )?;
+    run(
+        format!(
+            "SELECT b.id, e.archived_at IS NOT NULL, e.id, e.title, e.category, e.state,
+                    e.image_attachment_id
+             FROM board_items b JOIN explore_items e ON e.id = b.explore_item_id WHERE {filter}"
+        ),
+        &|row| {
+            Ok((
+                row.get(0)?,
+                row.get(1)?,
+                EntityView::ExploreItem {
+                    id: row.get(2)?,
+                    title: row.get(3)?,
+                    category: row.get(4)?,
+                    state: row.get(5)?,
+                    image_attachment_id: row.get(6)?,
+                },
+            ))
+        },
+    )?;
+    run(
+        format!(
+            "SELECT b.id, c.archived_at IS NOT NULL, c.id, c.title,
+                    (SELECT count(*) FROM collection_resources r WHERE r.collection_id = c.id)
+             FROM board_items b JOIN resource_collections c ON c.id = b.collection_id WHERE {filter}"
+        ),
+        &|row| {
+            Ok((
+                row.get(0)?,
+                row.get(1)?,
+                EntityView::Collection {
+                    id: row.get(2)?,
+                    title: row.get(3)?,
+                    resource_count: row.get(4)?,
                 },
             ))
         },

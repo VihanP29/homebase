@@ -88,6 +88,14 @@ function ReferenceBody({ item }: { item: Item }) {
         </div>
         : <p className="muted small">{itemStatus(item)}</p>}
     </>
+    case 'learning_topic': return <>
+      <p className="board-meta"><span className="chip">{itemStatus(item)}</span></p>
+      {entity.nextStep && <p className="small"><span className="muted">Next: </span>{entity.nextStep}</p>}
+    </>
+    case 'explore_item': return <p className="board-meta">
+      <span className="chip">{entity.category.replace('_', ' ')}</span><span className="muted small">{itemStatus(item)}</span></p>
+    case 'collection': return <p className="board-meta"><span>{itemStatus(item)}</span>
+      <a className={control} href={`#library/collection/${entity.id}`}>Open collection <span aria-hidden="true">↗</span></a></p>
     default: return null
   }
 }

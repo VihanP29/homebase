@@ -1,7 +1,8 @@
 /** Boards contract (owner: Agent I, mirrors `src-tauri/src/boards/`). */
 import { isId, isInstant, isLocalDate, isRevision, nullable, object } from '../../lib/contracts'
 
-export const referenceKinds = ['task', 'note', 'milestone', 'resource', 'attachment', 'board', 'project', 'inbox_item'] as const
+export const referenceKinds = ['task', 'note', 'milestone', 'resource', 'attachment', 'board', 'project', 'inbox_item',
+  'learning_topic', 'explore_item', 'collection'] as const
 export const contentKinds = ['code', 'table', 'shape', 'column', 'group', 'label', 'decision_log'] as const
 export const itemKinds = [...referenceKinds, ...contentKinds] as const
 export type ReferenceKind = typeof referenceKinds[number]
@@ -34,6 +35,9 @@ export type EntityView =
   | { type: 'board'; id: string; title: string; cardCount: number }
   | { type: 'project'; id: string; name: string; status: string; description: string }
   | { type: 'inbox_item'; id: string; text: string; url: string | null; state: string; private: boolean; attachmentName: string | null }
+  | { type: 'learning_topic'; id: string; title: string; state: string; nextStep: string }
+  | { type: 'explore_item'; id: string; title: string; category: string; state: string; imageAttachmentId: string | null }
+  | { type: 'collection'; id: string; title: string; resourceCount: number }
 
 export type Item = {
   id: string; boardId: string; kind: ItemKind; targetId: string | null; state: TargetState; entity: EntityView | null
@@ -148,6 +152,9 @@ export function isEntityView(value: unknown): value is EntityView {
     case 'project': return text(value.name) && text(value.status) && text(value.description)
     case 'inbox_item': return text(value.text) && nullable(text)(value.url) && text(value.state) && bool(value.private)
       && nullable(text)(value.attachmentName)
+    case 'learning_topic': return text(value.title) && text(value.state) && text(value.nextStep)
+    case 'explore_item': return text(value.title) && text(value.category) && text(value.state) && nullable(isId)(value.imageAttachmentId)
+    case 'collection': return text(value.title) && int(value.resourceCount)
     default: return false
   }
 }

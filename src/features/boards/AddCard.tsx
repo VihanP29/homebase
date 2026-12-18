@@ -16,7 +16,8 @@ import { useBoardWrite } from './query'
 
 type Pickable = PlaceableQuery['entityType']
 
-const liveKinds: ItemKind[] = ['task', 'note', 'board', 'resource', 'attachment', 'milestone', 'project', 'inbox_item']
+const liveKinds: ItemKind[] = ['task', 'note', 'board', 'resource', 'attachment', 'milestone', 'project', 'inbox_item',
+  'learning_topic', 'explore_item', 'collection']
 const contentKinds: ItemKind[] = ['label', 'column', 'group', 'code', 'table', 'shape', 'decision_log']
 const creatable = new Set<ItemKind>(['task', 'note', 'board'])
 

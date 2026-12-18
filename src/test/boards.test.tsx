@@ -169,6 +169,20 @@ describe('board cache updates', () => {
 })
 
 describe('board labels', () => {
+  it('labels and links M4 topic, Explore and collection cards', () => {
+    const topic = item(11, { kind: 'learning_topic', targetId: id(911), state: 'ok', content: {},
+      entity: { type: 'learning_topic', id: id(911), title: 'Compilers', state: 'in_progress', nextStep: 'Read chapter 2' } })
+    const place = item(12, { kind: 'explore_item', targetId: id(912), state: 'ok', content: {},
+      entity: { type: 'explore_item', id: id(912), title: 'Somi Cafe', category: 'restaurant', state: 'saved', imageAttachmentId: null } })
+    const shelf = item(13, { kind: 'collection', targetId: id(913), state: 'ok', content: {},
+      entity: { type: 'collection', id: id(913), title: 'Systems reading', resourceCount: 1 } })
+    for (const card of [topic, place, shelf]) expect(isItem(card)).toBe(true)
+    expect(isItem({ ...shelf, entity: { type: 'collection', id: id(913), title: 'x' } })).toBe(false)
+    expect([itemTitle(topic), itemStatus(topic), entityHref(topic)]).toEqual(['Compilers', 'in progress', `#learning/${id(911)}`])
+    expect([itemStatus(place), entityHref(place)]).toEqual(['Saved', `#explore/${id(912)}`])
+    expect([itemStatus(shelf), entityHref(shelf)]).toEqual(['1 resource', `#library/collection/${id(913)}`])
+    expect(itemTitle(item(14, { kind: 'learning_topic', state: 'missing', content: {} }))).toBe('Missing topic')
+  })
   it('names cards from their record or content', () => {
     expect(itemTitle(item(1))).toBe('Card 1')
     expect(itemTitle(item(2, { kind: 'task', state: 'missing', content: {} }))).toBe('Missing task')
