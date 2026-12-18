@@ -171,3 +171,7 @@
   .calendar-cell { min-height: 72px; }
   .calendar-timegrid { --gutter: 42px; }
 }
+
+/* Project milestones on the deadlines layer (M3). */
+.calendar-pill.milestone { text-decoration: none; color: inherit; display: inline-flex; gap: 4px; align-items: baseline; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.calendar-pill.milestone.done { opacity: .6; text-decoration: line-through; }

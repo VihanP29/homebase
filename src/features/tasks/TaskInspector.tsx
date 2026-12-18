@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { TaskProjectPicker } from '../projects/TaskProjectPicker'
 import { Button, ErrorNotice } from '../../components/ui'
 import {
   isLocalDate, type CommandError, type Priority, type Stage, type Task, type TaskOverview,
@@ -145,6 +146,7 @@ export function TaskInspector({ task, overview, today, onClose, onOpen }: {
       { id: task.id, expectedRevision: base.revision }, { onSuccess: onClose })} archiving={archive.isPending} />
     {task.parentTaskId === null && <Subtasks task={task} overview={overview} today={today} onOpen={onOpen} />}
     <Dependencies task={task} overview={overview} onOpen={onOpen} />
+    <TaskProjectPicker taskId={task.id} />
     <RecurrenceEditor task={task} today={today} /><TaskReminders task={task} />
     <History taskId={task.id} />
   </aside>

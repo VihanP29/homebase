@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type PointerEvent } from 'react'
+import { href } from '../../app/routes'
+import type { CalendarMilestone } from '../projects/contracts'
 import type { Area, Task } from '../../lib/contracts'
 import { formatInstant, timeOf } from '../../lib/time'
 import type { TimeBlock } from '../schedule/contracts'
@@ -43,7 +45,7 @@ function color(areas: ReadonlyMap<string, Area>, id: string | null) {
 
 export function TimeGrid({ dates, today, nowMs, occurrences, blocks, tasks, layers, areas, selected, handlers }: {
   dates: string[]; today: string; nowMs: number
-  occurrences: Occurrence[]; blocks: TimeBlock[]; tasks: { deadlines: (date: string) => Task[]; planned: (date: string) => Task[] }
+  occurrences: Occurrence[]; blocks: TimeBlock[]; tasks: { deadlines: (date: string) => Task[]; planned: (date: string) => Task[]; milestones: (date: string) => CalendarMilestone[] }
   layers: { events: boolean; deadlines: boolean; tasks: boolean }
   areas: ReadonlyMap<string, Area>; selected: string | null; handlers: GridHandlers
 }) {
@@ -131,6 +133,7 @@ export function TimeGrid({ dates, today, nowMs, occurrences, blocks, tasks, laye
             onKeyDown={event => { const shift = keyShift(event); if (shift) { event.preventDefault(); handlers.onShiftEvent(item, shift) } }}
             onClick={() => handlers.onSelect({ kind: 'event', occurrence: item })}>{item.title}</button>
         })}
+        {layers.deadlines && tasks.milestones(date).map(item => <MilestonePill key={`m:${item.id}`} milestone={item} />)}
         {layers.deadlines && tasks.deadlines(date).map(task => <TaskPill key={`d:${task.id}`} task={task} reason="deadline"
           selected={selected === `task:${task.id}`} onSelect={handlers.onSelect} />)}
         {layers.tasks && tasks.planned(date).map(task => <TaskPill key={`p:${task.id}`} task={task} reason="planned"
@@ -200,6 +203,14 @@ export function TimeGrid({ dates, today, nowMs, occurrences, blocks, tasks, laye
       })}
     </div>
   </div>
+}
+
+/** A project milestone due on this day (M3); opens its project's milestones. */
+export function MilestonePill({ milestone }: { milestone: CalendarMilestone }) {
+  return <a className={`calendar-pill task deadline milestone${milestone.status === 'done' ? ' done' : ''}`}
+    href={`${href('projects', milestone.projectId)}/milestones`} title={`Milestone of ${milestone.projectName}`}>
+    <span aria-hidden="true">◆</span> {milestone.title} <span className="muted">· {milestone.projectName}</span>
+  </a>
 }
 
 export function TaskPill({ task, reason, selected, onSelect }: {

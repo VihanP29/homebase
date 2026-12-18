@@ -1,4 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import resourceFixtures from '../../contracts/fixtures/resources.json'
+import type { Library, Resource } from '../features/resources/contracts'
+import { libraryKey } from '../features/resources/query'
 import type { ReactNode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -18,9 +21,16 @@ function render(node: ReactNode, seed?: (client: QueryClient) => void) {
 }
 
 const project = detail()
+// The Resources tab reads the Library (Agent J), shared by every project.
+const libraryWith = (projectIds: string[]): Library => ({
+  resources: [{ ...(resourceFixtures.resource as Resource), title: 'Database internals', projectIds }],
+  projects: [], tags: [], inboxConversions: [],
+})
+
 const seeded = (client: QueryClient) => {
   client.setQueryData(overviewKey, { projects: [project.summary, summary(2, { status: 'on_hold' }), summary(3, { archivedAt: at })] })
   client.setQueryData(detailKey(project.summary.id), project)
+  client.setQueryData<Library>(libraryKey, libraryWith([project.summary.id]))
 }
 
 describe('project surfaces render', () => {
@@ -65,7 +75,7 @@ describe('project surfaces render', () => {
     expect(tab('decisions')).toContain('Lease token validation')
     const resources = tab('resources')
     expect(resources).toContain('Database internals')
-    expect(resources).toContain('example.com')
+    expect(resources).toContain('Link resource')
   })
 
   it('renders an archived project read-only', () => {
@@ -81,14 +91,17 @@ describe('project surfaces render', () => {
   it('renders empty project tabs with next steps', () => {
     const empty = detail({ milestones: [], tasks: [], backlog: [], objectives: [], phases: [], decisions: [], notes: [], resources: [], activity: [],
       summary: { ...project.summary, nextAction: null, currentMilestone: null } })
-    const seed = (client: QueryClient) => client.setQueryData(detailKey(project.summary.id), empty)
+    const seed = (client: QueryClient) => {
+      client.setQueryData(detailKey(project.summary.id), empty)
+      client.setQueryData<Library>(libraryKey, libraryWith([]))
+    }
     const tab = (initial: 'tasks' | 'milestones' | 'roadmap' | 'decisions' | 'resources' | 'overview') =>
       render(<ProjectView projectId={project.summary.id} initialTab={initial} />, seed)
     expect(tab('tasks')).toContain('No tasks yet')
     expect(tab('milestones')).toContain('No milestones yet')
     expect(tab('roadmap')).toContain('No phases yet')
     expect(tab('decisions')).toContain('No decisions recorded')
-    expect(tab('resources')).toContain('No linked resources yet')
+    expect(tab('resources')).toContain('No resources linked yet')
     expect(tab('overview')).toContain('activity recording is on')
   })
 

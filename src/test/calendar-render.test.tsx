@@ -76,7 +76,7 @@ describe('calendar surfaces render', () => {
 
   it('renders the week grid with an all-day row, hour lines and draggable items', () => {
     const html = render(<TimeGrid dates={[today, addDays(today, 1)]} today={today} nowMs={at(today, 10)} occurrences={range.occurrences}
-      blocks={[block]} tasks={{ deadlines: () => [task], planned: () => [] }} layers={{ events: true, deadlines: true, tasks: true }}
+      blocks={[block]} tasks={{ deadlines: () => [task], planned: () => [], milestones: () => [{ id: 'm1', projectId: 'p1', projectName: 'Siamux', title: 'Load tests', dueDate: '2026-12-16', status: 'open', revision: 0 }] }} layers={{ events: true, deadlines: true, tasks: true }}
       areas={new Map([[area.id, area]])} selected={null} handlers={handlers} />, [])
     expect(html).toContain('all-day')
     expect(html).toContain('Alt plus arrow keys move it')

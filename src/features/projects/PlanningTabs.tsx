@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ProjectResources } from '../resources/ProjectResources'
 import { href } from '../../app/routes'
 import { Button, ErrorNotice } from '../../components/ui'
 import { openExternal } from '../../lib/native'
@@ -162,21 +163,9 @@ function DecisionDialog({ projectId, decision, onClose }: { projectId: string; d
  * resource picker (Agent J); until it is mounted here this list is read-only.
  */
 export function ResourcesTab({ detail }: { detail: ProjectDetail }) {
-  const [failed, setFailed] = useState(false)
-  const open = (url: string) => { setFailed(false); openExternal(url).catch(() => setFailed(true)) }
   return <div className="project-resources">
     <p className="muted small">Resources stay in the Library, shared by every project that links them. <a href={href('library')}>Open Library</a></p>
-    {detail.resources.length === 0
-      ? <p className="empty-state muted">No linked resources yet. Link articles, videos and files to this project from the Library.</p>
-      : <ul className="task-list">{detail.resources.map(resource => <li key={resource.id} className="task-row">
-        <span aria-hidden="true">{resource.kind === 'link' ? '↗' : '▤'}</span>
-        <a className="task-title" href={href('library', resource.id)}>{resource.title}</a>
-        {resource.url && <span className="task-meta">
-          <span className="chip">{hostOf(resource.url)}</span>
-          <Button onClick={() => open(resource.url!)} aria-label={`Open ${resource.title} in the browser`}>Open</Button>
-        </span>}
-      </li>)}</ul>}
-    {failed && <p role="alert" className="small danger-text">That link couldn’t be opened.</p>}
+    <ProjectResources projectId={detail.summary.id} readOnly={detail.summary.archivedAt !== null} />
   </div>
 }
 

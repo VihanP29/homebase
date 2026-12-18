@@ -1,5 +1,6 @@
 // Owner: Agent E (M2). Calendar workspace: Day, Week, Month, Agenda and
 // Upcoming deadlines over shared data (events, time blocks, tasks).
+import { useMilestonesInRange } from '../projects/query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { navigate, useLocation } from '../../app/routes'
@@ -80,6 +81,7 @@ export default function CalendarPage() {
   const occurrences = useOccurrences(range.from, range.to)
   const blocks = useTimeBlocks(range.from, range.to)
   const tasksQuery = useTasks()
+  const milestones = useMilestonesInRange(range.from, range.to)
   const moveEvent = useMoveEvent()
   const createBlock = useMutation(createBlockOptions(client))
   const moveBlock = useMutation(rescheduleBlockOptions(client))
@@ -105,7 +107,8 @@ export default function CalendarPage() {
   const taskLayers = useMemo(() => ({
     deadlines: (date: string) => deadlinesOn(taskList, date),
     planned: (date: string) => plannedOn(taskList, blockList, date),
-  }), [taskList, blockList])
+    milestones: (date: string) => (milestones.data ?? []).filter(item => item.dueDate === date),
+  }), [taskList, blockList, milestones.data])
 
   // Keep the selection in step with fresh data.
   const live: Selection | null = useMemo(() => {

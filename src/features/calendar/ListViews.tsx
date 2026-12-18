@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import type { CalendarMilestone } from '../projects/contracts'
 import { Button } from '../../components/ui'
 import type { Area, Task } from '../../lib/contracts'
 import { addDays, formatInstant } from '../../lib/time'
@@ -9,10 +10,10 @@ import type { Selection } from './EventPanel'
 import {
   agendaDays, formatDayHeading, formatLongDay, localDateOf, monthCells, occurrenceKey, occursOn, weekdayHeaders,
 } from './grid'
-import { EVENT_MIME, keyShift, TASK_MIME, TaskPill, type GridHandlers } from './TimeGrid'
+import { EVENT_MIME, keyShift, MilestonePill, TASK_MIME, TaskPill, type GridHandlers } from './TimeGrid'
 
 type Layers = { events: boolean; deadlines: boolean; tasks: boolean }
-type TaskLayers = { deadlines: (date: string) => Task[]; planned: (date: string) => Task[] }
+type TaskLayers = { deadlines: (date: string) => Task[]; planned: (date: string) => Task[]; milestones: (date: string) => CalendarMilestone[] }
 const color = (areas: ReadonlyMap<string, Area>, id: string | null) => (id && areas.get(id)?.color) || undefined
 const MAX_CHIPS = 3
 
@@ -44,6 +45,7 @@ export function MonthGrid({ focus, today, occurrences, blocks, tasks, layers, ar
             onKeyDown={event => { const shift = keyShift(event); if (shift) { event.preventDefault(); handlers.onShiftBlock(block, shift) } }}
             onClick={() => handlers.onSelect({ kind: 'block', block })}>{formatInstant(block.startMs)} {block.title}</button> })
         }
+        if (layers.deadlines) for (const item of tasks.milestones(date)) chips.push({ key: `m:${item.id}`, node: <MilestonePill milestone={item} /> })
         if (layers.deadlines) for (const task of tasks.deadlines(date)) chips.push({ key: `d:${task.id}`,
           node: <TaskPill task={task} reason="deadline" selected={selected === `task:${task.id}`} onSelect={handlers.onSelect} /> })
         if (layers.tasks) for (const task of tasks.planned(date)) chips.push({ key: `p:${task.id}`,
