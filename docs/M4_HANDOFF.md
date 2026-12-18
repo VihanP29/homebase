@@ -1,4 +1,27 @@
-# M4 handoff (checkpoint 2026-12-18, usage limit)
+# M4 handoff (paused 2026-12-18 at the user's request)
+
+> **Latest pause.** The user asked every agent to stop. All four committed and stopped; branches are pushed.
+>
+> | Agent | Branch head | State |
+> |---|---|---|
+> | K Learning | `a8572f6` | Backend done (204 Rust tests passed). The frontend is partial and was **never typechecked**. Still missing: TopicView, the real LearningPage, the paths view, both widgets, the Inbox and project wiring components, Vitest, the ADR and the full checks. |
+> | L Explore | `4e06f0a` | Backend done (14 tests). The frontend typechecks. One render test is wrong: in `explore-render.test.tsx` the expectation should be `'Kept in your'`, not `'Keep in Library'`. The full checks were not rerun. |
+> | M Recommendations | `ad3be41` | Backend done (24 tests). The frontend is done, but typecheck fails on `seedQuery`'s type in `freetime-render.test.tsx` (the fix is in its status file). The build and Rust checks were not rerun. |
+> | N Library | `fa5d3af` | **Complete. Every check passes** (193 Vitest, 195 lib Rust tests). It needs the lead's mounts in J's files. |
+>
+> Lead must-dos found in the reports:
+> - Add `AND NOT EXISTS (SELECT 1 FROM explore_items e WHERE e.image_attachment_id = a.id)` to `cleanup_orphans` in `capture/attachments.rs`. Without it, attachment cleanup aborts once an Explore image exists.
+> - Mount M's `<RecommendationSettings />` in SettingsPage.
+> - Make N's mounts (LibraryPage collection route, ContinueShelf, LibraryCollections, ResourceRowMeta; ResourceEnrichment in ResourceDetail; NoteResources in Notes).
+> - Add L's and K's Inbox conversion buttons, and the board cards for the new kinds.
+> - Add ADRs for M's feedback rules (a pass or save-for-later starts the cooldown, starting does not, and a reset keeps hides), L's and K's.
+> - Expect `build.rs` and `capabilities/main.json` conflicts at every merge; keep all the blocks.
+>
+> Suggested order when resuming: merge N first, since it is complete. Then finish and merge M and L (small fixes). Then resume K (the most frontend left).
+
+---
+
+Earlier checkpoint (kept for history):
 
 Resume with: "resume M4 from docs/M4_HANDOFF.md".
 

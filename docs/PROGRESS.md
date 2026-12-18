@@ -314,6 +314,10 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 
 - All four M4 agents stopped at the usage limit with their backends committed and the frontends in progress. The lead committed WIP checkpoints on each branch. Resume steps: [M4_HANDOFF](M4_HANDOFF.md).
 
+### 2026-12-18 · M4 paused at the user's request · main
+
+- All four agents committed and stopped. Library (N) is complete and passes every check. Explore (L) and Recommendations (M) each have one small test fix left. Learning (K) has its backend done and a partial frontend. Details and resume order: [M4_HANDOFF](M4_HANDOFF.md).
+
 ### Session template
 - Date / agent / branch / commit:
 - Milestone and slice:
