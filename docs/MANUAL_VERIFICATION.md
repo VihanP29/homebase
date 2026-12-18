@@ -137,6 +137,30 @@ Synthetic data only. Use the Verify build from commit after `3342b0c`.
 | 4.25 | Home → Customize: add **Learning queue**, **Continue learning**, **Saved places**, **Rediscover** and **Recently accessed**, then Done. | Each shows the data from the steps above, with empty states where nothing applies. |
 | 4.26 | Settings → Backups: back up, archive the "Somi Cafe" Explore item, then restore the backup. Also check dark theme and a 1024 px window on Learning, Explore and Free Time. | After the restore, "Somi Cafe" is active again. Pages stay readable at that width in both themes. |
 
+## M4 parallel tracks (for an orchestrating tester)
+
+Each track runs in its **own app copy with its own data**, so tracks never share state. A track first adds the seed data it needs, made up as below. Checks inside a track run in order; tracks are independent.
+
+| Track | App copy (bundle id · name) | Seed first | Checks |
+|---|---|---|---|
+| A Learning | `app.homebase.verify-a` · Homebase Verify A | — | 4.1–4.9 (4.8 adds the video link; 4.9 creates a project "Siamux" first if none exists) |
+| B Explore and Library | `app.homebase.verify-b` · Homebase Verify B | Library link `https://video.example/raft-explained` titled "Raft explained" | 4.10–4.13, 4.19–4.23 |
+| C Free Time | `app.homebase.verify-c` · Homebase Verify C | Explore items from 4.11 ("Somi Cafe", "Walk the riverside path" 20 min, "Three-hour epic" 180 min) plus "Watch the Raft talk" (Video, 25 min) | 4.15–4.18 |
+| D Cross-module | `app.homebase.verify-d` · Homebase Verify D | One topic, one Explore item, one collection with one resource, one note | 4.14, 4.24, 4.25, 4.26 |
+
+Build the copies **one at a time** (parallel builds share `src-tauri/target` and clobber each other), copying each out before the next build:
+
+```sh
+mkdir -p "$TMPDIR/homebase-verify"
+for t in a b c d; do
+  T=$(echo $t | tr a-z A-Z)
+  npm run tauri -- build --bundles app --config "{\"identifier\":\"app.homebase.verify-$t\",\"productName\":\"Homebase Verify $T\"}"
+  ditto "src-tauri/target/release/bundle/macos/Homebase Verify $T.app" "$TMPDIR/homebase-verify/Homebase Verify $T.app"
+done
+```
+
+Each copy keeps its data in `~/Library/Application Support/app.homebase.verify-<t>`. Never delete these folders or `app.homebase.verify`. Only one copy can own the ⌘⇧Space shortcut; a shortcut warning in tracks B–D is expected and is not a failure. When a check says quit and relaunch, quit only that track's copy.
+
 ## Retest after run 2 (commit after `ffabfbd`)
 
 Run 2 result: 30 Pass, 4 Fail, 2 Blocked. Retest 1.10, 1.14, 2.13, 2.17 and 2.21. Check 1.2 needs a physical keyboard press of the global shortcut, which app-targeted input cannot send. Check 2.12's banner cannot be seen while the screen is shared (macOS suppresses it); logs confirmed delivery.
