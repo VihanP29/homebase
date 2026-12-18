@@ -3,6 +3,7 @@ pub mod boards;
 pub mod calendar;
 pub mod capture;
 pub mod db;
+pub mod explore;
 pub mod layout;
 pub mod planner;
 pub mod projects;
