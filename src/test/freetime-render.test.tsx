@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { Rediscovery } from '../features/freetime/contracts'
+import type { Rediscovery, SuggestQuery, TimeWindow } from '../features/freetime/contracts'
 import FreeTimePage from '../features/freetime/FreeTimePage'
 import { hiddenKey, recommendationSettingsKey, rediscoveryKey, suggestionsKey } from '../features/freetime/query'
 import RecommendationSettings from '../features/freetime/RecommendationSettings'
@@ -12,7 +12,7 @@ import { set, settings, suggestion } from './freetime-fixtures'
 // Render smoke tests with synthetic data. FreeTimePage picks a random seed,
 // so suggestion queries are seeded through a fixed `crypto` stub.
 const saved = { location: globalThis.location, crypto: globalThis.crypto }
-const seedQuery = (window = 'short') => ({ context: { window }, seed: 99, skipped: [], mode: 'best' as const })
+const seedQuery = (window: TimeWindow = 'short'): SuggestQuery => ({ context: { window }, seed: 99, skipped: [], mode: 'best' })
 
 function render(node: ReactNode, seed: (client: QueryClient) => void = () => {}, hash = '#free-time') {
   Object.assign(globalThis, { location: { hash } })

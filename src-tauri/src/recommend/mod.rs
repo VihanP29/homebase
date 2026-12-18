@@ -729,7 +729,14 @@ pub fn rediscover(
             score::forgotten(candidate, &exposure, frequency.forgotten_days(), now)
         })
         .collect();
-    score::rank(&mut scored);
+    // Rediscovery favours the longest-forgotten among equal scores, so the
+    // order is stable and explainable ("saved months ago") rather than hashed.
+    scored.sort_by(|a, b| {
+        b.score
+            .cmp(&a.score)
+            .then(a.candidate.saved_at.cmp(&b.candidate.saved_at))
+            .then_with(|| a.candidate.entity.cmp(&b.candidate.entity))
+    });
     let total = u32::try_from(scored.len()).unwrap_or(u32::MAX);
     let limit = if query.all {
         MAX_REDISCOVERY
