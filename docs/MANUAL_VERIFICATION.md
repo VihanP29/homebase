@@ -64,6 +64,30 @@ Shortcuts: ⌘K opens the search palette; ⌘⇧Space opens Quick Capture (globa
 | 2.21 | Dark theme, about 1024 px width, Planner and Calendar. Open an event's detail panel in Day and Week. | Readable and nothing clipped. The panel never covers the header or layer buttons. |
 | 2.22 | Quit and relaunch. | Blocks, events, reminders, series and reviews all persist. |
 
+## M3 — Projects, boards and resources
+
+| # | Steps | Expected |
+|---|---|---|
+| 3.1 | Projects → **+ Project**. Name it "Siamux", add a description, then save. | A card appears under Active, with abstract art, 0% progress and "No next action". |
+| 3.2 | Open the project. On Tasks add "Measure queue latency" (High) and "Document lease expiry". | Both also appear in Tasks under their list, and Overview names the High task as the next action. |
+| 3.3 | Milestones: add "Load tests", due in 3 days. Open Calendar Week. | The milestone shows on its day (◆) with the project name. Clicking it opens the project's Milestones. |
+| 3.4 | Complete one project task from Tasks (not from the project). | The project's progress and next action update without reloading. |
+| 3.5 | Edit → progress mode Milestones, then Manual at 40%. | The card and page show the progress from the chosen mode. |
+| 3.6 | Decisions: record a decision. Roadmap: add a phase. | Both persist after you switch tabs. |
+| 3.7 | Open any task's detail. Set its project to Siamux and pick milestone "Load tests". | The task appears in the project's Tasks list. |
+| 3.8 | Library → add the link `https://Example.com/db#part` titled "Database internals". Add the same link again as `https://example.com/db`. | The second add reports it already exists and opens the first; there is still only one resource. |
+| 3.9 | Library → add a file (any small synthetic PDF or image). | It appears as a file resource, and **Save a copy** saves the same file. |
+| 3.10 | Siamux → Resources → **+ Link resource**, pick "Database internals". | It shows on the project, and the Library detail lists Siamux. Unlink removes the link only. |
+| 3.11 | Capture a URL to the Inbox, open it, then choose **Resource**. | The capture is marked "Saved to the Library", and the resource opens from the link. |
+| 3.12 | Archive "Database internals", then restore it. | It leaves the default list and search while archived, and comes back on restore. |
+| 3.13 | Archive the project (confirm), then restore it. | While archived it is read-only and absent from search; restoring brings it back with its board. |
+| 3.14 | Home → Customize → add Active projects, Next actions, Milestones and Project activity, then Done. | Each shows Siamux data, and completing a task in Next actions updates the project. |
+| 3.15 | ⌘K: search "Siamux", "Load tests" and "internals". | Each result opens the project, the milestone's project and the resource. |
+| 3.16 | Settings → Backups: back up, archive a resource, then restore the backup. | The resource and its file are back. |
+| 3.17 | Quit and relaunch. | Projects, milestones, links and resources persist. |
+
+Board checks (3.18 onward) are added when the boards slice merges.
+
 ## Retest after run 2 (commit after `ffabfbd`)
 
 Run 2 result: 30 Pass, 4 Fail, 2 Blocked. Retest 1.10, 1.14, 2.13, 2.17 and 2.21. Check 1.2 needs a physical keyboard press of the global shortcut, which app-targeted input cannot send. Check 2.12's banner cannot be seen while the screen is shared (macOS suppresses it); logs confirmed delivery.
