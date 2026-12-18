@@ -87,7 +87,7 @@ export function ProjectTopics({ projectId, archived = false }: { projectId: stri
     ? <Failed error={linked.error} retry={() => void linked.refetch()} />
     : <p role="status" className="muted small">Loading topics…</p>
   const options = learning.data?.topics.filter(topic => topic.archivedAt === null && !linked.data.some(ref => ref.id === topic.id)) ?? []
-  return <section className="topic-panel" aria-labelledby={`project-topics-${projectId}`}>
+  return <section className="card project-panel-card topic-panel" aria-labelledby={`project-topics-${projectId}`}>
     <h2 id={`project-topics-${projectId}`}>Learning topics</h2>
     {linked.data.length === 0 ? <p className="muted small">No learning topics linked.</p>
       : <ul className="link-chips">{linked.data.map(topic => <li key={topic.id}>
