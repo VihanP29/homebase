@@ -676,6 +676,19 @@ pub fn duplicate_hints(connection: &Connection, resource_id: &str) -> Result<Vec
             });
         }
     }
+    // Strongest evidence first, then by title and id, so the order never
+    // depends on how SQLite returns rows saved in the same millisecond.
+    let strength = |reason: HintReason| match reason {
+        HintReason::SimilarAddress => 0,
+        HintReason::SameTitleAndHost => 1,
+        HintReason::SameFileName => 2,
+    };
+    hints.sort_by(|a, b| {
+        strength(a.reason)
+            .cmp(&strength(b.reason))
+            .then_with(|| a.title.cmp(&b.title))
+            .then_with(|| a.resource_id.cmp(&b.resource_id))
+    });
     Ok(hints)
 }
 
