@@ -1,6 +1,7 @@
 // Owner: Agent J (M3). Resource inspector: open, edit title/URL/type/tags/
 // notes, favorite, reading status, user-marked broken links, project links,
 // archive and restore.
+import { ResourceEnrichment } from '../library/ResourceEnrichment'
 import { useState, type FormEvent } from 'react'
 import { href } from '../../app/routes'
 import { Button } from '../../components/ui'
@@ -147,6 +148,7 @@ export function ResourceDetail({ resource, library, onClose }: { resource: Resou
     {failure && <p className="field-error" role="alert">{resourceMessage(failure)}</p>}
 
     <ProjectLinks resource={resource} library={library} />
+    <ResourceEnrichment resource={resource} />
 
     {resource.sourceInboxItemId && <p className="muted small">
       From an <a href={href('inbox', resource.sourceInboxItemId)}>Inbox capture</a>.</p>}

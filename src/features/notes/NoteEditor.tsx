@@ -1,6 +1,7 @@
 // Owner: Agent B. Edits one shared note (title, plain Markdown body, privacy)
 // with a revision check. Markdown is edited and shown as text; HTML in a note
 // is never rendered or executed.
+import { NoteResources } from '../library/NoteResources'
 import { useEffect, useState, type DragEvent, type FormEvent } from 'react'
 import { Button } from '../../components/ui'
 import { href } from '../../app/routes'
@@ -110,5 +111,6 @@ export function NoteEditor({ note, onClose }: { note: Note; onClose?: () => void
       {attach.error && <p className="field-error" role="alert">{noteMessage(attach.error)}</p>}
     </section>}
     {note.sourceItemId && <p className="muted small">Created from an <a href={href('inbox', note.sourceItemId)}>Inbox capture</a>.</p>}
+    {!hidden && <NoteResources noteId={note.id} readOnly={archived} />}
   </aside>
 }

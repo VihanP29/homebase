@@ -1,6 +1,10 @@
 // Owner: Agent J (M3). Basic Library: every canonical resource with type tabs,
 // search, project/favorite/status filters, sorting and an inspector.
 // `#library/<resourceId>` opens a resource.
+import { CollectionView } from '../library/CollectionView'
+import { ContinueShelf, ResourceRowMeta } from '../library/ContinueShelf'
+import { LibraryCollections } from '../library/LibraryCollections'
+import { collectionIdFrom, isCollectionParam } from '../library/logic'
 import { useMemo, useState } from 'react'
 import { navigate, useLocation } from '../../app/routes'
 import { Button, Card, ErrorNotice } from '../../components/ui'
@@ -14,7 +18,13 @@ import { useLibrary } from './query'
 import { ResourceDetail } from './ResourceDetail'
 import './resources.css'
 
+/** `#library/collection/<id>` opens a collection (Agent N); anything else is the Library. */
 export default function LibraryPage() {
+  const { param } = useLocation()
+  return isCollectionParam(param) ? <CollectionView collectionId={collectionIdFrom(param)} /> : <LibraryWorkspace />
+}
+
+function LibraryWorkspace() {
   const query = useLibrary()
   const { param } = useLocation()
   const [filter, setFilter] = useState<LibraryFilter>(defaultFilter)
@@ -38,6 +48,8 @@ export default function LibraryPage() {
       {adding && <Card className="library-add">
         <AddResource autoFocus onCreated={result => navigate('library', result.resource.id)} />
       </Card>}
+      <ContinueShelf />
+      <LibraryCollections />
 
       <nav className="library-tabs" aria-label="Resource types">
         {typeGroups.map(group => <Button key={group.id} aria-pressed={filter.group === group.id}
@@ -114,6 +126,7 @@ function ResourceRow({ resource, selected }: { resource: Resource; selected: boo
       <span className="muted small resource-row-sub">{subtitle(resource)} · {when}</span>
     </span>
     <span className="task-meta">
+      <ResourceRowMeta resourceId={resource.id} />
       {resource.favorite && <span className="resource-star" title="Favorite"><span aria-hidden="true">★</span>
         <span className="resource-hidden-label">Favorite</span></span>}
       {resource.linkBrokenAt !== null && <span className="chip resource-broken-chip">Broken link</span>}
