@@ -450,6 +450,25 @@ fn main() {
             // M4 Agent L (explore)
             // M4 Agent M (recommendations)
             // M4 Agent N (library)
+            commands::library::get_library_overview,
+            commands::library::get_resource_enrichment,
+            commands::library::get_recent_resources,
+            commands::library::create_collection,
+            commands::library::edit_collection,
+            commands::library::archive_collection,
+            commands::library::reorder_collections,
+            commands::library::add_to_collection,
+            commands::library::remove_from_collection,
+            commands::library::reorder_collection,
+            commands::library::set_resource_details,
+            commands::library::create_annotation,
+            commands::library::edit_annotation,
+            commands::library::delete_annotation,
+            commands::library::link_resource_topic,
+            commands::library::unlink_resource_topic,
+            commands::library::link_resource_note,
+            commands::library::unlink_resource_note,
+            commands::library::dismiss_duplicate_hint,
         ])
         .build(tauri::generate_context!())
         .expect("start Homebase");

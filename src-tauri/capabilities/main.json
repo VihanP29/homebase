@@ -153,6 +153,25 @@
     "allow-get-placeable",
     "allow-create-board-connector",
     "allow-edit-board-connector",
-    "allow-delete-board-connector"
+    "allow-delete-board-connector",
+    "allow-get-library-overview",
+    "allow-get-resource-enrichment",
+    "allow-get-recent-resources",
+    "allow-create-collection",
+    "allow-edit-collection",
+    "allow-archive-collection",
+    "allow-reorder-collections",
+    "allow-add-to-collection",
+    "allow-remove-from-collection",
+    "allow-reorder-collection",
+    "allow-set-resource-details",
+    "allow-create-annotation",
+    "allow-edit-annotation",
+    "allow-delete-annotation",
+    "allow-link-resource-topic",
+    "allow-unlink-resource-topic",
+    "allow-link-resource-note",
+    "allow-unlink-resource-note",
+    "allow-dismiss-duplicate-hint"
   ]
 }
