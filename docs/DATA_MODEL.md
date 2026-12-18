@@ -62,6 +62,13 @@ Tasks without deadlines are valid. A task can be completed in any view, with one
 | board_items | board_id, kind, x, y, width, height, z_index, config_json, config_version, typed target FK columns | Exactly appropriate target for kind; dimensions > 0; board links cannot introduce ancestry cycles |
 | board_connectors | board_id, source_item_id, target_item_id, label?, style_json | Both endpoints in same board; cascade when placement removed |
 
+**As built in M3 (migrations 013–016; ADR-041 to ADR-043).**
+- **Boards.** `boards` holds the tree through `parent_board_id`, with kind `project` or `space`, a pinned flag and the viewport. A project points at its root board through `projects.board_id` (UNIQUE), not through an owner column on the board.
+- **Projects.** `projects` (name, description, status, area, cover attachment, progress mode, manual progress, `pinned_task_id`, `last_worked_at`) and `milestones` (due date, open/done). 014 adds `project_objectives` (objectives and success criteria), `project_phases` (roadmap), `project_decisions` (superseded, never deleted) and `project_notes`.
+- **Tasks.** `tasks.project_id` and `tasks.milestone_id` (ON DELETE SET NULL).
+- **Placements.** `board_items` has one typed nullable FK per reference kind (task, note, milestone, resource, attachment, child board, project, Inbox item). It allows at most one reference, and a reference kind must match its column. A deleted target sets the FK to NULL and the card shows as missing. Content kinds keep JSON ≤ 64 KiB. `board_connectors` join two placements on the same board; 015 adds triggers that enforce same-board containers and endpoints, plus `pin_order` and `board_template_runs`.
+- **Resources.** `resources` (link with UNIQUE `normalized_url`, or file with an attachment), `project_resources`, and from 016 `resource_tags`, `resource_inbox_conversions` and the columns `content_type`, `favorite`, `reading_status`, `last_opened_at`, `link_broken_at`.
+
 Use explicit board target references for task, project, milestone, decision, topic, resource, collection, note, image/attachment and sub-board; non-reference widgets use type/config. Board items are placements only. Removing a placement cannot delete an underlying task or resource. Root board creation and project/topic creation are atomic. Derive project/topic root from boards. Enforce both connector endpoints via composite references to (board_id, item_id) on placements, using a matching unique key. Project progress calculated from completed milestones or tasks under a declared mode; zero denominator displays “not started” rather than fake percentage.
 
 ## 3. Capture, resources and discovery
