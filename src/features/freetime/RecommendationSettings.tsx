@@ -5,6 +5,7 @@ import { Button, Card, ErrorNotice } from '../../components/ui'
 import { categories, frequencies, type Category, type RecommendationSettings as Saved, type SettingsUpdate } from './contracts'
 import { useHiddenRecommendations, useRecommendationSettings, useResetHistory, useRestoreRecommendation, useUpdateRecommendationSettings } from './query'
 import { categoryLabels, frequencyLabels } from './rules'
+import './freetime.css'
 
 type Draft = Omit<SettingsUpdate, 'expectedRevision'>
 
@@ -143,7 +144,7 @@ function Form({ saved }: { saved: Saved }) {
 
 export default function RecommendationSettings() {
   const query = useRecommendationSettings()
-  return <Card>
+  return <Card className="ft-settings">
     {query.data ? <Form saved={query.data} /> : query.error
       ? <ErrorNotice error={query.error}><Button onClick={() => void query.refetch()}>Retry</Button></ErrorNotice>
       : <p className="muted" role="status">Loading recommendation settings…</p>}
