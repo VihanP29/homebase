@@ -46,9 +46,14 @@ export const topicTabs = [
 ] as const
 export type TopicTab = typeof topicTabs[number]['id']
 
-/** `#learning/<topicId>[/<tab>]`; anything else shows the overview. */
+/** `#learning/queue`, `#learning/continue` or `#learning/paths` open a view. */
+export function parseLearningView(param: string | null): LearningView | null {
+  return learningViews.find(view => view.id === param && view.id !== 'library')?.id ?? null
+}
+
+/** `#learning/<topicId>[/<tab>]`; a view name or nothing shows the overview. */
 export function parseLearningParam(param: string | null): { topicId: string; tab: TopicTab } | null {
-  if (!param) return null
+  if (!param || parseLearningView(param)) return null
   const [topicId, tab] = param.split('/')
   if (!topicId) return null
   const known = topicTabs.find(item => item.id === tab)

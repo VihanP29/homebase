@@ -119,3 +119,6 @@
 .w-learning li { display: grid; gap: 2px; }
 .w-learning .w-row { display: flex; align-items: center; gap: 8px; }
 .w-learning .w-row > :first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topic-overview-column { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.inline-field { display: flex; align-items: center; gap: 6px; font-weight: 560; }
+.tabular { font-variant-numeric: tabular-nums; }
