@@ -98,7 +98,7 @@ describe('ordering, lookups and merges', () => {
   })
 
   it('searches active collections, title matches first', () => {
-    const second = { ...collection, id: '7c2e4a6b-8d0f-4a1c-9e3b-5d7f9a1c3e09', title: 'Reading on databases', sortOrder: 0 }
+    const second = { ...collection, id: '7c2e4a6b-8d0f-4a1c-9e3b-5d7f9a1c3e09', title: 'Reading on databases', description: '', sortOrder: 0 }
     const all = [collection, second, archived]
     expect(collectionResults(all, '').map(c => c.id)).toEqual([second.id, collection.id])
     expect(collectionResults(all, 'database').map(c => c.id)).toEqual([collection.id, second.id])
