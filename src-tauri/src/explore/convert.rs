@@ -72,7 +72,12 @@ fn by_operation(connection: &Connection, operation: &str) -> Result<Option<(Stri
         .optional()?)
 }
 
-fn result(connection: &Connection, item_id: &str, conversion_id: &str, created: bool) -> Result<ConversionResult> {
+fn result(
+    connection: &Connection,
+    item_id: &str,
+    conversion_id: &str,
+    created: bool,
+) -> Result<ConversionResult> {
     let item = require(connection, item_id)?;
     let conversion = item
         .conversions
@@ -166,7 +171,8 @@ pub fn convert(
     match request.target.clone() {
         ConvertTarget::Task { task_id, list_id } => {
             uuid(&task_id, "taskId")?;
-            let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+            let transaction =
+                connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
             if let Some(done) = retried(&transaction, &request)? {
                 return Ok(done);
             }
@@ -228,7 +234,8 @@ pub fn convert(
                 },
                 now_ms,
             )?;
-            let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+            let transaction =
+                connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
             if let Some(done) = retried(&transaction, &request)? {
                 return Ok(done);
             }

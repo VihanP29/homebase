@@ -151,7 +151,11 @@ pub(crate) fn insert(
     Ok(())
 }
 
-pub fn create(connection: &mut Connection, new: NewExploreItem, now_ms: i64) -> Result<CreateResult> {
+pub fn create(
+    connection: &mut Connection,
+    new: NewExploreItem,
+    now_ms: i64,
+) -> Result<CreateResult> {
     uuid(&new.id, "id")?;
     let title = title(&new.title)?;
     if let Some(id) = &new.library_resource_id {

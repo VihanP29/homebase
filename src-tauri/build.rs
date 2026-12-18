@@ -152,6 +152,17 @@ fn main() {
             "create_board_connector",
             "edit_board_connector",
             "delete_board_connector",
+            // M4 Agent L (explore)
+            "get_explore",
+            "create_explore_item",
+            "edit_explore_item",
+            "set_explore_bookmarked",
+            "set_explore_state",
+            "archive_explore_item",
+            "record_explore_viewed",
+            "save_explore_to_library",
+            "convert_explore_item",
+            "convert_inbox_to_explore",
         ]),
     ))
     .expect("generate Homebase application permissions");

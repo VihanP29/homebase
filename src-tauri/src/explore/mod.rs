@@ -28,7 +28,9 @@ use crate::{
 };
 
 pub use convert::{convert, ConversionResult, ConvertExplore, ConvertTarget};
-pub use inbox::{convert_inbox_item, convert_inbox_item_in, ExploreInboxConversion, InboxToExplore};
+pub use inbox::{
+    convert_inbox_item, convert_inbox_item_in, ExploreInboxConversion, InboxToExplore,
+};
 pub use write::{
     create, edit, record_viewed, save_to_library, set_archived, set_bookmarked, set_state,
     CreateResult, LibrarySave, SaveResult,
