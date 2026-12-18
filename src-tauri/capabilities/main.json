@@ -172,6 +172,16 @@
     "allow-unlink-resource-topic",
     "allow-link-resource-note",
     "allow-unlink-resource-note",
-    "allow-dismiss-duplicate-hint"
+    "allow-dismiss-duplicate-hint",
+    "allow-get-free-time-suggestions",
+    "allow-get-related-suggestions",
+    "allow-get-rediscovery",
+    "allow-record-recommendation-feedback",
+    "allow-undo-recommendation-feedback",
+    "allow-get-recommendation-settings",
+    "allow-update-recommendation-settings",
+    "allow-reset-recommendation-history",
+    "allow-get-hidden-recommendations",
+    "allow-restore-recommendation"
   ]
 }

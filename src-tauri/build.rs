@@ -172,6 +172,17 @@ fn main() {
             "link_resource_note",
             "unlink_resource_note",
             "dismiss_duplicate_hint",
+            // M4 Agent M (recommendations)
+            "get_free_time_suggestions",
+            "get_related_suggestions",
+            "get_rediscovery",
+            "record_recommendation_feedback",
+            "undo_recommendation_feedback",
+            "get_recommendation_settings",
+            "update_recommendation_settings",
+            "reset_recommendation_history",
+            "get_hidden_recommendations",
+            "restore_recommendation",
         ]),
     ))
     .expect("generate Homebase application permissions");

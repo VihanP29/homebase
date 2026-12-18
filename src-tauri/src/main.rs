@@ -449,6 +449,16 @@ fn main() {
             // M4 Agent K (learning)
             // M4 Agent L (explore)
             // M4 Agent M (recommendations)
+            commands::recommendations::get_free_time_suggestions,
+            commands::recommendations::get_related_suggestions,
+            commands::recommendations::get_rediscovery,
+            commands::recommendations::record_recommendation_feedback,
+            commands::recommendations::undo_recommendation_feedback,
+            commands::recommendations::get_recommendation_settings,
+            commands::recommendations::update_recommendation_settings,
+            commands::recommendations::reset_recommendation_history,
+            commands::recommendations::get_hidden_recommendations,
+            commands::recommendations::restore_recommendation,
             // M4 Agent N (library)
             commands::library::get_library_overview,
             commands::library::get_resource_enrichment,

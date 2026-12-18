@@ -5,6 +5,7 @@ import { itineraryWidget, upcomingEventsWidget } from '../features/calendar/widg
 import { noteWidget } from './NoteWidget'
 import { pinnedBoardsWidget } from '../features/boards/widgets'
 import { recentlyAccessedWidget } from '../features/library/widgets'
+import { rediscoveryWidget } from '../features/freetime/widgets'
 import { remindersWidget } from './RemindersWidget'
 import { activeProjectsWidget, milestonesWidget, nextActionsWidget, projectActivityWidget } from '../features/projects/widgets'
 import { DeadlinesSettings, DeadlinesWidget, PriorityTasksWidget } from './DeadlineWidgets'
@@ -115,6 +116,8 @@ export const widgetTypes: readonly RegisteredWidget[] = [
   register(pinnedBoardsWidget),
   // M4 Agent N: recently accessed resources widget.
   register(recentlyAccessedWidget),
+  // M4 Agent M: rediscovery widget.
+  register(rediscoveryWidget),
 ]
 
 const byId = new Map(widgetTypes.map(type => [type.id, type]))

@@ -7,6 +7,7 @@ pub mod layout;
 pub mod library;
 pub mod planner;
 pub mod projects;
+pub mod recommend;
 pub mod recovery;
 pub mod recurrence;
 pub mod reminders;
