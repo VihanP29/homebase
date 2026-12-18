@@ -8,7 +8,7 @@ import { FilePickerButton, uploadMessage, useFileAttach } from '../capture/Attac
 import { localReadOptions } from '../settings/query'
 import { Dialog } from '../home/Dialog'
 import { boardClient } from './client'
-import { limits, type ItemKind, type NewItem, type PlaceableQuery } from './contracts'
+import { limits, type ItemKind, type NewItem, type Placeable, type PlaceableQuery } from './contracts'
 import { defaultSize } from './geometry'
 import { kindGlyphs, kindLabels } from './labels'
 import { useBoardWrite } from './query'
@@ -26,7 +26,7 @@ export function Picker({ entityType, boardId, value, onChange, label }: {
   const [query, setQuery] = useState('')
   const deferred = useDeferredValue(query.trim())
   const name = useId()
-  const results = useQuery({
+  const results = useQuery<Placeable[], CommandError>({
     ...localReadOptions, refetchOnWindowFocus: false,
     queryKey: ['boards', 'placeable', entityType, deferred, boardId ?? ''],
     queryFn: () => boardClient.placeable({ entityType, query: deferred, boardId }),
