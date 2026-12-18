@@ -1,0 +1,76 @@
+/* Owner: Agent N (M4). Library collections, enrichment, Continue, picker,
+   collection card and the recently accessed widget. Design tokens only
+   (DESIGN_SYSTEM §2); builds on Agent J's resources.css classes. */
+.library-section-title { font-size: 15px; margin: 0; }
+.library-icon-button {
+  display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer;
+}
+.library-icon-button:hover:not(:disabled) { background: var(--surface-muted); }
+.library-icon-button:disabled { color: var(--text-muted); cursor: default; opacity: .6; }
+.library-icon-button:focus-visible, .collection-tile a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.button.library-danger { color: var(--danger); border-color: var(--danger); }
+.library-plain-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.library-plain-list li { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.library-plain-list a { color: inherit; }
+.library-inline-form { display: grid; gap: 8px; }
+
+/* Collections strip and page */
+.library-collections { display: grid; gap: 10px; margin-bottom: 16px; }
+.library-collections-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.collection-strip { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.collection-tile {
+  display: flex; align-items: center; gap: 6px; padding: 8px 10px; min-width: 160px; max-width: 260px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.collection-tile.selected { background: var(--accent-tint); border-color: var(--accent); }
+.collection-tile a { display: grid; gap: 2px; flex: 1; min-width: 0; color: inherit; text-decoration: none; border-radius: 6px; }
+.collection-tile-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.collection-tile-move { display: flex; gap: 4px; }
+.library-archived-collections { display: grid; gap: 8px; justify-items: start; }
+.collection-view .library-collections { margin-top: 24px; }
+.collection-breadcrumb { margin-bottom: 8px; }
+.collection-breadcrumb a { color: inherit; }
+.collection-members { counter-reset: none; }
+.collection-row-actions { display: flex; gap: 4px; }
+a.resource-row-title { display: block; }
+
+/* Continue shelf */
+.library-continue { display: grid; gap: 8px; margin-bottom: 16px; }
+.library-continue-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.library-continue-item {
+  display: grid; gap: 6px; align-content: start; padding: 10px 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.library-continue-item .button { justify-self: start; }
+.library-continue-title { font-weight: 600; color: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Inspector enrichment */
+.library-enrichment { display: grid; gap: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+.library-block { display: grid; gap: 6px; }
+.library-continue-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.library-two-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.library-two-fields input[aria-invalid="true"], .library-inline-form input[aria-invalid="true"] { border-color: var(--danger); }
+.library-suggestion { padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-muted); }
+.library-suggestion p { margin: 0; }
+.library-hints li .button { margin-left: auto; }
+.library-annotations { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.library-annotation { display: grid; gap: 6px; justify-items: start; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
+.library-annotation-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+
+/* Board collection card */
+.collection-card { display: grid; gap: 4px; }
+.collection-card-title { font-weight: 600; color: inherit; text-decoration: none; }
+
+/* Recently accessed widget */
+.library-widget { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.library-widget li { display: flex; align-items: center; gap: 8px; }
+.library-widget .small-icon { width: 28px; height: 28px; flex: 0 0 28px; font-size: 13px; }
+.library-widget-main { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.library-widget-main a { color: inherit; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-widget-main .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.library-widget-empty { display: grid; gap: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .library-icon-button { transition: none; }
+}
