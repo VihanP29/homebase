@@ -153,6 +153,16 @@
     "allow-get-placeable",
     "allow-create-board-connector",
     "allow-edit-board-connector",
-    "allow-delete-board-connector"
+    "allow-delete-board-connector",
+    "allow-get-free-time-suggestions",
+    "allow-get-related-suggestions",
+    "allow-get-rediscovery",
+    "allow-record-recommendation-feedback",
+    "allow-undo-recommendation-feedback",
+    "allow-get-recommendation-settings",
+    "allow-update-recommendation-settings",
+    "allow-reset-recommendation-history",
+    "allow-get-hidden-recommendations",
+    "allow-restore-recommendation"
   ]
 }
