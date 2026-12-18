@@ -4,6 +4,7 @@ pub mod calendar;
 pub mod capture;
 pub mod db;
 pub mod layout;
+pub mod library;
 pub mod planner;
 pub mod projects;
 pub mod recovery;

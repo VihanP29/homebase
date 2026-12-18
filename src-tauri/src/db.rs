@@ -208,6 +208,9 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     }
     // M4 owners add their checks here: 18 learning (K), 19 explore (L),
     // 20 recommendations (M), 21 library (N).
+    if expected_version >= 21 {
+        crate::library::validate_schema(connection)?;
+    }
     validate_integrity(connection)
 }
 

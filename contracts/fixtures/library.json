@@ -1,0 +1,68 @@
+{
+  "details": {
+    "resourceId": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d01", "estimatedMinutes": 21, "resumePosition": "12:30",
+    "resumeUpdatedAt": 1800000400000, "revision": 3
+  },
+  "fileDetails": {
+    "resourceId": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d03", "estimatedMinutes": null, "resumePosition": null,
+    "resumeUpdatedAt": null, "revision": 0
+  },
+  "collection": {
+    "id": "7c2e4a6b-8d0f-4a1c-9e3b-5d7f9a1c3e01", "title": "Database internals", "description": "Storage, indexes and replication.",
+    "sortOrder": 1, "resourceIds": ["5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d01", "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d03"],
+    "createdAt": 1800000000000, "updatedAt": 1800000100000, "archivedAt": null, "revision": 1
+  },
+  "archivedCollection": {
+    "id": "7c2e4a6b-8d0f-4a1c-9e3b-5d7f9a1c3e02", "title": "Old reading", "description": "",
+    "sortOrder": 2, "resourceIds": [], "createdAt": 1800000000000, "updatedAt": 1800000100000,
+    "archivedAt": 1800000100000, "revision": 1
+  },
+  "topic": {
+    "id": "3e5a7c9e-1b3d-4f5a-8c7e-9a1b3c5d7e01", "title": "Database storage internals", "state": "in_progress", "archived": false
+  },
+  "topicLink": {
+    "topicId": "3e5a7c9e-1b3d-4f5a-8c7e-9a1b3c5d7e01", "resourceId": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d01"
+  },
+  "note": {
+    "id": "4f6b8d0f-2c4e-4a6b-9d8f-0b2c4d6e8f01", "title": "Storage engine notes", "private": false, "archived": false
+  },
+  "noteLink": {
+    "noteId": "4f6b8d0f-2c4e-4a6b-9d8f-0b2c4d6e8f01", "resourceId": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d01"
+  },
+  "overview": {
+    "details": [], "collections": [], "topics": [], "topicLinks": [], "notes": [], "noteLinks": [], "continueIds": []
+  },
+  "annotation": {
+    "id": "9a1c3e5a-7b9d-4c1e-8f3a-5b7c9d1e3f01", "resourceId": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d01",
+    "body": "Pages are 8 KB; the buffer pool explains most of the speedup.", "positionLabel": "14:05",
+    "createdAt": 1800000300000, "updatedAt": 1800000300000, "revision": 0
+  },
+  "hint": {
+    "resourceId": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d09", "title": "Interesting Video on Database Storage Internals",
+    "reason": "same_title_and_host", "archived": false
+  },
+  "enrichment": {
+    "resourceId": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d01", "annotations": [], "duplicateHints": [],
+    "metadata": { "title": "Video on YouTube", "contentType": "video", "site": "youtube.com", "source": "local" },
+    "suggestedTitle": null, "collectionIds": []
+  },
+  "recent": {
+    "id": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d01", "title": "Interesting video on database storage internals",
+    "kind": "link", "url": "https://www.youtube.com/watch?v=synthetic#t=30", "host": "www.youtube.com",
+    "contentType": "video", "lastOpenedAt": 1800000300000, "resumePosition": "12:30", "estimatedMinutes": 21
+  },
+  "newCollection": { "id": "7c2e4a6b-8d0f-4a1c-9e3b-5d7f9a1c3e03", "title": "Weekend reading", "description": "" },
+  "collectionEdit": {
+    "id": "7c2e4a6b-8d0f-4a1c-9e3b-5d7f9a1c3e01", "expectedRevision": 1, "title": "Database internals", "description": ""
+  },
+  "detailsEdit": {
+    "resourceId": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d01", "expectedRevision": 3, "estimatedMinutes": 21, "resumePosition": "12:30"
+  },
+  "newAnnotation": {
+    "id": "9a1c3e5a-7b9d-4c1e-8f3a-5b7c9d1e3f02", "resourceId": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d01",
+    "body": "Compare with LSM trees.", "positionLabel": null
+  },
+  "annotationEdit": {
+    "id": "9a1c3e5a-7b9d-4c1e-8f3a-5b7c9d1e3f01", "expectedRevision": 0, "body": "Edited", "positionLabel": "15:00"
+  }
+}
