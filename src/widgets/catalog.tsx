@@ -3,6 +3,7 @@ import { captureWidget } from './CaptureWidget'
 import { focusTimerWidget, todaysPlanWidget } from '../features/planner/widgets'
 import { itineraryWidget, upcomingEventsWidget } from '../features/calendar/widgets'
 import { noteWidget } from './NoteWidget'
+import { pinnedBoardsWidget } from '../features/boards/widgets'
 import { remindersWidget } from './RemindersWidget'
 import { DeadlinesSettings, DeadlinesWidget, PriorityTasksWidget } from './DeadlineWidgets'
 import { PreferenceSettings, PreferenceWidget } from './PreferenceWidget'
@@ -103,6 +104,8 @@ export const widgetTypes: readonly RegisteredWidget[] = [
   register(todaysPlanWidget),
   // M2 Agent G: reminders widget.
   register(remindersWidget),
+  // M3 Agent I: pinned boards widget.
+  register(pinnedBoardsWidget),
 ]
 
 const byId = new Map(widgetTypes.map(type => [type.id, type]))
