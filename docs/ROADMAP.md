@@ -69,6 +69,8 @@ Depends on M1; M2 needed for scheduling integrations. Canvas spike accepted.
 - [ ] Canonical resources, project links, basic URL/file captures and project board references. Reuse managed attachment storage and extend restore coverage. Enrich in M4.
 - [ ] Home widgets for active projects, next actions, milestones and project activity. Include projects and boards in search.
 
+Implemented in source (2026-12-17) and integrated on `main`. Every automated check passes, including `tests/m3_gate.rs`. Desktop verification is pending (MANUAL_VERIFICATION 3.1–3.32). The boxes stay unchecked until the user approves.
+
 Gate: create project and nested board, place existing task twice, complete in one, both reflect change; removing placement retains task; restart preserves coordinates; attach file, backup/restore; test board nesting and performance.
 
 ## M4 — Learning, library, Explore and Free-Time Mode

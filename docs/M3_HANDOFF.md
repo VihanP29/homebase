@@ -1,3 +1,5 @@
+> **Closed 2026-12-17.** All three branches are merged and integrated; see PROGRESS. The rest of this file is kept for history.
+
 # M3 handoff (paused 2026-12-17 for a usage limit)
 
 Resume with: "resume M3 from docs/M3_HANDOFF.md".

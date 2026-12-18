@@ -16,7 +16,7 @@
 | M0 Foundation | Partial | Frontend, Rust, packaging, smoke, advisory and license checks passed. Physical offline use, remaining interaction/accessibility checks are open. ADR-016–025 approved 2026-12-15. |
 | M1 Capture/tasks/home | Approved | All M1 slices are in source on `main` (`18f41e0`). 89 frontend and 81 Rust tests pass, including the end-to-end gate test. Native desktop UI verification of the workflows is still pending. |
 | M2 Planner/calendar | Accepted with follow-ups | The user directed M3 to begin on 2026-12-16. Open: 2.17 physical-mouse drag check; 1.14 and 2.21 retests; 1.2 physical shortcut. |
-| M3 Projects/boards | Planned | Canvas spike required |
+| M3 Projects/boards | Partial | Implemented and integrated on `main` (2026-12-17); every automated check passes. Desktop verification is pending: MANUAL_VERIFICATION 3.1–3.32. |
 | M4 Learning/discovery | Planned | Library, Explore, Free-Time, rediscovery |
 | M5 Reflection/history | Planned | Journal, timeline, review, goals/habits |
 | M6 Everyday life | Planned | Finance, shopping, weather, utilities |
@@ -253,6 +253,38 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Merged: J resources (Library, duplicate-safe resources, project links, Inbox conversion) and H projects (overview, project page, milestones, progress, next action, decisions, four Home widgets). All checks pass: 163 frontend, 176 Rust.
 - Not merged: I boards; the agent stopped mid-frontend and its work is checkpointed on `m3/boards`.
 - Resume steps: [M3_HANDOFF](M3_HANDOFF.md).
+
+### 2026-12-17 · M3 integrated · main
+
+- Merged I (boards) after its resumed agent finished.
+  - Boards cover spaces and sub-boards with breadcrumbs, the React Flow canvas with pan/zoom/drag/resize/snap, every card kind, connectors, templates, Inbox placement and conversion.
+  - A list and keyboard view is the alternative to the canvas. The Boards page lists spaces, and Home has a Pinned boards widget.
+  - The boards' resource picker now uses J's shared `ResourcePicker`.
+- Lead integration:
+  - The task inspector gets a project and milestone picker.
+  - The project Resources tab links and unlinks through the Library picker.
+  - The calendar Deadlines layer shows milestones in Day, Week and Month (Agenda later).
+  - Inbox → Resource conversion.
+  - A vendor chunk split: the app entry dropped from 506 kB to 174 kB, and the warning is gone.
+  - ADR-042 (resources), ADR-043 (derived project values), ADR-044 (board engine). DATA_MODEL documents migrations 013–016.
+- `tests/m3_gate.rs` covers:
+  - a project with its root board, and a nested board with breadcrumbs and the owning project;
+  - a task created on a board is a project task;
+  - placing it twice, then completing it once updates both cards and project progress;
+  - removing a placement keeps the task;
+  - a batched move/resize, with a stale revision refused;
+  - an image card and a file resource, which survive a restart along with the coordinates;
+  - backup and restore bring back the card position and the file bytes;
+  - a cycle refused, depth stopped at 32;
+  - projects, boards and resources found in search.
+- Checks: `npm run typecheck`, `npm run test -- --run` (177), `npm run build`, `cargo fmt --check`, strict Clippy and `cargo test` (198, including the M1, M2 and M3 gates) all pass.
+- Known limits:
+  - Kanban columns are spatial only and do not set a task's stage.
+  - Milestone cards on boards are read-only.
+  - Milestones are not in Agenda view.
+  - There are no link previews, collections or permanent resource deletion (M4).
+  - The 500-card check runs only in development builds.
+  - Not seen in the running app yet.
 
 ### Session template
 - Date / agent / branch / commit:

@@ -86,7 +86,7 @@ Shortcuts: ⌘K opens the search palette; ⌘⇧Space opens Quick Capture (globa
 | 3.16 | Settings → Backups: back up, archive a resource, then restore the backup. | The resource and its file are back. |
 | 3.17 | Quit and relaunch. | Projects, milestones, links and resources persist. |
 
-| 3.18 | Siamux → **Board**. Click **+ Add card** → Sub-board, name it "Reliability", then Add card. | A sub-board card appears. Opening it shows breadcrumbs "Siamux › Reliability"; **Boards** in the path goes back. |
+| 3.18 | Siamux → **Board**. Click **+ Add card** → Sub-board, name it "Reliability", then Add card. | A sub-board card appears. Opening it shows a path starting with Boards and the project, ending at Reliability. Each earlier step links back. |
 | 3.19 | In Reliability: **+ Add card** → Task, new task "Add failure-injection test". | The card appears, and the task is in the project's Tasks list and in Tasks. |
 | 3.20 | Go back to the Siamux board. **+ Add card** → Task → **Place existing**, pick that task. | The same task now has a card on both boards. |
 | 3.21 | Complete the task from its checkbox on one card. Open the other board, then Tasks. | Both cards and the Tasks list show it completed. |
