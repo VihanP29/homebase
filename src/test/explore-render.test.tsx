@@ -42,7 +42,7 @@ describe('explore surfaces render', () => {
     const html = render(<ExplorePage />)
     for (const text of ['Explore', '+ Add', 'All', 'Watch', 'Read', 'Eat', 'Visit', 'Try', 'Ideas', 'Search Explore…',
       'Any length', 'Any cost', 'Any interest', 'Modern database systems explained', 'Somi Cafe', 'A cozy cafe to try',
-      '22 min', 'Bookmark Somi Cafe', 'Remove bookmark from Modern', 'Open link', 'Mark experienced', 'Keep in Library',
+      '22 min', 'Bookmark Somi Cafe', 'Remove bookmark from Modern', 'Open link', 'Mark experienced', 'Kept in your',
       'Make a task…', 'Make a project…', 'Archive']) {
       expect(html, text).toContain(text)
     }
