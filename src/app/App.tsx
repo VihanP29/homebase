@@ -11,6 +11,7 @@ import { useProjectEvents } from '../features/projects/query'
 import { useTaskEvents } from '../features/tasks/query'
 import { useReminderEvents } from '../features/reminders/query'
 import { useResourceEvents } from '../features/resources/query'
+import { useExploreEvents } from '../features/explore/query'
 import { useBoardEvents } from '../features/boards/query'
 import { useLibraryEvents } from '../features/library/query'
 import { useRecommendationEvents } from '../features/freetime/query'
@@ -71,6 +72,7 @@ export default function App() {
   // M4 owners mount their change listeners here: learning (K), explore (L), recommendations (M); N reuses resources.
   useLibraryEvents()
   useRecommendationEvents()
+  useExploreEvents()
   useOpenCaptureEvents()
 
   useEffect(() => {

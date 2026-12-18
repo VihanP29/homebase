@@ -1,0 +1,59 @@
+{
+  "item": {
+    "id": "7e1a2b3c-4d5e-4f60-8a1b-2c3d4e5f6a01", "title": "Modern database systems explained",
+    "category": "video", "description": "A long talk on storage engines.",
+    "url": "https://video.example/watch?v=synthetic", "host": "video.example",
+    "resourceId": "5a0c2e4b-1d3f-4a6c-8e9b-0f1a2b3c4d01",
+    "image": {
+      "id": "8c3f6c1e-2b6f-4a51-9d2e-7d9b1f0c4a31", "name": "thumbnail.png", "mimeType": "image/png",
+      "byteSize": 20480, "createdAt": 1800000000000
+    },
+    "estimatedMinutes": 22, "costLevel": 0, "location": null, "interestLevel": 4,
+    "setting": "indoor", "medium": "digital", "energy": "low",
+    "state": "saved", "experiencedAt": null, "timesExperienced": 0,
+    "bookmarkedAt": 1800000100000, "lastViewedAt": 1800000200000,
+    "tags": [{ "id": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f60", "name": "Databases" }],
+    "conversions": [], "sourceInboxItemId": null,
+    "createdAt": 1800000000000, "updatedAt": 1800000100000, "archivedAt": null, "revision": 1
+  },
+  "place": {
+    "id": "7e1a2b3c-4d5e-4f60-8a1b-2c3d4e5f6a02", "title": "Somi Cafe", "category": "restaurant",
+    "description": "A cozy cafe to try", "url": null, "host": null, "resourceId": null, "image": null,
+    "estimatedMinutes": 60, "costLevel": 1, "location": "Riverside", "interestLevel": 3,
+    "setting": "indoor", "medium": "physical", "energy": "medium",
+    "state": "experienced", "experiencedAt": 1800000300000, "timesExperienced": 2,
+    "bookmarkedAt": null, "lastViewedAt": null, "tags": [],
+    "conversions": [{
+      "id": "9f0a1b2c-3d4e-4f5a-8b6c-7d8e9f0a1b01", "targetType": "task",
+      "taskId": "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e01", "projectId": null, "convertedAt": 1800000400000
+    }],
+    "sourceInboxItemId": "1b6e4f0a-7c2d-4e8f-9a3b-5d6c7e8f9a01",
+    "createdAt": 1799990000000, "updatedAt": 1800000400000, "archivedAt": null, "revision": 4
+  },
+  "invalidItems": [
+    { "category": "chores" },
+    { "title": "  " },
+    { "costLevel": 4 },
+    { "interestLevel": 0 },
+    { "estimatedMinutes": 0 },
+    { "setting": "underwater" },
+    { "state": "overdue" },
+    { "experiencedAt": 1800000000000 },
+    { "dueDate": "2027-01-01" },
+    { "timesExperienced": -1 },
+    { "conversions": [{ "id": "9f0a1b2c-3d4e-4f5a-8b6c-7d8e9f0a1b02", "targetType": "task", "taskId": null,
+        "projectId": "6b1d3f5a-2e4c-4b7d-9f0a-1b2c3d4e5f02", "convertedAt": 1 }] }
+  ],
+  "newItem": {
+    "id": "7e1a2b3c-4d5e-4f60-8a1b-2c3d4e5f6a09", "title": "Iceland in winter", "category": "travel",
+    "description": "Travel idea", "url": "https://travel.example/iceland", "estimatedMinutes": 4320,
+    "costLevel": 3, "location": "Reykjavík", "interestLevel": 5, "setting": "outdoor",
+    "medium": "physical", "energy": "high", "tags": ["Trips"]
+  },
+  "invalidNewItems": [
+    { "category": "chores" },
+    { "dueDate": "2027-01-01" },
+    { "setting": "underwater" },
+    { "costLevel": "cheap" }
+  ]
+}

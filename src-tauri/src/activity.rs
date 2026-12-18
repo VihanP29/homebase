@@ -22,6 +22,10 @@ pub enum ActivityKind {
     MilestoneCompleted,
     MilestoneReopened,
     ProjectDecisionRecorded,
+    /// M4 Agent L (explore): an item marked experienced, and an intentional
+    /// conversion of an item into a task or project.
+    ExploreExperienced,
+    ExploreConverted,
     #[cfg(test)]
     FixtureCompleted,
 }
@@ -50,6 +54,8 @@ pub fn record(transaction: &Transaction<'_>, event: Activity) -> Result<bool> {
         ActivityKind::MilestoneCompleted => ("project.milestone_completed", "milestone"),
         ActivityKind::MilestoneReopened => ("project.milestone_reopened", "milestone"),
         ActivityKind::ProjectDecisionRecorded => ("project.decision_recorded", "project_decision"),
+        ActivityKind::ExploreExperienced => ("explore.experienced", "explore_item"),
+        ActivityKind::ExploreConverted => ("explore.converted", "explore_item"),
         #[cfg(test)]
         ActivityKind::FixtureCompleted => ("fixture.completed", "fixture"),
     };

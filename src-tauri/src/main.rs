@@ -448,6 +448,16 @@ fn main() {
             commands::resources::convert_inbox_to_resource,
             // M4 Agent K (learning)
             // M4 Agent L (explore)
+            commands::explore::get_explore,
+            commands::explore::create_explore_item,
+            commands::explore::edit_explore_item,
+            commands::explore::set_explore_bookmarked,
+            commands::explore::set_explore_state,
+            commands::explore::archive_explore_item,
+            commands::explore::record_explore_viewed,
+            commands::explore::save_explore_to_library,
+            commands::explore::convert_explore_item,
+            commands::explore::convert_inbox_to_explore,
             // M4 Agent M (recommendations)
             commands::recommendations::get_free_time_suggestions,
             commands::recommendations::get_related_suggestions,
