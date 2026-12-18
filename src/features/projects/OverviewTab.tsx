@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { ProjectTopics } from '../learning/wiring'
 import { href } from '../../app/routes'
 import { Button, ErrorNotice } from '../../components/ui'
 import { projectClient } from './client'
@@ -69,6 +70,8 @@ export function OverviewTab({ detail, onShow }: { detail: ProjectDetail; onShow:
         </li>)}
       </ul>}
     </section>
+
+    <ProjectTopics projectId={project.id} archived={project.archivedAt !== null} />
 
     <section className="card project-panel-card" aria-labelledby="activity-heading">
       <h2 id="activity-heading">Recent activity</h2>

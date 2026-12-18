@@ -1,5 +1,6 @@
 // Owner: Agent B. Detail inspector for one capture: preview, tags, privacy,
 // conversion to task or note, archive and restore.
+import { ConvertToTopicButton } from '../learning/wiring'
 import { ConvertToExploreButton, ExploreConversionInfo } from '../explore/InboxConversion'
 import { useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui'
@@ -61,9 +62,10 @@ function ConvertSection({ item, lists }: { item: InboxItem; lists: ListDestinati
       <Button disabled={convert.isPending} onClick={() => run('note')}><span aria-hidden="true">✎</span> Note</Button>
       {canConvertToResource(item) && <ConvertToResourceButton item={item} />}
       <ConvertToExploreButton item={item} />
+      <ConvertToTopicButton item={item} />
     </div>
     {item.privacy === 'private' && <p className="muted small">Tasks don’t have a privacy setting yet, so a task’s title shows in task views and widgets. Notes keep this capture’s privacy.</p>}
-    <p className="muted small">Projects, learning topics and shopping destinations arrive with their modules.</p>
+    <p className="muted small">Projects and shopping destinations arrive with their modules.</p>
     {convert.isPending && <p className="muted small" role="status">Converting…</p>}
     {convert.error && <p className="field-error" role="alert">{inboxMessage(convert.error)}</p>}
   </section>
