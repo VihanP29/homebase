@@ -62,6 +62,13 @@ Tasks without deadlines are valid. A task can be completed in any view, with one
 | board_items | board_id, kind, x, y, width, height, z_index, config_json, config_version, typed target FK columns | Exactly appropriate target for kind; dimensions > 0; board links cannot introduce ancestry cycles |
 | board_connectors | board_id, source_item_id, target_item_id, label?, style_json | Both endpoints in same board; cascade when placement removed |
 
+**As built in M4 (migrations 017–021; ADR-045 to ADR-049).**
+- **Core (017).** `learning_topics` (states curious → revisit later, next step, interest, estimated minutes, queue position, last session, optional knowledge board UNIQUE), `project_topics`, `topic_resources`, `explore_items` (15 categories; setting, medium, energy, cost, location, optional Library resource and image; saved or experienced; no due dates), `resource_collections` and `collection_resources`. `board_items` gains `learning_topic_id`, `explore_item_id` and `collection_id`.
+- **Learning (018).** `learning_items` (question, exercise or milestone), prerequisites (cycles refused) and related topics, paths with ordered topics, topic notes, sessions (one open at a time; resumed-from, starting point, next step, covered topics, resources used), `learning_settings` (progress display opt-in) and Inbox provenance.
+- **Explore (019).** `bookmarked_at`, tags, `explore_experiences` (every time an item was experienced), `explore_conversions` (task or project, confirmed), Inbox provenance, and a trigger that refuses to delete an image attachment an item still shows.
+- **Recommendations (020).** Preferences (on/off, frequency, cooldown days), excluded categories and a feedback log of shown, started, saved for later, experienced, hidden, snoozed and no-longer-relevant actions.
+- **Library (021).** On `resources`: estimated minutes, resume position and `details_revision`. Annotations, note ↔ resource references and dismissed duplicate hints.
+
 **As built in M3 (migrations 013–016; ADR-041 to ADR-043).**
 - **Boards.** `boards` holds the tree through `parent_board_id`, with kind `project` or `space`, a pinned flag and the viewport. A project points at its root board through `projects.board_id` (UNIQUE), not through an owner column on the board.
 - **Projects.** `projects` (name, description, status, area, cover attachment, progress mode, manual progress, `pinned_task_id`, `last_worked_at`) and `milestones` (due date, open/done). 014 adds `project_objectives` (objectives and success criteria), `project_phases` (roadmap), `project_decisions` (superseded, never deleted) and `project_notes`.

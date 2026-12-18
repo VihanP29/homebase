@@ -1,3 +1,7 @@
+# M4 handoff — closed 2026-12-18
+
+All four branches are merged and integrated on `main`; see the 2026-12-18 M4 integration entry in [PROGRESS](PROGRESS.md). The history below is kept for reference.
+
 # M4 handoff
 
 > **Status 2026-12-18 (resumed).** Library (N), Recommendations (M) and Explore (L) are **merged into main** with lead fixes:

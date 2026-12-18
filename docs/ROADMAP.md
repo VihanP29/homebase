@@ -87,6 +87,8 @@ Depends on M1 and M3 boards; M2 optional scheduling link.
 
 Gate: save one video, link to project and topic without duplicates, record learning session and resume; 30-minute free-time recommendation respects duration and dismissal across restart; no obligation/deadline imposed on Explore.
 
+Status 2026-12-18: all slices built and merged; the automated gate (`tests/m4_gate.rs`) passes. Boxes stay unticked until desktop checks 4.1–4.26 pass and the user approves.
+
 ## M5 — Journal, timeline, Weekly Reset, goals and habits
 
 Depends on meaningful events from earlier milestones; M4 rediscovery. Weekly finance panel can show module not yet enabled until M6.

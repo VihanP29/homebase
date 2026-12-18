@@ -104,6 +104,39 @@ Shortcuts: ⌘K opens the search palette; ⌘⇧Space opens Quick Capture (globa
 
 The 500-card performance check (`#boards/perf`) exists only in development builds (`npm run tauri -- dev`), not in the Verify bundle.
 
+## M4 — Learning, Explore, Free Time and Library
+
+Synthetic data only. Use the Verify build from commit after `3342b0c`.
+
+| # | Steps | Expected |
+|---|---|---|
+| 4.1 | Learning → **+ Topic** "Distributed consensus". Set its state, interest and next step "Read the Raft paper". | It appears in Learning topics with that state. Nothing on it shows a due date or a streak. |
+| 4.2 | **Add to queue** for this topic and two more. Reorder the queue with the keyboard. | The order holds after you switch pages and after quit and relaunch. |
+| 4.3 | Open the topic → **Start session**. Wait a minute, set the next step "Resume at log compaction", then **Finish session**. | The session appears in Session history with its minutes. The topic's next step is updated. |
+| 4.4 | **Start session** again and choose to resume. | It says it started from "Resume at log compaction". The Home **Continue learning** widget points to this topic. |
+| 4.5 | Add a prerequisite topic, then try to make it depend on "Distributed consensus" too. | The second link is refused because it would make a cycle. |
+| 4.6 | **+ Path** with the two topics in order. | The path shows both, and its next topic is the first unfinished one. |
+| 4.7 | Topic → **Knowledge board** tab. Open the board and add a note card. | The board opens as its own space board, and the note card stays after relaunch. |
+| 4.8 | Library → add the link `https://video.example/raft-explained` titled "Raft explained". On the topic, **+ Link resource** and pick it; link it again. | It shows once under Saved resources. Linking twice does not duplicate it. |
+| 4.9 | Projects → Siamux (or any project) → Overview → link "Distributed consensus" in the topics panel. | The project shows the topic, and the topic's Projects lists the project. |
+| 4.10 | Explore → **+ Add** "Watch the Raft talk", category Video, with the same video link, 25 min. Choose **Keep in Library**. | The item says it is kept in your Library. The Library still has one "Raft explained" resource (no duplicate). |
+| 4.11 | Add Explore items "Somi Cafe" (Restaurant), "Walk the riverside path" (Place, 20 min) and "Three-hour epic" (Movie or show, 180 min). Filter by category, **Bookmark** one. | Filters and the bookmark work. No item anywhere shows a due date. |
+| 4.12 | Open "Somi Cafe" → **Mark experienced**, then revisit it. | Its history records the experience, and revisiting returns it to saved. |
+| 4.13 | On an Explore item choose **Make a task…**, review, and confirm. | A task appears in Tasks with no due date. The Explore item is kept and shows the conversion. |
+| 4.14 | Capture a URL to the Inbox. Open it and convert it to **Explore**; capture another and convert it with **Learning topic…**. | Each capture is marked converted, and the new Explore item and topic open from it. |
+| 4.15 | Free Time → choose **15–30 min**. | Only items that fit 30 minutes are offered (for example the 20-minute walk, the 25-minute video). The three-hour epic is not offered. Each suggestion says why it was picked. |
+| 4.16 | Press **Surprise me**, then **Back to best matches**. Ask for another idea several times. | Another idea never repeats one already shown this session. |
+| 4.17 | **Hide** the walk. Quit with ⌘Q and relaunch, then open Free Time with 15–30 min again. | The walk is not offered, and it is not in the Rediscover widget either. It is listed as hidden and can be brought back. |
+| 4.18 | Settings → Recommendations: change the frequency, exclude a category, then **Reset recommendation history…** and confirm. | Exclusions apply right away. The reset keeps your hides. Turning recommendations off empties Free Time with an explanation. |
+| 4.19 | Library → **+ New collection** "Systems reading". Add "Raft explained" to it, then open the collection. | The collection opens at its own page (`#library/collection/…`) and lists the resource once. |
+| 4.20 | In the resource detail, set an estimated time and a stopping point ("Where you stopped"). | The Library shows a **Continue** shelf with this resource. **Continue** opens it, and the Home **Recently accessed** widget lists it. |
+| 4.21 | Add an annotation to the resource, then edit and delete it. | Each change sticks, and deleting asks first. |
+| 4.22 | Add `https://www.video.example/raft-explained/?utm_source=x` to the Library. Open either copy. | A "Possible duplicates" hint names the other one. **Not a duplicate** removes the hint for good. |
+| 4.23 | Open a note → reference "Raft explained" from it. | The note lists the resource, and opening it goes to the Library. |
+| 4.24 | On any board, add cards of kind **Learning topic**, **Explore item** and **Collection**. Archive the topic. | Each card shows its live title and status and opens its page. The archived topic's card shows as archived. |
+| 4.25 | Home → Customize: add **Learning queue**, **Continue learning**, **Saved places**, **Rediscover** and **Recently accessed**, then Done. | Each shows the data from the steps above, with empty states where nothing applies. |
+| 4.26 | Settings → Backups: back up, archive the "Somi Cafe" Explore item, then restore the backup. Also check dark theme and a 1024 px window on Learning, Explore and Free Time. | After the restore, "Somi Cafe" is active again. Pages stay readable at that width in both themes. |
+
 ## Retest after run 2 (commit after `ffabfbd`)
 
 Run 2 result: 30 Pass, 4 Fail, 2 Blocked. Retest 1.10, 1.14, 2.13, 2.17 and 2.21. Check 1.2 needs a physical keyboard press of the global shortcut, which app-targeted input cannot send. Check 2.12's banner cannot be seen while the screen is shared (macOS suppresses it); logs confirmed delivery.

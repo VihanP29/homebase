@@ -1,6 +1,6 @@
 # Homebase — Development progress
 
-**2026-12-16 · M2 accepted with follow-ups; M3 in progress.** [M2 plan](M2_PLAN.md) · M1 approved. [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
+**2026-12-18 · M4 built and merged, partial until verified in the app.** [M4 plan](M4_PLAN.md) · M3 approved · **2026-12-16 · M2 accepted with follow-ups.** [M2 plan](M2_PLAN.md) · M1 approved. [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
 
 ## Current checkpoint
 
@@ -17,7 +17,7 @@
 | M1 Capture/tasks/home | Approved | All M1 slices are in source on `main` (`18f41e0`). 89 frontend and 81 Rust tests pass, including the end-to-end gate test. Native desktop UI verification of the workflows is still pending. |
 | M2 Planner/calendar | Accepted with follow-ups | The user directed M3 to begin on 2026-12-16. Open: 2.17 physical-mouse drag check; 1.14 and 2.21 retests; 1.2 physical shortcut. |
 | M3 Projects/boards | Accepted with follow-ups | User approved 2026-12-17. Open: retest 3.13/3.15/3.23, 3.26–3.32, physical-mouse board drag. |
-| M4 Learning/discovery | Planned | Library, Explore, Free-Time, rediscovery |
+| M4 Learning/discovery | Partial | All four slices merged on `main` with lead integration. 239 frontend and 271 Rust tests pass, including `tests/m4_gate.rs`; typecheck, build, fmt and strict Clippy pass. Desktop checks 4.1–4.26 in MANUAL_VERIFICATION are not yet run. ADR-046–049. |
 | M5 Reflection/history | Planned | Journal, timeline, review, goals/habits |
 | M6 Everyday life | Planned | Finance, shopping, weather, utilities |
 | M7 Hardening/integrations | Planned | Optional integrations, core acceptance audit |
@@ -28,6 +28,8 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 
 | Check | Result | Evidence |
 |---|---|---|
+| M4 integrated suite (2026-12-18) | Passed | On `main` after merging K, L, M and N plus lead wiring: `npm run typecheck`, `npm run test -- --run` (239 passed), `npm run build`, `cargo fmt --check`, strict Clippy, `cargo test --all-features` (271 passed, including the M1–M4 gates). |
+| M4 gate scenario (automated) | Passed | `tests/m4_gate.rs`: one video saved twice and from Explore stays one resource, linked once to a project and a topic; a learning session finishes and the next resumes from its next step; a 15–30 min window offers only items that fit, and a hidden item stays hidden after restart; Explore has no deadline columns and a task made from an item has no due or planned date. |
 | M1 integrated suite (2026-12-16) | Passed | On `main` after merging all four branches: `npm run typecheck`, `npm run test -- --run` (89 passed), `npm run build`, `cargo fmt --check`, strict Clippy, `cargo test --all-features` (81 passed: 67 lib, 3 bin, 10 foundation, 1 M1 gate) |
 | M1 gate scenario (automated) | Passed | `tests/m1_gate.rs` covers: create an area and list; capture a tagged item; convert it to the list with an idempotent retry; tags carry over; set planned date and priority so one record feeds both widget filters; search finds it; complete it once, and a stale retry is a no-op with one transition; restart; back up; change the status; restore; status, list, layout and search consistency return. |
 | M1 desktop bundle | Built, UI not verified | `npm run tauri -- build --bundles app` and an isolated `app.homebase.m1-verify` bundle built and launched. The process created no profile during the check (seen before when launching from the agent shell). Computer use was unavailable because Accessibility and Screen Recording permissions are not granted. |
@@ -317,6 +319,24 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 ### 2026-12-18 · M4 paused at the user's request · main
 
 - All four agents committed and stopped. Library (N) is complete and passes every check. Explore (L) and Recommendations (M) each have one small test fix left. Learning (K) has its backend done and a partial frontend. Details and resume order: [M4_HANDOFF](M4_HANDOFF.md).
+
+### 2026-12-18 · M4 integration · main
+
+- Merged `m4/library` (N), `m4/recommendations` (M), `m4/explore` (L) and `m4/learning` (K).
+- Lead fixes:
+  - typed the Free Time render-test seed;
+  - rediscovery orders equal scores oldest first, so the order is deterministic;
+  - Explore render test expects the kept-in-Library label;
+  - attachment orphan cleanup keeps Explore images (it would otherwise stop at the first one);
+  - Library duplicate hints are ordered strongest first, then by title and id (they were in database order, which flaked).
+- Lead wiring:
+  - Library collection route, Continue shelf, collections, resource enrichment and note resources;
+  - Inbox conversions to Explore and to learning topics;
+  - the Recommendations settings card;
+  - the project Topics panel;
+  - board cards for learning topics, Explore items and collections (Rust views, guards, labels, links, sizes; with tests).
+- Added `tests/m4_gate.rs`, ADR-046–049 and the M4 checks 4.1–4.26 in MANUAL_VERIFICATION.
+- M4 stays **Partial** until those checks pass in the desktop app. ROADMAP boxes stay unticked until the user approves.
 
 ### Session template
 - Date / agent / branch / commit:
