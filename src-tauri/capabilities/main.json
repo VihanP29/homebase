@@ -132,6 +132,26 @@
     "allow-record-resource-opened",
     "allow-link-resource-project",
     "allow-unlink-resource-project",
-    "allow-convert-inbox-to-resource"
+    "allow-convert-inbox-to-resource",
+    "allow-get-boards",
+    "allow-get-board",
+    "allow-create-board",
+    "allow-rename-board",
+    "allow-set-board-pinned",
+    "allow-reorder-boards",
+    "allow-move-board",
+    "allow-set-board-archived",
+    "allow-save-board-viewport",
+    "allow-apply-board-template",
+    "allow-create-board-item",
+    "allow-update-board-items",
+    "allow-edit-board-item",
+    "allow-remove-board-items",
+    "allow-set-board-task-status",
+    "allow-convert-inbox-to-card",
+    "allow-get-placeable",
+    "allow-create-board-connector",
+    "allow-edit-board-connector",
+    "allow-delete-board-connector"
   ]
 }

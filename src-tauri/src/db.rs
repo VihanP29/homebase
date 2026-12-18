@@ -192,6 +192,9 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     if expected_version >= 14 {
         crate::projects::validate_schema(connection)?;
     }
+    if expected_version >= 15 {
+        crate::boards::validate_schema(connection)?;
+    }
     if expected_version >= 16 {
         crate::resources::validate_schema(connection)?;
     }

@@ -86,7 +86,23 @@ Shortcuts: ⌘K opens the search palette; ⌘⇧Space opens Quick Capture (globa
 | 3.16 | Settings → Backups: back up, archive a resource, then restore the backup. | The resource and its file are back. |
 | 3.17 | Quit and relaunch. | Projects, milestones, links and resources persist. |
 
-Board checks (3.18 onward) are added when the boards slice merges.
+| 3.18 | Siamux → **Board**. Click **+ Add card** → Sub-board, name it "Reliability", then Add card. | A sub-board card appears. Opening it shows breadcrumbs "Siamux › Reliability"; **Boards** in the path goes back. |
+| 3.19 | In Reliability: **+ Add card** → Task, new task "Add failure-injection test". | The card appears, and the task is in the project's Tasks list and in Tasks. |
+| 3.20 | Go back to the Siamux board. **+ Add card** → Task → **Place existing**, pick that task. | The same task now has a card on both boards. |
+| 3.21 | Complete the task from its checkbox on one card. Open the other board, then Tasks. | Both cards and the Tasks list show it completed. |
+| 3.22 | On the Siamux board select its card and choose **Remove from board** (confirm). | The card goes, but the task stays in Tasks and on the Reliability board. |
+| 3.23 | Drag a card, resize it from a corner, turn **Snap to grid** on and drag again. Use **Zoom in**, **Zoom out** and **Fit**. | Cards move and resize smoothly and snap to the grid when it's on. Clicks still work after each drag. |
+| 3.24 | Add a Note, an Image or file (a small synthetic PNG), a Link or resource (from the Library picker), a Code snippet, a Table, a Kanban column and a Decision log. | Each card renders and can be opened in an expanded view. |
+| 3.25 | **Add connector** from one card to another, give it a label, then change its style. | An arrow with the label joins the two cards, and it moves with them. |
+| 3.26 | Switch the view to **List**. Use **Move up**/**down**/**left**/**right** and **Make … wider** on a card, then switch back to **Canvas**. | The list covers every card, and keyboard moves change the canvas position. |
+| 3.27 | Try to move Reliability inside one of its own sub-boards (the board's **Move** control). | Refused with a message; nothing moves. |
+| 3.28 | Boards → **New space** "Thesis" with the Software project template → **Create space**. Pin it. | The space opens with template cards, and it is listed under Pinned. The Home **Pinned boards** widget lists it. |
+| 3.29 | Capture a note to the Inbox. On a board, **+ Add card** → Inbox capture, place it, then use **Make task** on its card. | The capture becomes a normal task, and the card shows it. |
+| 3.30 | Quit and relaunch. Open both boards. | Every card keeps its position, size and connectors, and the pin is kept. |
+| 3.31 | Settings → Backups: back up, move a card, then restore. | The card returns to its backed-up position, and the image card still shows its file. |
+| 3.32 | Dark theme, a window about 1024 px wide, on a board and the Boards page. | Readable, with nothing clipped and toolbars reachable. |
+
+The 500-card performance check (`#boards/perf`) exists only in development builds (`npm run tauri -- dev`), not in the Verify bundle.
 
 ## Retest after run 2 (commit after `ffabfbd`)
 
