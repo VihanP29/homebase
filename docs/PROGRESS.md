@@ -248,6 +248,12 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Fix: attachment orphan cleanup would have deleted files used by resources, project covers and board cards; it now keeps them (test added).
 - Agents H (projects), I (boards) and J (resources) start from this commit.
 
+### 2026-12-17 · M3 paused for usage limit · main
+
+- Merged: J resources (Library, duplicate-safe resources, project links, Inbox conversion) and H projects (overview, project page, milestones, progress, next action, decisions, four Home widgets). All checks pass: 163 frontend, 176 Rust.
+- Not merged: I boards; the agent stopped mid-frontend and its work is checkpointed on `m3/boards`.
+- Resume steps: [M3_HANDOFF](M3_HANDOFF.md).
+
 ### Session template
 - Date / agent / branch / commit:
 - Milestone and slice:
