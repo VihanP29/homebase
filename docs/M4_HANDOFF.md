@@ -1,4 +1,20 @@
-# M4 handoff (paused 2026-12-18 at the user's request)
+# M4 handoff
+
+> **Status 2026-12-18 (resumed).** Library (N), Recommendations (M) and Explore (L) are **merged into main** with lead fixes:
+> - M's test typing and rediscovery tie order;
+> - L's render-test label;
+> - the attachment cleanup now keeps Explore images;
+> - Library duplicate hints are ordered deterministically.
+>
+> On main: 223 Vitest, 249 Rust, typecheck, build, fmt and clippy all pass.
+>
+> Lead wiring done: Library mounts (collection route, Continue shelf, collections, resource enrichment, note resources), Explore Inbox conversion, and the Recommendations Settings card.
+>
+> **Still open:**
+> - Learning (K) is finishing its frontend on `m4/learning` from `a8572f6`.
+> - After it reports: merge it, then wire the Learning Inbox conversion, the project topic picker and the board cards for topic, Explore item and collection.
+> - ADRs for L, M and N, then the `m4_gate.rs`, MANUAL_VERIFICATION M4 checks and the docs.
+
 
 > **Latest pause.** The user asked every agent to stop. All four committed and stopped; branches are pushed.
 >
