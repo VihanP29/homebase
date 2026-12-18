@@ -122,3 +122,10 @@ describe('palette keyboard', () => {
     expect(isPaletteShortcut(key({ key: 'j', metaKey: true }), true)).toBe(false)
   })
 })
+
+describe('milestone results', () => {
+  it('open through the Projects page, which finds the milestone project', () => {
+    const option = resultOption({ ...results[0], entityType: 'milestone', entityId: '11111111-1111-4111-8111-111111111111' })
+    expect(option?.command).toEqual({ type: 'navigate', route: 'projects', param: 'milestone/11111111-1111-4111-8111-111111111111' })
+  })
+})

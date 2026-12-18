@@ -174,6 +174,9 @@ function Canvas(props: CanvasProps) {
         onInit={instance => reportCenter(instance.getViewport())}
         onMoveEnd={(_, viewport) => { props.onViewport(viewport); reportCenter(viewport) }}
         onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
+        // A resize whose handle unmounted mid-gesture (deselect, refetch) never
+        // reports its end; a new drag must not inherit that state (3.23).
+        onNodeDragStart={() => { resizing.current = false }}
         onConnect={connection => { if (connection.source && connection.target && connection.source !== connection.target) props.onConnect(connection.source, connection.target) }}
         onPaneClick={() => props.onSelect(new Set(), null)}
         nodesConnectable={connecting && !readOnly} nodesDraggable={!readOnly} edgesFocusable

@@ -90,7 +90,7 @@ Shortcuts: ⌘K opens the search palette; ⌘⇧Space opens Quick Capture (globa
 | 3.19 | In Reliability: **+ Add card** → Task, new task "Add failure-injection test". | The card appears, and the task is in the project's Tasks list and in Tasks. |
 | 3.20 | Go back to the Siamux board. **+ Add card** → Task → **Place existing**, pick that task. | The same task now has a card on both boards. |
 | 3.21 | Complete the task from its checkbox on one card. Open the other board, then Tasks. | Both cards and the Tasks list show it completed. |
-| 3.22 | On the Siamux board select its card and choose **Remove from board** (confirm). | The card goes, but the task stays in Tasks and on the Reliability board. |
+| 3.22 | On the Siamux board select its card and choose **Remove from board**. Then remove a content card (for example a Code snippet). | The task card goes at once with no prompt, since nothing is lost; the task stays in Tasks and on Reliability. The content card asks first, because its content exists only on the board. |
 | 3.23 | Drag a card, resize it from a corner, turn **Snap to grid** on and drag again. Use **Zoom in**, **Zoom out** and **Fit**. | Cards move and resize smoothly and snap to the grid when it's on. Clicks still work after each drag. |
 | 3.24 | Add a Note, an Image or file (a small synthetic PNG), a Link or resource (from the Library picker), a Code snippet, a Table, a Kanban column and a Decision log. | Each card renders and can be opened in an expanded view. |
 | 3.25 | **Add connector** from one card to another, give it a label, then change its style. | An arrow with the label joins the two cards, and it moves with them. |
@@ -119,6 +119,14 @@ Run 3: 1.10 and 2.13 passed. Fixed since: 1.14 (itinerary durations no longer ru
 4. Sidebar: drag an entry to a new position.
 5. Capture: drop an image file onto the capture form.
 After each drag, clicks must still work. Keyboard alternatives exist for 1–3 (calendar panel "Schedule time block", bulk Move, card menu).
+
+## Retest after M3 run 1 (commit after `bce2d64`)
+
+Run 1 covered 3.1–3.25: 27 Pass and 5 Fail were reported, but the rows for 3.26–3.32 did not come through, so run those in full.
+- **3.13 fixed:** an archived project's Tasks tab no longer allows completing tasks.
+- **3.15 fixed:** a milestone search result opens its project's Milestones tab.
+- **3.22:** the checklist was wrong; the row is corrected.
+- **3.23:** a card could stop dragging after a resize; this is fixed. Retest 3.23 after resizing a card first. A physical-mouse check by the user is still wanted.
 
 ## Report template
 

@@ -103,6 +103,7 @@
     "allow-get-projects",
     "allow-get-project",
     "allow-get-task-project",
+    "allow-get-milestone-project",
     "allow-get-project-activity",
     "allow-get-milestones-in-range",
     "allow-create-project",

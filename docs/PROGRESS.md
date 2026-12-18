@@ -286,6 +286,17 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
   - The 500-card check runs only in development builds.
   - Not seen in the running app yet.
 
+### 2026-12-17 · M3 manual verification run 1 · main
+
+- On `bce2d64`, 3.1–3.25 were reported (27 Pass / 5 Fail; the rows for 3.26–3.32 were missing from the paste).
+- Fixes:
+  - **3.13:** project task checkboxes are disabled on an archived (read-only) project.
+  - **3.15:** milestone results route to `#projects/milestone/<id>`. The new `get_milestone_project` command finds the project and opens its Milestones tab (Rust and palette tests).
+  - **3.23:** the canvas ignored node moves while a resize flag was set. The flag is now cleared on every node drag start, so a resize whose handle unmounted mid-gesture can no longer disable dragging.
+- Checklist fix:
+  - **3.22:** removing a reference card is immediate by design (nothing is lost); content cards confirm.
+- Retest list in MANUAL_VERIFICATION, "Retest after M3 run 1".
+
 ### Session template
 - Date / agent / branch / commit:
 - Milestone and slice:

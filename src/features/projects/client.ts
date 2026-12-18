@@ -1,3 +1,4 @@
+import { isId } from '../../lib/contracts'
 import { command, isNull } from '../../lib/native'
 import {
   isActivityItems, isCalendarMilestones, isCaptureResult, isDecision, isMilestone, isObjective, isPhase, isProjectDetail,
@@ -14,6 +15,7 @@ import {
 export const projectClient = {
   overview: () => command<ProjectsOverview>('get_projects', undefined, isProjectsOverview),
   detail: (id: string) => command<ProjectDetail>('get_project', { id }, isProjectDetail),
+  milestoneProject: (id: string) => command<string>('get_milestone_project', { id }, isId),
   taskProject: (id: string) => command<TaskProject>('get_task_project', { id }, isTaskProject),
   activity: (query: ActivityQuery) => command<ActivityItem[]>('get_project_activity', { query }, isActivityItems),
   milestonesInRange: (range: MilestoneRange) =>

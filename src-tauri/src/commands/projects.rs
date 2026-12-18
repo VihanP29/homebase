@@ -79,6 +79,17 @@ pub async fn get_task_project(
 }
 
 #[tauri::command]
+pub async fn get_milestone_project(
+    window: WebviewWindow,
+    db: tauri::State<'_, DatabaseWorker>,
+    id: String,
+) -> Result<String> {
+    authorize(window.label(), MAIN)?;
+    db.call(move |connection| projects::milestone_project(connection, &id))
+        .await
+}
+
+#[tauri::command]
 pub async fn get_project_activity(
     window: WebviewWindow,
     db: tauri::State<'_, DatabaseWorker>,

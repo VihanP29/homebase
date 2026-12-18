@@ -6,14 +6,16 @@ import type { SearchResult, Segment } from './contracts'
 export const maxTitleChars = 500
 
 /** Search entity type → workspace route. Results of unknown types are not shown. */
-export const entityRoutes: Readonly<Record<string, { route: RouteId; label: string }>> = {
+/** `param` maps an entity id to the route parameter when it differs. */
+export const entityRoutes: Readonly<Record<string, { route: RouteId; label: string; param?: (id: string) => string }>> = {
   task: { route: 'tasks', label: 'Task' },
   note: { route: 'notes', label: 'Note' },
   inbox_item: { route: 'inbox', label: 'Inbox item' },
   calendar_event: { route: 'calendar', label: 'Event' },
   project: { route: 'projects', label: 'Project' },
   board: { route: 'boards', label: 'Board' },
-  milestone: { route: 'projects', label: 'Milestone' },
+  // Resolved to the milestone's project by the Projects page.
+  milestone: { route: 'projects', label: 'Milestone', param: id => `milestone/${id}` },
   resource: { route: 'library', label: 'Resource' },
 }
 
@@ -50,7 +52,7 @@ export function resultOption(result: SearchResult): PaletteOption | null {
     labelSegments: result.titleSegments.length > 0 ? result.titleSegments : plain(result.title),
     detail: result.snippet,
     kind: target.label,
-    command: { type: 'navigate', route: target.route, param: result.entityId },
+    command: { type: 'navigate', route: target.route, param: target.param ? target.param(result.entityId) : result.entityId },
   }
 }
 

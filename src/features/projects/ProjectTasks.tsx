@@ -25,7 +25,8 @@ export function ProjectTaskRow({ task, detail, milestones, next, controls = true
   const milestone = milestones?.find(item => item.id === task.milestoneId)
   const overdue = !task.completed && task.dueDate !== null && task.dueDate < today
   return <li className={`task-row project-task${task.completed ? ' done' : ''}${next ? ' next' : ''}`}>
-    <input type="checkbox" checked={task.completed} disabled={status.isPending}
+    {/* An archived project is read-only (ADR-043); its tasks stay editable from Tasks. */}
+    <input type="checkbox" checked={task.completed} disabled={status.isPending || readOnly}
       aria-label={`${task.completed ? 'Reopen' : 'Complete'} ${task.title}`}
       onChange={() => status.mutate({ id: task.id, completed: !task.completed })} />
     <a className="task-title" href={href('tasks', task.id)}>{task.title}</a>

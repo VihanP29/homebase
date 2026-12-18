@@ -541,3 +541,58 @@ pub fn task_project(connection: &Connection, task_id: &str) -> Result<TaskProjec
         .optional()?
         .ok_or(AppError::new(crate::ErrorCode::NotFound))
 }
+
+/// The project a milestone belongs to, so a milestone search result can open
+/// its project's Milestones tab (MANUAL_VERIFICATION 3.15).
+pub fn milestone_project(connection: &Connection, milestone_id: &str) -> Result<String> {
+    tasks::uuid(milestone_id, "id")?;
+    connection
+        .query_row(
+            "SELECT project_id FROM milestones WHERE id = ?1",
+            [milestone_id],
+            |row| row.get(0),
+        )
+        .optional()?
+        .ok_or(AppError::new(crate::ErrorCode::NotFound))
+}
+
+#[cfg(test)]
+mod milestone_project_tests {
+    use super::*;
+    use crate::db::Profile;
+
+    #[test]
+    fn finds_the_owning_project_or_not_found() {
+        let temp = tempfile::tempdir().unwrap();
+        let profile = Profile::lock(temp.path()).unwrap();
+        let mut db = profile.open().unwrap();
+        let (project, board, milestone) = (
+            uuid::Uuid::new_v4().to_string(),
+            uuid::Uuid::new_v4().to_string(),
+            uuid::Uuid::new_v4().to_string(),
+        );
+        crate::projects::create(
+            &mut db,
+            serde_json::from_value(
+                serde_json::json!({ "id": project, "boardId": board, "name": "Siamux" }),
+            )
+            .unwrap(),
+            1,
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO milestones (id, project_id, title, created_at, updated_at) VALUES (?1, ?2, 'Load tests', 1, 1)",
+            [&milestone, &project],
+        )
+        .unwrap();
+        assert_eq!(milestone_project(&db, &milestone).unwrap(), project);
+        assert_eq!(
+            milestone_project(&db, &board).unwrap_err().code,
+            crate::ErrorCode::NotFound
+        );
+        assert_eq!(
+            milestone_project(&db, "nope").unwrap_err().field,
+            Some("id")
+        );
+    }
+}

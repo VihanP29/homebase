@@ -99,6 +99,7 @@ fn main() {
             "get_projects",
             "get_project",
             "get_task_project",
+            "get_milestone_project",
             "get_project_activity",
             "get_milestones_in_range",
             "create_project",

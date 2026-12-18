@@ -1,15 +1,18 @@
 // Owner: Agent H (M3). Projects overview (status tabs and cards) and, for
 // `#projects/<id>`, the project page.
-import { useState, type FormEvent } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useState, type FormEvent } from 'react'
 import { href, navigate, useLocation } from '../../app/routes'
 import { Button, ErrorNotice } from '../../components/ui'
+import type { CommandError } from '../../lib/contracts'
 import { Dialog } from '../home/Dialog'
+import { localReadOptions } from '../settings/query'
 import { useTasks } from '../tasks/query'
 import { projectClient } from './client'
 import { limits, type ProjectStatus, type ProjectSummary } from './contracts'
 import { ProjectCover } from './ProjectCover'
 import { ProjectView } from './ProjectView'
-import { useProjects, useProjectWrite } from './query'
+import { projectsKey, useProjects, useProjectWrite } from './query'
 import {
   dueLabel, lastWorkedLabel, overviewTabs, parseProjectParam, progressLabel, projectsInTab, statusLabels, tabCounts,
   type OverviewTab,
@@ -19,9 +22,26 @@ import './projects.css'
 
 export default function ProjectsPage() {
   const { param } = useLocation()
+  if (param?.startsWith('milestone/')) return <MilestoneRedirect milestoneId={param.slice('milestone/'.length)} />
   const target = parseProjectParam(param)
   if (target) return <ProjectView key={target.projectId} projectId={target.projectId} initialTab={target.tab} />
   return <ProjectsOverview />
+}
+
+/** Opens a milestone's project on its Milestones tab (search results link here). */
+function MilestoneRedirect({ milestoneId }: { milestoneId: string }) {
+  const query = useQuery<string, CommandError>({
+    ...localReadOptions, queryKey: [...projectsKey, 'milestone', milestoneId], queryFn: () => projectClient.milestoneProject(milestoneId),
+  })
+  useEffect(() => {
+    if (query.data) location.replace(`${href('projects', query.data)}/milestones`)
+  }, [query.data])
+  return <section aria-labelledby="projects-title">
+    <h1 id="projects-title" tabIndex={-1}>Projects</h1>
+    {query.error
+      ? <ErrorNotice error={query.error}><a className="button" href={href('projects')}>All projects</a></ErrorNotice>
+      : <p role="status">Opening milestone…</p>}
+  </section>
 }
 
 function ProjectsOverview() {
