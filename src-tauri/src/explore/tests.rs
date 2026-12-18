@@ -778,3 +778,102 @@ fn inbox_image_captures_become_the_item_image() {
     assert_eq!(item.title, "view.png");
     assert_eq!(item.image.map(|image| image.id), Some(image));
 }
+
+fn keys(value: &Value) -> Vec<String> {
+    let mut keys: Vec<String> = value.as_object().unwrap().keys().cloned().collect();
+    keys.sort();
+    keys
+}
+
+#[test]
+fn wire_shapes_match_the_shared_fixture() {
+    let fixtures: Value =
+        serde_json::from_str(include_str!("../../../contracts/fixtures/explore.json")).unwrap();
+    let new: NewExploreItem = req(fixtures["newItem"].clone());
+    assert_eq!(new.category, Category::Travel);
+    for patch in fixtures["invalidNewItems"].as_array().unwrap() {
+        let mut request = fixtures["newItem"].clone();
+        for (key, value) in patch.as_object().unwrap() {
+            request[key] = value.clone();
+        }
+        assert!(
+            serde_json::from_value::<NewExploreItem>(request).is_err(),
+            "{patch}"
+        );
+    }
+
+    let (_temp, _profile, mut db) = open();
+    let image = id();
+    attachments::store(&mut db, &image, "thumbnail.png", PNG, NOW).unwrap();
+    let created = create(
+        &mut db,
+        NewExploreItem {
+            image_attachment_id: Some(image),
+            ..new
+        },
+        NOW,
+    )
+    .unwrap();
+    let value = serde_json::to_value(&created).unwrap();
+    assert_eq!(keys(&value), ["created", "item", "libraryDuplicate"]);
+    assert_eq!(keys(&value["item"]), keys(&fixtures["item"]));
+    assert_eq!(
+        keys(&value["item"]["image"]),
+        keys(&fixtures["item"]["image"])
+    );
+    assert_eq!(value["item"]["costLevel"], 3);
+
+    let converted = convert(
+        &mut db,
+        convert_request(
+            &created.item,
+            true,
+            json!({ "type": "task", "taskId": id() }),
+        ),
+        NOW,
+    )
+    .unwrap();
+    let value = serde_json::to_value(&converted).unwrap();
+    assert_eq!(keys(&value), ["conversion", "created", "item"]);
+    assert_eq!(
+        keys(&value["conversion"]),
+        keys(&fixtures["place"]["conversions"][0])
+    );
+    assert_eq!(value["conversion"]["targetType"], "task");
+
+    let capture_id = capture(&mut db, Some("Ramen"), None, Privacy::Standard);
+    let from_inbox = convert_inbox_item(
+        &mut db,
+        req(json!({ "itemId": capture_id, "operationId": id(), "category": "restaurant" })),
+        NOW,
+    )
+    .unwrap();
+    let value = serde_json::to_value(&from_inbox).unwrap();
+    assert_eq!(
+        keys(&value),
+        [
+            "convertedAt",
+            "created",
+            "exploreItem",
+            "exploreItemId",
+            "itemId",
+            "operationId"
+        ]
+    );
+    let overview = serde_json::to_value(overview(&db).unwrap()).unwrap();
+    assert_eq!(keys(&overview), ["inboxConversions", "items", "tags"]);
+    assert_eq!(
+        keys(&overview["inboxConversions"][0]),
+        ["convertedAt", "exploreItemId", "itemId"]
+    );
+    let saved = save_to_library(
+        &mut db,
+        req(json!({ "id": created.item.id, "expectedRevision": created.item.revision, "resourceId": id() })),
+        NOW,
+    )
+    .unwrap();
+    assert_eq!(
+        keys(&serde_json::to_value(&saved).unwrap()),
+        ["duplicate", "item", "resourceCreated"]
+    );
+}
