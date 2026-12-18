@@ -6,6 +6,7 @@ pub mod db;
 pub mod explore;
 pub mod layout;
 pub mod library;
+pub mod learning;
 pub mod planner;
 pub mod projects;
 pub mod recommend;

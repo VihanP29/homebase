@@ -26,6 +26,9 @@ pub enum ActivityKind {
     /// conversion of an item into a task or project.
     ExploreExperienced,
     ExploreConverted,
+    /// M4 Agent K (learning): a learning session was finished, a topic completed.
+    LearningSessionCompleted,
+    LearningTopicCompleted,
     #[cfg(test)]
     FixtureCompleted,
 }
@@ -56,6 +59,10 @@ pub fn record(transaction: &Transaction<'_>, event: Activity) -> Result<bool> {
         ActivityKind::ProjectDecisionRecorded => ("project.decision_recorded", "project_decision"),
         ActivityKind::ExploreExperienced => ("explore.experienced", "explore_item"),
         ActivityKind::ExploreConverted => ("explore.converted", "explore_item"),
+        ActivityKind::LearningSessionCompleted => {
+            ("learning.session_completed", "learning_session")
+        }
+        ActivityKind::LearningTopicCompleted => ("learning.topic_completed", "learning_topic"),
         #[cfg(test)]
         ActivityKind::FixtureCompleted => ("fixture.completed", "fixture"),
     };

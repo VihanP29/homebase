@@ -7,6 +7,7 @@ import { pinnedBoardsWidget } from '../features/boards/widgets'
 import { recentlyAccessedWidget } from '../features/library/widgets'
 import { rediscoveryWidget } from '../features/freetime/widgets'
 import { savedPlacesWidget } from '../features/explore/widgets'
+import { continueLearningWidget, learningQueueWidget } from '../features/learning/widgets'
 import { remindersWidget } from './RemindersWidget'
 import { activeProjectsWidget, milestonesWidget, nextActionsWidget, projectActivityWidget } from '../features/projects/widgets'
 import { DeadlinesSettings, DeadlinesWidget, PriorityTasksWidget } from './DeadlineWidgets'
@@ -121,6 +122,9 @@ export const widgetTypes: readonly RegisteredWidget[] = [
   register(rediscoveryWidget),
   // M4 Agent L: saved places widget.
   register(savedPlacesWidget),
+  // M4 Agent K: learning widgets.
+  register(learningQueueWidget),
+  register(continueLearningWidget),
 ]
 
 const byId = new Map(widgetTypes.map(type => [type.id, type]))

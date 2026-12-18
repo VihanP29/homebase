@@ -7,6 +7,7 @@ import { useSettings, useSettingsEvents } from '../features/settings/query'
 import { useCalendarEvents } from '../features/calendar/query'
 import { useScheduleEvents } from '../features/schedule/query'
 import { usePlannerEvents } from '../features/planner/query'
+import { useLearningEvents } from '../features/learning/query'
 import { useProjectEvents } from '../features/projects/query'
 import { useTaskEvents } from '../features/tasks/query'
 import { useReminderEvents } from '../features/reminders/query'
@@ -73,6 +74,7 @@ export default function App() {
   useLibraryEvents()
   useRecommendationEvents()
   useExploreEvents()
+  useLearningEvents()
   useOpenCaptureEvents()
 
   useEffect(() => {
