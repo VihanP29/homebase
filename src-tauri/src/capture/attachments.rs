@@ -313,7 +313,9 @@ pub fn cleanup_orphans(
                -- board image or file cards keep their attachment.
                AND NOT EXISTS (SELECT 1 FROM resources r WHERE r.attachment_id = a.id)
                AND NOT EXISTS (SELECT 1 FROM projects p WHERE p.cover_attachment_id = a.id)
-               AND NOT EXISTS (SELECT 1 FROM board_items b WHERE b.attachment_id = a.id)",
+               AND NOT EXISTS (SELECT 1 FROM board_items b WHERE b.attachment_id = a.id)
+               -- M4 (ADR-045): Explore item images.
+               AND NOT EXISTS (SELECT 1 FROM explore_items e WHERE e.image_attachment_id = a.id)",
         )?;
         let rows = statement
             .query_map([cutoff], |row| {
@@ -517,7 +519,7 @@ mod tests {
     }
 
     #[test]
-    fn cleanup_keeps_files_used_by_resources_covers_and_boards() {
+    fn cleanup_keeps_files_used_by_resources_covers_boards_and_explore() {
         let (_temp, _profile, mut db) = open();
         let now = i64::try_from(
             SystemTime::now()
@@ -559,8 +561,23 @@ mod tests {
             params![id(), board, card, old],
         )
         .unwrap();
+        let image = id();
+        store(
+            &mut db,
+            &image,
+            "place.png",
+            b"\x89PNG\r\n\x1a\nsynthetic",
+            old,
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO explore_items (id, title, category, image_attachment_id, created_at, updated_at)
+             VALUES (?1, 'Somi Cafe', 'restaurant', ?2, ?3, ?3)",
+            params![id(), image, old],
+        )
+        .unwrap();
         let report = cleanup_orphans(&mut db, now, ORPHAN_SAFETY_MS).unwrap();
         assert_eq!(report.removed_rows, 0);
-        assert_eq!(managed_files(&db).unwrap().len(), 3);
+        assert_eq!(managed_files(&db).unwrap().len(), 4);
     }
 }
