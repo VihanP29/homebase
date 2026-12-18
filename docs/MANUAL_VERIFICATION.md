@@ -68,7 +68,7 @@ Shortcuts: ⌘K opens the search palette; ⌘⇧Space opens Quick Capture (globa
 
 | # | Steps | Expected |
 |---|---|---|
-| 3.1 | Projects → **+ Project**. Name it "Siamux", add a description, then save. | A card appears under Active, with abstract art, 0% progress and "No next action". |
+| 3.1 | Projects → **+ Project**. Name it "Siamux", add a description, then save. | A card appears under Active, with abstract art, 0% progress and "No open actions" as its next action. |
 | 3.2 | Open the project. On Tasks add "Measure queue latency" (High) and "Document lease expiry". | Both also appear in Tasks under their list, and Overview names the High task as the next action. |
 | 3.3 | Milestones: add "Load tests", due in 3 days. Open Calendar Week. | The milestone shows on its day (◆) with the project name. Clicking it opens the project's Milestones. |
 | 3.4 | Complete one project task from Tasks (not from the project). | The project's progress and next action update without reloading. |
