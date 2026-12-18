@@ -310,6 +310,10 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
   - Plan: [M4_PLAN](M4_PLAN.md), ADR-045.
 - Agents K (learning), L (explore), M (recommendations) and N (library) start from this commit.
 
+### 2026-12-18 · M4 checkpoint (usage limit) · main
+
+- All four M4 agents stopped at the usage limit with their backends committed and the frontends in progress. The lead committed WIP checkpoints on each branch. Resume steps: [M4_HANDOFF](M4_HANDOFF.md).
+
 ### Session template
 - Date / agent / branch / commit:
 - Milestone and slice:
