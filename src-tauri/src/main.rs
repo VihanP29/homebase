@@ -280,6 +280,10 @@ fn main() {
             commands::projects::setup(app)?;
             commands::boards::setup(app)?;
             commands::resources::setup(app)?;
+            commands::learning::setup(app)?;
+            commands::explore::setup(app)?;
+            commands::recommendations::setup(app)?;
+            commands::library::setup(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -442,6 +446,10 @@ fn main() {
             commands::resources::link_resource_project,
             commands::resources::unlink_resource_project,
             commands::resources::convert_inbox_to_resource,
+            // M4 Agent K (learning)
+            // M4 Agent L (explore)
+            // M4 Agent M (recommendations)
+            // M4 Agent N (library)
         ])
         .build(tauri::generate_context!())
         .expect("start Homebase");

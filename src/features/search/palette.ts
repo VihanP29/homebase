@@ -17,6 +17,9 @@ export const entityRoutes: Readonly<Record<string, { route: RouteId; label: stri
   // Resolved to the milestone's project by the Projects page.
   milestone: { route: 'projects', label: 'Milestone', param: id => `milestone/${id}` },
   resource: { route: 'library', label: 'Resource' },
+  learning_topic: { route: 'learning', label: 'Topic' },
+  explore_item: { route: 'explore', label: 'Explore' },
+  collection: { route: 'library', label: 'Collection', param: id => `collection/${id}` },
 }
 
 export type PaletteCommand =

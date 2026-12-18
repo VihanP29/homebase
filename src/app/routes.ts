@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react'
  * `#planner/<YYYY-MM-DD>` opens a day and `#calendar/<YYYY-MM-DD>` focuses a date.
  * `#projects/<projectId>` opens a project, `#boards/<boardId>` opens any board
  * (project board, sub-board or custom space) and `#library/<resourceId>` a resource.
+ * `#learning/<topicId>` opens a topic, `#explore/<itemId>` an Explore item and
+ * `#free-time` the Free-Time Mode chooser.
  */
 export const routes = [
   { id: 'home', label: 'Home', glyph: '⌂' },
@@ -17,6 +19,9 @@ export const routes = [
   { id: 'projects', label: 'Projects', glyph: '◈' },
   { id: 'boards', label: 'Boards', glyph: '▱' },
   { id: 'library', label: 'Library', glyph: '▤' },
+  { id: 'learning', label: 'Learning', glyph: '◎' },
+  { id: 'explore', label: 'Explore', glyph: '✦' },
+  { id: 'free-time', label: 'Free Time', glyph: '☼' },
   { id: 'notes', label: 'Notes', glyph: '✎' },
   { id: 'settings', label: 'Settings', glyph: '⚙' },
 ] as const

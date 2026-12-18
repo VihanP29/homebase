@@ -62,14 +62,14 @@ Gate: task due Friday scheduled Wednesday without changing due date; time block 
 
 Depends on M1; M2 needed for scheduling integrations. Canvas spike accepted.
 
-- [ ] Projects overview/status, cover, objectives, milestones on the calendar, project capture, backlog, roadmap, next action, derived/manual progress, recent activity and decision log.
-- [ ] Project tasks link to same canonical task entities; create/complete from board and other views; optional milestone association.
-- [ ] Reusable board engine: root/sub-boards, pan/zoom, drag/resize, snap, notes, task/milestone widgets, images/attachments, links, placement references, keyboard/list alternative, breadcrumbs.
-- [ ] Custom spaces and pinned boards, Inbox placement, grouping, Kanban columns, decision logs, connectors, architecture diagrams, code snippets, tables, file references, templates; validate missing targets/cycle prevention.
-- [ ] Canonical resources, project links, basic URL/file captures and project board references. Reuse managed attachment storage and extend restore coverage. Enrich in M4.
-- [ ] Home widgets for active projects, next actions, milestones and project activity. Include projects and boards in search.
+- [x] Projects overview/status, cover, objectives, milestones on the calendar, project capture, backlog, roadmap, next action, derived/manual progress, recent activity and decision log.
+- [x] Project tasks link to same canonical task entities; create/complete from board and other views; optional milestone association.
+- [x] Reusable board engine: root/sub-boards, pan/zoom, drag/resize, snap, notes, task/milestone widgets, images/attachments, links, placement references, keyboard/list alternative, breadcrumbs.
+- [x] Custom spaces and pinned boards, Inbox placement, grouping, Kanban columns, decision logs, connectors, architecture diagrams, code snippets, tables, file references, templates; validate missing targets/cycle prevention.
+- [x] Canonical resources, project links, basic URL/file captures and project board references. Reuse managed attachment storage and extend restore coverage. Enrich in M4.
+- [x] Home widgets for active projects, next actions, milestones and project activity. Include projects and boards in search.
 
-Implemented in source (2026-12-17) and integrated on `main`. Every automated check passes, including `tests/m3_gate.rs`. Desktop verification is pending (MANUAL_VERIFICATION 3.1–3.32). The boxes stay unchecked until the user approves.
+Accepted by the user on 2026-12-17. Desktop verification run 1 passed 27 checks. Fixes for 3.13, 3.15 and 3.23 are in `bd9727f`; their retest, 3.26–3.32 and a physical-mouse drag check remain follow-ups (MANUAL_VERIFICATION).
 
 Gate: create project and nested board, place existing task twice, complete in one, both reflect change; removing placement retains task; restart preserves coordinates; attach file, backup/restore; test board nesting and performance.
 

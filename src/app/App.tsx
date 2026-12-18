@@ -25,6 +25,9 @@ const CalendarPage = lazy(() => import('../features/calendar/CalendarPage'))
 const ProjectsPage = lazy(() => import('../features/projects/ProjectsPage'))
 const BoardsPage = lazy(() => import('../features/boards/BoardsPage'))
 const LibraryPage = lazy(() => import('../features/resources/LibraryPage'))
+const LearningPage = lazy(() => import('../features/learning/LearningPage'))
+const ExplorePage = lazy(() => import('../features/explore/ExplorePage'))
+const FreeTimePage = lazy(() => import('../features/freetime/FreeTimePage'))
 const Gallery = import.meta.env.DEV ? lazy(() => import('../dev/Gallery')) : null
 
 function Workspace({ route }: { route: RouteId }) {
@@ -36,6 +39,9 @@ function Workspace({ route }: { route: RouteId }) {
     case 'projects': return <ProjectsPage />
     case 'boards': return <BoardsPage />
     case 'library': return <LibraryPage />
+    case 'learning': return <LearningPage />
+    case 'explore': return <ExplorePage />
+    case 'free-time': return <FreeTimePage />
     case 'notes': return <NotesPage />
     case 'settings': return <SettingsPage />
     case 'gallery': return Gallery
@@ -60,6 +66,7 @@ export default function App() {
   useProjectEvents()
   useResourceEvents()
   useBoardEvents()
+  // M4 owners mount their change listeners here: learning (K), explore (L), recommendations (M); N reuses resources.
   useOpenCaptureEvents()
 
   useEffect(() => {

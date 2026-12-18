@@ -43,6 +43,10 @@ pub enum EntityType {
     Board,
     Project,
     InboxItem,
+    /// M4 (migration 017).
+    LearningTopic,
+    ExploreItem,
+    Collection,
 }
 
 impl EntityType {
@@ -56,6 +60,9 @@ impl EntityType {
             Self::Board => "board",
             Self::Project => "project",
             Self::InboxItem => "inbox_item",
+            Self::LearningTopic => "learning_topic",
+            Self::ExploreItem => "explore_item",
+            Self::Collection => "collection",
         }
     }
 
@@ -70,6 +77,9 @@ impl EntityType {
             Self::Board => "child_board_id",
             Self::Project => "project_id",
             Self::InboxItem => "inbox_item_id",
+            Self::LearningTopic => "learning_topic_id",
+            Self::ExploreItem => "explore_item_id",
+            Self::Collection => "collection_id",
         }
     }
 
@@ -95,6 +105,15 @@ impl EntityType {
                 "SELECT EXISTS (SELECT 1 FROM projects WHERE id = ?1 AND archived_at IS NULL)"
             }
             Self::InboxItem => "SELECT EXISTS (SELECT 1 FROM inbox_items WHERE id = ?1)",
+            Self::LearningTopic => {
+                "SELECT EXISTS (SELECT 1 FROM learning_topics WHERE id = ?1 AND archived_at IS NULL)"
+            }
+            Self::ExploreItem => {
+                "SELECT EXISTS (SELECT 1 FROM explore_items WHERE id = ?1 AND archived_at IS NULL)"
+            }
+            Self::Collection => {
+                "SELECT EXISTS (SELECT 1 FROM resource_collections WHERE id = ?1 AND archived_at IS NULL)"
+            }
         }
     }
 }
@@ -247,6 +266,61 @@ pub fn insert_board(transaction: &Transaction<'_>, new: &NewBoard, now_ms: i64) 
         params![new.id, title, new.parent_board_id, kind, now_ms],
     )?;
     Ok(true)
+}
+
+/// Search triggers added by migration 017 (checked from version 17 on).
+pub const M4_SEARCH_TRIGGERS: &[&str] = &[
+    "search_learning_topics_after_insert",
+    "search_learning_topics_after_update",
+    "search_learning_topics_after_delete",
+    "search_explore_items_after_insert",
+    "search_explore_items_after_update",
+    "search_explore_items_after_delete",
+    "search_resource_collections_after_insert",
+    "search_resource_collections_after_update",
+    "search_resource_collections_after_delete",
+];
+
+/// M4 core rows (migration 017, ADR-045).
+pub fn validate_m4_schema(connection: &Connection) -> Result<()> {
+    connection.prepare(
+        "SELECT id, title, description, motivation, category, state, understanding, next_step,
+                interest_level, estimated_minutes, board_id, area_id, queue_position, last_session_at,
+                sort_order, created_at, updated_at, archived_at, revision FROM learning_topics LIMIT 0",
+    )?;
+    connection.prepare("SELECT project_id, topic_id, created_at FROM project_topics LIMIT 0")?;
+    connection.prepare("SELECT topic_id, resource_id, created_at FROM topic_resources LIMIT 0")?;
+    connection.prepare(
+        "SELECT id, title, category, description, url, resource_id, image_attachment_id,
+                estimated_minutes, cost_level, location, interest_level, setting, medium, energy,
+                state, experienced_at, last_viewed_at, created_at, updated_at, archived_at, revision
+         FROM explore_items LIMIT 0",
+    )?;
+    connection.prepare(
+        "SELECT id, title, description, sort_order, created_at, updated_at, archived_at, revision
+         FROM resource_collections LIMIT 0",
+    )?;
+    connection.prepare(
+        "SELECT collection_id, resource_id, position, created_at FROM collection_resources LIMIT 0",
+    )?;
+    connection.prepare(
+        "SELECT learning_topic_id, explore_item_id, collection_id FROM board_items LIMIT 0",
+    )?;
+    for name in [
+        "board_items_parent_insert",
+        "board_items_parent_update",
+        "board_connectors_same_board",
+    ] {
+        let present: bool = connection.query_row(
+            "SELECT EXISTS (SELECT 1 FROM sqlite_schema WHERE type = 'trigger' AND name = ?1)",
+            [name],
+            |row| row.get(0),
+        )?;
+        if !present {
+            return Err(AppError::new(ErrorCode::Unavailable));
+        }
+    }
+    crate::search::validate_triggers(connection, M4_SEARCH_TRIGGERS)
 }
 
 /// Search triggers added by migration 013 (checked from version 13 on).

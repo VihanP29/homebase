@@ -30,7 +30,18 @@ pub const MAX_CONFIG_VERSION: u32 = 1000;
 
 /// Built-in workspace routes that may appear in the sidebar (`routes.ts`).
 pub const NAVIGATION_KEYS: &[&str] = &[
-    "home", "inbox", "tasks", "planner", "calendar", "projects", "boards", "library", "notes",
+    "home",
+    "inbox",
+    "tasks",
+    "planner",
+    "calendar",
+    "projects",
+    "boards",
+    "library",
+    "learning",
+    "explore",
+    "free-time",
+    "notes",
     "settings",
 ];
 /// Routes that must stay reachable from the sidebar.

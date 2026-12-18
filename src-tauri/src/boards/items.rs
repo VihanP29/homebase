@@ -1409,6 +1409,22 @@ pub fn placeable(connection: &Connection, query: PlaceableQuery) -> Result<Vec<P
                     OR coalesce(a.original_name, '') LIKE ?1 ESCAPE '\\'))
              ORDER BY i.captured_at DESC LIMIT ?3"
         }
+        // M4 core rows (migration 017); their cards arrive with M4 integration.
+        EntityType::LearningTopic => {
+            "SELECT id, title, replace(state, '_', ' ') FROM learning_topics
+             WHERE archived_at IS NULL AND title LIKE ?1 ESCAPE '\\' AND ?2 = ?2
+             ORDER BY updated_at DESC LIMIT ?3"
+        }
+        EntityType::ExploreItem => {
+            "SELECT id, title, replace(category, '_', ' ') FROM explore_items
+             WHERE archived_at IS NULL AND title LIKE ?1 ESCAPE '\\' AND ?2 = ?2
+             ORDER BY updated_at DESC LIMIT ?3"
+        }
+        EntityType::Collection => {
+            "SELECT id, title, 'Collection' FROM resource_collections
+             WHERE archived_at IS NULL AND title LIKE ?1 ESCAPE '\\' AND ?2 = ?2
+             ORDER BY updated_at DESC LIMIT ?3"
+        }
         EntityType::Attachment => return Err(AppError::validation("entityType")),
     };
     let mut statement = connection.prepare(sql)?;

@@ -25,8 +25,13 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/014_projects.sql"),
     include_str!("../migrations/015_boards.sql"),
     include_str!("../migrations/016_resources.sql"),
+    include_str!("../migrations/017_m4_core.sql"),
+    include_str!("../migrations/018_learning.sql"),
+    include_str!("../migrations/019_explore.sql"),
+    include_str!("../migrations/020_recommendations.sql"),
+    include_str!("../migrations/021_library.sql"),
 ];
-pub const SCHEMA_VERSION: u32 = 16;
+pub const SCHEMA_VERSION: u32 = 21;
 pub const DATABASE_NAME: &str = "homebase.sqlite3";
 const APPLICATION_ID: i64 = 0x484F4D45;
 
@@ -198,6 +203,11 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     if expected_version >= 16 {
         crate::resources::validate_schema(connection)?;
     }
+    if expected_version >= 17 {
+        crate::workspace::validate_m4_schema(connection)?;
+    }
+    // M4 owners add their checks here: 18 learning (K), 19 explore (L),
+    // 20 recommendations (M), 21 library (N).
     validate_integrity(connection)
 }
 
@@ -266,6 +276,123 @@ mod tests {
                 .unwrap_or_else(|error| panic!("upgrade from version {version} failed: {error:?}"));
             assert_eq!(schema_version(&upgraded).unwrap(), SCHEMA_VERSION);
         }
+    }
+
+    #[test]
+    fn upgrading_v16_boards_keeps_cards_containers_and_connectors() {
+        // Migration 017 rebuilds board_items (ADR-045); nothing may be lost.
+        let temporary = tempfile::tempdir().unwrap();
+        let profile = Profile::lock(temporary.path()).unwrap();
+        let mut connection =
+            open_connection(&profile.database_path(), OpenFlags::default()).unwrap();
+        migrate(&mut connection, 0, &MIGRATIONS[..16]).unwrap();
+        let id = |n: u8| format!("00000000-0000-4000-8000-0000000000{n:02}");
+        let (board, task, group, card, other, connector) =
+            (id(1), id(2), id(3), id(4), id(5), id(6));
+        connection.execute_batch(&format!(
+            "INSERT INTO boards (id, title, kind, created_at, updated_at) VALUES ('{board}', 'Ideas', 'space', 1, 1);
+             INSERT INTO areas (id, name, sort_order, created_at, updated_at) VALUES ('{area}', 'Personal', 0, 1, 1);
+             INSERT INTO task_lists (id, area_id, name, sort_order, created_at, updated_at) VALUES ('{list}', '{area}', 'Inbox', 0, 1, 1);
+             INSERT INTO tasks (id, list_id, title, created_at, updated_at) VALUES ('{task}', '{list}', 'Write notes', 1, 1);
+             INSERT INTO board_items (id, board_id, kind, x, y, width, height, created_at, updated_at, revision)
+                 VALUES ('{group}', '{board}', 'group', 0, 0, 600, 400, 1, 1, 3);
+             INSERT INTO board_items (id, board_id, kind, task_id, parent_item_id, x, y, width, height, z, created_at, updated_at, revision)
+                 VALUES ('{card}', '{board}', 'task', '{task}', '{group}', 32, 48, 240, 96, 2, 1, 2, 5);
+             INSERT INTO board_items (id, board_id, kind, content, x, y, width, height, created_at, updated_at)
+                 VALUES ('{other}', '{board}', 'label', '{{\"text\":\"Later\"}}', 700, 0, 160, 48, 1, 1);
+             INSERT INTO board_connectors (id, board_id, from_item_id, to_item_id, label, style, created_at, updated_at, revision)
+                 VALUES ('{connector}', '{board}', '{card}', '{other}', 'next', 'dashed', 1, 1, 4);",
+            area = id(7),
+            list = id(8),
+        ))
+        .unwrap();
+        drop(connection);
+
+        let upgraded = profile.open().unwrap();
+        assert_eq!(schema_version(&upgraded).unwrap(), SCHEMA_VERSION);
+        let row: (String, Option<String>, Option<String>, i64, i64, i64, i64, i64, i64) = upgraded
+            .query_row(
+                "SELECT kind, task_id, parent_item_id, x, y, width, height, z, revision FROM board_items WHERE id = ?1",
+                [&card],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?, r.get(8)?)),
+            )
+            .unwrap();
+        assert_eq!(
+            row,
+            (
+                "task".into(),
+                Some(task.clone()),
+                Some(group.clone()),
+                32,
+                48,
+                240,
+                96,
+                2,
+                5
+            )
+        );
+        let items: i64 = upgraded
+            .query_row("SELECT count(*) FROM board_items", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(items, 3);
+        let link: (String, String, String, String, i64) = upgraded
+            .query_row(
+                "SELECT from_item_id, to_item_id, label, style, revision FROM board_connectors WHERE id = ?1",
+                [&connector],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+            )
+            .unwrap();
+        assert_eq!(
+            link,
+            (
+                card.clone(),
+                other.clone(),
+                "next".into(),
+                "dashed".into(),
+                4
+            )
+        );
+        // Foreign keys and the recreated rules still hold.
+        assert!(upgraded
+            .execute(&format!("DELETE FROM board_items WHERE id = '{other}'"), [])
+            .is_ok());
+        let left: i64 = upgraded
+            .query_row("SELECT count(*) FROM board_connectors", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(left, 0, "connectors still cascade with their endpoint");
+        assert!(
+            upgraded
+                .execute(
+                    &format!(
+                        "UPDATE board_items SET parent_item_id = '{card}' WHERE id = '{group}'"
+                    ),
+                    [],
+                )
+                .is_err(),
+            "only containers hold items"
+        );
+        assert!(upgraded
+            .execute(
+                &format!("INSERT INTO board_items (id, board_id, kind, learning_topic_id, x, y, width, height, created_at, updated_at)
+                          VALUES ('{x}', '{board}', 'task', NULL, 0, 0, 100, 50, 1, 1)", x = id(9)),
+                [],
+            )
+            .is_ok());
+        let stale: bool = upgraded
+            .query_row("SELECT EXISTS (SELECT 1 FROM sqlite_schema WHERE name LIKE '%m4_copy%' OR name = 'board_items_new')", [], |r| r.get(0))
+            .unwrap();
+        assert!(!stale, "no rebuild leftovers");
+        let sql: String = upgraded
+            .query_row(
+                "SELECT sql FROM sqlite_schema WHERE name = 'board_items'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert!(
+            sql.contains("REFERENCES \"board_items\"") || sql.contains("REFERENCES board_items "),
+            "self-reference renamed: {sql}"
+        );
     }
 
     #[test]

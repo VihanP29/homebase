@@ -16,7 +16,7 @@
 | M0 Foundation | Partial | Frontend, Rust, packaging, smoke, advisory and license checks passed. Physical offline use, remaining interaction/accessibility checks are open. ADR-016–025 approved 2026-12-15. |
 | M1 Capture/tasks/home | Approved | All M1 slices are in source on `main` (`18f41e0`). 89 frontend and 81 Rust tests pass, including the end-to-end gate test. Native desktop UI verification of the workflows is still pending. |
 | M2 Planner/calendar | Accepted with follow-ups | The user directed M3 to begin on 2026-12-16. Open: 2.17 physical-mouse drag check; 1.14 and 2.21 retests; 1.2 physical shortcut. |
-| M3 Projects/boards | Partial | Implemented and integrated on `main` (2026-12-17); every automated check passes. Desktop verification is pending: MANUAL_VERIFICATION 3.1–3.32. |
+| M3 Projects/boards | Accepted with follow-ups | User approved 2026-12-17. Open: retest 3.13/3.15/3.23, 3.26–3.32, physical-mouse board drag. |
 | M4 Learning/discovery | Planned | Library, Explore, Free-Time, rediscovery |
 | M5 Reflection/history | Planned | Journal, timeline, review, goals/habits |
 | M6 Everyday life | Planned | Finance, shopping, weather, utilities |
@@ -296,6 +296,19 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Checklist fix:
   - **3.22:** removing a reference card is immediate by design (nothing is lost); content cards confirm.
 - Retest list in MANUAL_VERIFICATION, "Retest after M3 run 1".
+
+### 2026-12-17 · M3 approved; M4 begins · main
+
+- The user approved M3 ("m3 approved begin m4"). The follow-ups above stay open.
+
+### 2026-12-17 · M4 baseline · main
+
+- Shared contract:
+  - Migration 017: topics, Explore items, collections and their links; `board_items` rebuilt for the new card kinds, with a populated-v16 upgrade test; search arms.
+  - `workspace::EntityType` extended; board picker search for the new kinds.
+  - Routes `learning`, `explore` and `free-time` with placeholder pages; scopes; palette routes.
+  - Plan: [M4_PLAN](M4_PLAN.md), ADR-045.
+- Agents K (learning), L (explore), M (recommendations) and N (library) start from this commit.
 
 ### Session template
 - Date / agent / branch / commit:
