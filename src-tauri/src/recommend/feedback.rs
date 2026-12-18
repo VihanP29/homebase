@@ -430,7 +430,10 @@ pub(crate) fn undo(transaction: &Transaction<'_>, undo: &FeedbackUndo) -> Result
 }
 
 /// Bring an item back: forget its dismissals and snoozes.
-pub(crate) fn restore(transaction: &Transaction<'_>, input: &RestoreInput) -> Result<FeedbackResult> {
+pub(crate) fn restore(
+    transaction: &Transaction<'_>,
+    input: &RestoreInput,
+) -> Result<FeedbackResult> {
     input.entity.validate()?;
     let removed = transaction.execute(
         "DELETE FROM recommendation_feedback

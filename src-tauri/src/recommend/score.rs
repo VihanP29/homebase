@@ -6,8 +6,8 @@
 use super::{
     candidates::{Candidate, SourceState},
     feedback::Exposure,
-    Activity, Category, Energy, EntityType, FreeTimeContext, Medium, RecommendationSettings,
-    Reason, ReasonCode, Setting, Suggestion, DAY_MS,
+    Activity, Category, Energy, EntityType, FreeTimeContext, Medium, Reason, ReasonCode,
+    RecommendationSettings, Setting, Suggestion, DAY_MS,
 };
 
 /// Reasons joined into `why`.
@@ -140,7 +140,12 @@ impl Builder {
         ));
     }
 
-    fn finish<'a>(mut self, candidate: &'a Candidate, seed: u32, lead: Option<ReasonCode>) -> Scored<'a> {
+    fn finish<'a>(
+        mut self,
+        candidate: &'a Candidate,
+        seed: u32,
+        lead: Option<ReasonCode>,
+    ) -> Scored<'a> {
         // A stable sort keeps insertion order for equal points; the lead
         // reason (the time fit in Free-Time, the source in Rediscover)
         // always comes first.
@@ -152,7 +157,11 @@ impl Builder {
         Scored {
             candidate,
             score: self.score,
-            tie: tie(seed, candidate.entity.entity_type, &candidate.entity.entity_id),
+            tie: tie(
+                seed,
+                candidate.entity.entity_type,
+                &candidate.entity.entity_id,
+            ),
             reasons: self.reasons.into_iter().map(|(_, reason)| reason).collect(),
         }
     }
@@ -193,7 +202,10 @@ fn unseen(candidate: &Candidate) -> &'static str {
 /// Days since saved, and whether it was seen since.
 fn recency(builder: &mut Builder, candidate: &Candidate, now: i64) {
     let saved_days = days_between(candidate.saved_at, now);
-    let touched = candidate.last_seen_at.unwrap_or(candidate.saved_at).max(candidate.saved_at);
+    let touched = candidate
+        .last_seen_at
+        .unwrap_or(candidate.saved_at)
+        .max(candidate.saved_at);
     let quiet_days = days_between(touched, now);
     let points = i32::try_from((quiet_days / 7).min(12) * 2).unwrap_or(24);
     if saved_days < RECENCY_DAYS {
@@ -203,7 +215,12 @@ fn recency(builder: &mut Builder, candidate: &Candidate, now: i64) {
     let text = match candidate.last_seen_at {
         None => format!("saved {}, {}", ago(saved_days), unseen(candidate)),
         Some(_) if quiet_days >= 14 => {
-            format!("saved {}, {} {}", ago(saved_days), seen_verb(candidate), ago(quiet_days))
+            format!(
+                "saved {}, {} {}",
+                ago(saved_days),
+                seen_verb(candidate),
+                ago(quiet_days)
+            )
         }
         Some(_) => {
             builder.add(points);
@@ -218,7 +235,11 @@ fn interest(builder: &mut Builder, candidate: &Candidate) {
         Some(level) => {
             let points = i32::from(level) * 6;
             if level >= 3 {
-                builder.because(points, ReasonCode::Interest, format!("you rated it {level}/5"));
+                builder.because(
+                    points,
+                    ReasonCode::Interest,
+                    format!("you rated it {level}/5"),
+                );
             } else {
                 builder.add(points);
             }
@@ -275,12 +296,19 @@ pub(crate) fn free_time<'a>(
     match candidate.minutes {
         Some(minutes) if minutes <= high => {
             if minutes >= low {
-                builder.because(30, ReasonCode::Duration, format!("fits {}", context.window.phrase()));
+                builder.because(
+                    30,
+                    ReasonCode::Duration,
+                    format!("fits {}", context.window.phrase()),
+                );
             } else {
                 builder.because(
                     15,
                     ReasonCode::Duration,
-                    format!("a quick {minutes} minutes, well within {}", context.window.phrase()),
+                    format!(
+                        "a quick {minutes} minutes, well within {}",
+                        context.window.phrase()
+                    ),
                 );
             }
         }
@@ -378,7 +406,11 @@ pub(crate) fn surprise<'a>(
     now: i64,
 ) -> Scored<'a> {
     let mut builder = Builder::new();
-    builder.because(0, ReasonCode::Random, "a random pick from what you’ve saved");
+    builder.because(
+        0,
+        ReasonCode::Random,
+        "a random pick from what you’ve saved",
+    );
     if let Some(level) = candidate.interest.filter(|level| *level >= 3) {
         builder.because(0, ReasonCode::Interest, format!("you rated it {level}/5"));
     }
@@ -464,9 +496,17 @@ pub(crate) fn related<'a>(
         } else if !target.topic_category.is_empty()
             && target.topic_category == candidate.topic_category
         {
-            builder.because(40, ReasonCode::Related, format!("also about {}", candidate.topic_category));
+            builder.because(
+                40,
+                ReasonCode::Related,
+                format!("also about {}", candidate.topic_category),
+            );
         } else if target.area_id.is_some() && target.area_id == candidate.area_id {
-            builder.because(30, ReasonCode::Related, format!("same area as “{}”", target.title));
+            builder.because(
+                30,
+                ReasonCode::Related,
+                format!("same area as “{}”", target.title),
+            );
         } else {
             return None;
         }

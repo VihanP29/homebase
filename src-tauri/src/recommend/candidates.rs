@@ -283,7 +283,10 @@ pub(crate) fn gather(connection: &Connection) -> Result<Vec<Candidate>> {
 }
 
 /// Explicit links from one entity to others, with a phrase naming the link.
-pub(crate) fn links(connection: &Connection, entity: &EntityRef) -> Result<HashMap<EntityRef, String>> {
+pub(crate) fn links(
+    connection: &Connection,
+    entity: &EntityRef,
+) -> Result<HashMap<EntityRef, String>> {
     let id = entity.entity_id.as_str();
     let title = super::feedback::title(connection, entity)?.unwrap_or_default();
     let mut found: HashMap<EntityRef, String> = HashMap::new();

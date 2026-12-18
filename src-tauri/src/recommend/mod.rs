@@ -178,7 +178,9 @@ impl Category {
     }
 
     pub fn parse(value: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|category| category.as_str() == value)
+        Self::ALL
+            .into_iter()
+            .find(|category| category.as_str() == value)
     }
 
     pub const fn label(self) -> &'static str {
@@ -623,9 +625,7 @@ pub fn suggest(connection: &Connection, query: &SuggestQuery, now: i64) -> Resul
         SuggestMode::Surprise => {
             let mut picks: Vec<Scored> = snapshot
                 .eligible(now)
-                .map(|(candidate, exposure)| {
-                    score::surprise(candidate, &exposure, query.seed, now)
-                })
+                .map(|(candidate, exposure)| score::surprise(candidate, &exposure, query.seed, now))
                 .collect();
             score::rank(&mut picks);
             picks
@@ -652,7 +652,12 @@ pub fn suggest(connection: &Connection, query: &SuggestQuery, now: i64) -> Resul
     })
 }
 
-fn nothing_fits(snapshot: &Snapshot, query: &SuggestQuery, any_matched: bool, now: i64) -> NothingFits {
+fn nothing_fits(
+    snapshot: &Snapshot,
+    query: &SuggestQuery,
+    any_matched: bool,
+    now: i64,
+) -> NothingFits {
     let context = &query.context;
     let fits = |context: &FreeTimeContext| !snapshot.matches(context, query.seed, now).is_empty();
     let longer_window = TimeWindow::ALL
@@ -703,7 +708,11 @@ pub fn related(connection: &Connection, query: &RelatedQuery, now: i64) -> Resul
 }
 
 /// Forgotten items: eligible and untouched for the frequency's threshold.
-pub fn rediscover(connection: &Connection, query: &RediscoveryQuery, now: i64) -> Result<Rediscovery> {
+pub fn rediscover(
+    connection: &Connection,
+    query: &RediscoveryQuery,
+    now: i64,
+) -> Result<Rediscovery> {
     let snapshot = Snapshot::load(connection)?;
     let frequency = snapshot.settings.frequency;
     if !snapshot.settings.enabled {
@@ -805,7 +814,8 @@ pub fn validate_schema(connection: &Connection) -> Result<()> {
         "SELECT id, enabled, frequency, cooldown_days, history_reset_at, updated_at, revision
          FROM recommendation_settings LIMIT 0",
     )?;
-    connection.prepare("SELECT category, created_at FROM recommendation_excluded_categories LIMIT 0")?;
+    connection
+        .prepare("SELECT category, created_at FROM recommendation_excluded_categories LIMIT 0")?;
     connection.prepare(
         "SELECT id, entity_type, entity_id, kind, surface, snoozed_until, occurred_at
          FROM recommendation_feedback LIMIT 0",
