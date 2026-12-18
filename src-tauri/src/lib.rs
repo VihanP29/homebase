@@ -6,6 +6,7 @@ pub mod db;
 pub mod layout;
 pub mod planner;
 pub mod projects;
+pub mod recommend;
 pub mod recovery;
 pub mod recurrence;
 pub mod reminders;
