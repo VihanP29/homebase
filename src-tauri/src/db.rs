@@ -230,6 +230,9 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     }
     // M5 owners add their checks here, in version order: 23 journal (O),
     // 24 timeline (P), 25 reviews (Q), 26 goals (R).
+    if expected_version >= 26 {
+        crate::goals::validate_schema(connection)?;
+    }
     validate_integrity(connection)
 }
 
