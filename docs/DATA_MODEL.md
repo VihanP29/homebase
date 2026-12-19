@@ -62,6 +62,13 @@ Tasks without deadlines are valid. A task can be completed in any view, with one
 | board_items | board_id, kind, x, y, width, height, z_index, config_json, config_version, typed target FK columns | Exactly appropriate target for kind; dimensions > 0; board links cannot introduce ancestry cycles |
 | board_connectors | board_id, source_item_id, target_item_id, label?, style_json | Both endpoints in same board; cascade when placement removed |
 
+**As built in M5 (migrations 022–026; ADR-050 to ADR-054).**
+- **Core (022).** `journal_entries` (private by default, rediscovery opt-in per entry), `goals`, `habits`, `weekly_reviews` (one per week; a completed review must hold a snapshot). Global search sees journal entries only as "Journal entry · <date>" (or a standard entry's title) and never their bodies; only completed reviews are searchable.
+- **Journal (023).** Templates, entry tags, ordered attachments (RESTRICT; owned in orphan cleanup) and typed links to a task, project, milestone, topic, resource, event or goal (a deleted target removes only the link).
+- **Timeline (024).** A single policy revision row, per-kind recording overrides (on unless turned off) and private-by-default manual entries. Activity titles are resolved at read time, never stored.
+- **Weekly Reset (025).** Typed priorities with title snapshots and `done_at`, highlights, default skipped sections, and freeze triggers on completed reviews.
+- **Goals and habits (026).** Goal links to projects, tasks, milestones and habits; one occurrence row per habit and local day; a pause history that is never deleted; habit reminder records so roll-forward never duplicates.
+
 **As built in M4 (migrations 017–021; ADR-045 to ADR-049).**
 - **Core (017).** `learning_topics` (states curious → revisit later, next step, interest, estimated minutes, queue position, last session, optional knowledge board UNIQUE), `project_topics`, `topic_resources`, `explore_items` (15 categories; setting, medium, energy, cost, location, optional Library resource and image; saved or experienced; no due dates), `resource_collections` and `collection_resources`. `board_items` gains `learning_topic_id`, `explore_item_id` and `collection_id`.
 - **Learning (018).** `learning_items` (question, exercise or milestone), prerequisites (cycles refused) and related topics, paths with ordered topics, topic notes, sessions (one open at a time; resumed-from, starting point, next step, covered topics, resources used), `learning_settings` (progress display opt-in) and Inbox provenance.

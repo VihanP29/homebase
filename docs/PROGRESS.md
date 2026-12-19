@@ -18,7 +18,7 @@
 | M2 Planner/calendar | Accepted with follow-ups | The user directed M3 to begin on 2026-12-16. Open: 2.17 physical-mouse drag check; 1.14 and 2.21 retests; 1.2 physical shortcut. |
 | M3 Projects/boards | Accepted with follow-ups | User approved 2026-12-17. Open: retest 3.13/3.15/3.23, 3.26–3.32, physical-mouse board drag. |
 | M4 Learning/discovery | Approved with follow-ups | All four slices merged on `main` with lead integration. 240 frontend and 271 Rust tests pass, including `tests/m4_gate.rs`; typecheck, build, fmt and strict Clippy pass. Desktop run 1 (2026-12-19): 24/26 passed; the 2 failures are fixed and await retest (4.5, 4.14, 4.15). ADR-046–049. |
-| M5 Reflection/history | In progress | Journal, timeline, review, goals/habits |
+| M5 Reflection/history | Partial (awaiting desktop verification and approval) | All four slices merged on `main` with lead integration. 311 frontend and 323 Rust tests pass, including `tests/m5_gate.rs` (all five gate items); typecheck, build, fmt and strict Clippy pass. Not yet run in the desktop app (checks 5.1–5.31). Open: journal entries are not yet offered by rediscovery (the per-entry consent flag is stored and enforced as off). ADR-050–054. |
 | M6 Everyday life | Planned | Finance, shopping, weather, utilities |
 | M7 Hardening/integrations | Planned | Optional integrations, core acceptance audit |
 
@@ -357,6 +357,13 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Added routes (`journal`, `timeline`, `weekly-reset`, `goals`) with placeholder pages, change scopes, sidebar keys, palette routes and command stubs.
 - New test: journal text never reaches search, and a completed review needs its snapshot.
 - Plan: [M5_PLAN](M5_PLAN.md), with agents O, P, Q and R. Resume: [M5_HANDOFF](M5_HANDOFF.md).
+
+### 2026-12-19 · M5 integration · main
+- Merged `m5/timeline` (P), `m5/journal` (O), `m5/goals` (R) and `m5/reviews` (Q). Two agents paused at the 5-hour usage limit and resumed from lead checkpoints.
+- Lead wiring: `resource.saved` and `resource.consumed` activity (needed for gate 1), the timeline Settings card, journal attachments kept by orphan cleanup, `DailyReviewExtras` in the Planner end-of-day review, and a `journal.entry_created` event for reflections saved to the Journal.
+- `tests/m5_gate.rs`: permitted events reach the timeline and a turned-off kind is not recorded; private journal text never reaches search, the timeline, activity metadata, the widget or exports; a completed review's snapshot is unchanged after later edits and cannot be rewritten; skipped sections are left out; pausing a habit keeps history and paused days are never missed.
+- Checks: 311 Vitest, 323 Rust, typecheck, build, fmt and Clippy all pass. Manual checks 5.1–5.31 are written in MANUAL_VERIFICATION.md and not yet run.
+- Known limits: rediscovery does not offer journal entries yet; goals and habits can't be reordered; no area picker on goal and habit forms; Weekly Reset reschedule offers only next Monday or unplan; journal attachments use the file picker only.
 
 ### Session template
 - Date / agent / branch / commit:

@@ -166,6 +166,14 @@ Use made-up text only. For privacy checks, use the made-up phrase **pelican-midn
 | 5.21 | Habit: **Pause**, look at the week and **History** heatmap, try to check off today, then **Resume**. | Paused days show as paused, never as missed. Check-off is unavailable while paused. After Resume, earlier check-offs are all still there and **Pauses** lists the pause. |
 | 5.22 | Create "Gym" with **On these days** Mon/Wed/Fri, and "Read" with a weekly target of 3; turn **Show streak** on for one only. | Rest days aren't asked for. Only the opted-in habit shows a streak; no failure wording anywhere. |
 | 5.23 | Home → Customize: add **Goals** and **Habits today**. Check off a habit from Home. | The Goals page updates at once. |
+| 5.24 | Open **Weekly Reset**. Look at the stat cards and each section (responsibilities, projects, learning, personal life, Inbox). | The draft shows this week's real data. Finances and Shopping say they arrive in M6. A private capture shows only "Private capture". |
+| 5.25 | Click **Skip** on Learning and Inbox, then **Include** on Inbox again. | Skipped sections collapse; included ones return. |
+| 5.26 | **Find a priority**: add an unfinished task and a project as priorities; **Add a highlight** "Kept up with gym". In a section, plan a task for next Monday and **Archive** an Inbox capture. | Priorities and the highlight are listed. The task's planned date changes in Tasks; the capture leaves the Inbox. |
+| 5.27 | Write a **Reflection** with **pelican-midnight**, leave it out of the review, and save it to the Journal. Then **Save Review**. | The review becomes read-only. The Journal has a private "Weekly reflection" entry; ⌘K for "pelican" finds nothing. |
+| 5.28 | After saving, rename or complete the priority task in Tasks, then reopen the review from **Past reviews**. | The saved review still shows the original title and numbers. |
+| 5.29 | ⌘K: search **Weekly Reset**. | The completed review is found and opens. Drafts are not. |
+| 5.30 | Complete a review for last week too (**Review last week instead**), then **Compare selected** in History. | The comparison shows the change in each stat and the priorities carried over. |
+| 5.31 | Planner → end-of-day review. Home → Customize: add **Weekly objectives**. Quit and relaunch. | The review shows **Today at a glance** (completed tasks, focus planned vs actual, journal count only). The widget lists this week's priorities and lets you check them off. Everything survives the relaunch. |
 
 ## M4 parallel tracks (for an orchestrating tester)
 
