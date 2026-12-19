@@ -184,6 +184,19 @@ pub struct ReviewView {
     /// Draft: computed now. Completed: the snapshot's week, unchanged.
     pub week: WeekData,
     pub snapshot: Option<Snapshot>,
+    /// What can be chosen as a priority (drafts only; empty once completed).
+    pub candidates: Vec<Candidate>,
+}
+
+/// A task, project, learning topic or goal that can become a priority.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Candidate {
+    pub target_type: TargetType,
+    pub id: String,
+    pub title: String,
+    /// Short context: a due date, a project or a state.
+    pub detail: Option<String>,
 }
 
 /// History row: no reflection, no section detail.
@@ -540,11 +553,75 @@ pub fn view(connection: &Connection, query: &ReviewQuery, now_ms: i64) -> Result
             )?
         }
     };
+    let candidates = if snapshot.is_none() {
+        candidates(connection)?
+    } else {
+        Vec::new()
+    };
     Ok(ReviewView {
         review,
         week,
         snapshot,
+        candidates,
     })
+}
+
+/// Priority candidates: open tasks (most pressing first), projects that are
+/// not completed, unfinished learning topics and active or paused goals.
+pub fn candidates(connection: &Connection) -> Result<Vec<Candidate>> {
+    let sources: [(TargetType, String); 4] = [
+        (
+            TargetType::Task,
+            format!(
+                "SELECT t.id, t.title, coalesce('Due ' || t.due_date, p.name, a.name)
+                 FROM {} LEFT JOIN projects p ON p.id = t.project_id
+                 WHERE {} AND t.status = 'open' AND t.parent_task_id IS NULL
+                 ORDER BY t.due_date IS NULL, t.due_date, t.priority IS NULL, t.priority,
+                          t.planned_date IS NULL, t.planned_date, t.sort_order, t.id
+                 LIMIT 150",
+                crate::planner::TASK_SOURCE,
+                crate::planner::VISIBLE
+            ),
+        ),
+        (
+            TargetType::Project,
+            "SELECT id, name, replace(status, '_', ' ') FROM projects
+             WHERE archived_at IS NULL AND status <> 'completed'
+             ORDER BY status <> 'active', sort_order, id LIMIT 100"
+                .into(),
+        ),
+        (
+            TargetType::LearningTopic,
+            "SELECT id, title, replace(state, '_', ' ') FROM learning_topics
+             WHERE archived_at IS NULL AND state <> 'completed'
+             ORDER BY state NOT IN ('in_progress', 'exploring'), queue_position, sort_order, id
+             LIMIT 100"
+                .into(),
+        ),
+        (
+            TargetType::Goal,
+            "SELECT id, title, category FROM goals
+             WHERE archived_at IS NULL AND state IN ('active', 'paused')
+             ORDER BY state <> 'active', sort_order, id LIMIT 100"
+                .into(),
+        ),
+    ];
+    let mut out = Vec::new();
+    for (target_type, sql) in sources {
+        let mut statement = connection.prepare(&sql)?;
+        let rows = statement.query_map([], |row| {
+            Ok(Candidate {
+                target_type,
+                id: row.get(0)?,
+                title: row.get(1)?,
+                detail: row.get(2)?,
+            })
+        })?;
+        for row in rows {
+            out.push(row?);
+        }
+    }
+    Ok(out)
 }
 
 pub fn settings(connection: &Connection) -> Result<ReviewSettings> {

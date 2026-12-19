@@ -340,6 +340,15 @@ fn live_sections_gather_every_module_without_private_text() {
         .iter()
         .any(|highlight| highlight.key.starts_with("milestone:")));
 
+    let kinds: Vec<_> = view
+        .candidates
+        .iter()
+        .map(|c| (c.target_type, c.title.as_str()))
+        .collect();
+    assert!(kinds.contains(&(TargetType::Task, "Pay library fine")));
+    assert!(kinds.contains(&(TargetType::Project, "Siamux reliability")));
+    assert!(kinds.contains(&(TargetType::LearningTopic, "Database storage internals")));
+    assert!(!kinds.contains(&(TargetType::Task, "Ship retry logic")));
     let text = serde_json::to_string(&view).unwrap();
     for secret in [
         SECRET,
@@ -474,6 +483,7 @@ fn a_completed_snapshot_never_changes_after_later_edits() {
     let view_after = view(&db, &query(&done), NOW + DAY).unwrap();
     assert_eq!(view_after.week, view_before.week);
     assert_eq!(view_after.snapshot, view_before.snapshot);
+    assert!(view_after.candidates.is_empty());
     // Priorities keep their chosen titles; the deleted-target link clears.
     let after = require(&db, &done.id).unwrap();
     assert_eq!(after.priorities[0].title, "Write design doc");
