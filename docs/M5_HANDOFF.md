@@ -15,6 +15,13 @@ Resume with: "resume M5 from docs/M5_HANDOFF.md".
 
 Each agent keeps `docs/handoff/M5_<O|P|Q|R>_STATUS.md` on its branch. Worktrees use a symlinked `node_modules` from main.
 
+## Status 2026-12-19 (usage limit; resets 4:30pm America/New_York)
+- **P Timeline:** merged into main. Lead added `resource.saved` and `resource.consumed` events (with a test) and mounted the Settings card.
+- **O Journal:** finished on `m5/journal` (`e569c92`), all checks passed; merging next. Lead must add `AND NOT EXISTS (SELECT 1 FROM journal_entry_attachments j WHERE j.attachment_id = a.id)` to `cleanup_orphans`.
+- **Q Weekly Reset:** stopped at the limit. Lead WIP checkpoint `2be065c` (6 agent commits before it). Unreviewed.
+- **R Goals:** stopped at the limit. Lead WIP checkpoint `4a6b4ce` (3 agent commits before it). Unreviewed.
+- After the reset: resume Q and R from their checkpoints and status files.
+
 ## To resume
 1. For each branch, commit any uncommitted files as a WIP checkpoint, then resume the agent (or start a new one with its M5_PLAN row and a note to continue from its status file).
 2. Review each branch for scope and risky patterns, then merge it, resolving marked-block conflicts by union; keep the db.rs hooks in version order 23, 24, 25, 26.
