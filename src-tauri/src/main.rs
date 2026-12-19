@@ -522,6 +522,20 @@ fn main() {
             commands::library::unlink_resource_note,
             commands::library::dismiss_duplicate_hint,
             // M5 Agent O (journal)
+            commands::journal::get_journal_month,
+            commands::journal::get_journal_entry,
+            commands::journal::get_journal_status,
+            commands::journal::search_journal,
+            commands::journal::get_journal_day_activity,
+            commands::journal::get_journal_link_targets,
+            commands::journal::get_journal_templates,
+            commands::journal::create_journal_entry,
+            commands::journal::edit_journal_entry,
+            commands::journal::archive_journal_entry,
+            commands::journal::delete_journal_entry,
+            commands::journal::create_journal_template,
+            commands::journal::edit_journal_template,
+            commands::journal::delete_journal_template,
             // M5 Agent P (timeline)
             // M5 Agent Q (reviews)
             // M5 Agent R (goals)
