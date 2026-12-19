@@ -6,12 +6,14 @@
 //!    not in global search, the timeline,
 //!    activity metadata, the journal widget status or timeline exports.
 //!
-//! Weekly Reset snapshots, skipped sections and habit pauses (gate 3–5) are
-//! added when those slices merge.
+//! 5. Pausing a habit keeps its history; paused days are never missed.
+//!
+//! Weekly Reset snapshots and skipped sections (gate 3–4) are added when that
+//! slice merges.
 
 use homebase::{
     db::Profile,
-    journal, resources, search,
+    goals, journal, resources, search,
     settings::{self, SettingsUpdate, Theme},
     tasks, timeline,
 };
@@ -170,4 +172,71 @@ fn timeline_records_permitted_events_and_journal_text_never_leaks() {
     // The Journal's own private search still finds it.
     let own = journal::search(&db, &decode(json!({ "query": "pelican" }))).unwrap();
     assert_eq!(own.len(), 2);
+}
+
+#[test]
+fn pausing_a_habit_keeps_its_history() {
+    let temp = tempfile::tempdir().unwrap();
+    let profile = Profile::lock(temp.path()).unwrap();
+    let mut db = profile.open().unwrap();
+    // Monday 2027-01-04, noon UTC.
+    let monday = 1_799_064_000_000;
+    let day = 86_400_000;
+    let habit = goals::create_habit(
+        &mut db,
+        decode(json!({ "id": id(), "name": "Stretch", "frequency": "daily", "timezone": "UTC" })),
+        monday,
+    )
+    .unwrap()
+    .habit;
+    for (offset, date) in ["2027-01-04", "2027-01-05"].iter().enumerate() {
+        goals::log_day(
+            &mut db,
+            decode(json!({ "habitId": habit.id, "localDate": date })),
+            monday + offset as i64 * day,
+        )
+        .unwrap();
+    }
+    let current = goals::require_habit(&db, &habit.id, monday + day).unwrap();
+    let paused = goals::set_habit_paused(
+        &mut db,
+        decode(json!({ "id": habit.id, "expectedRevision": current.revision, "paused": true })),
+        monday + 2 * day,
+    )
+    .unwrap()
+    .habit;
+    // Logging while paused is refused, and nothing is lost.
+    assert!(goals::log_day(
+        &mut db,
+        decode(json!({ "habitId": habit.id, "localDate": "2027-01-06" })),
+        monday + 2 * day,
+    )
+    .is_err());
+    assert_eq!(paused.logged_days, 2);
+    let resumed = goals::set_habit_paused(
+        &mut db,
+        decode(json!({ "id": habit.id, "expectedRevision": paused.revision, "paused": false })),
+        monday + 4 * day,
+    )
+    .unwrap()
+    .habit;
+    assert_eq!(resumed.logged_days, 2);
+    assert_eq!(resumed.pauses.len(), 1, "the pause is kept as history");
+
+    let history = goals::history(
+        &db,
+        &decode(json!({ "habitId": habit.id, "from": "2027-01-04", "to": "2027-01-08" })),
+        monday + 4 * day,
+    )
+    .unwrap();
+    let days = serde_json::to_value(&history.days).unwrap();
+    let status: Vec<&str> = days
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["status"].as_str().unwrap())
+        .collect();
+    assert_eq!(&status[..2], ["done", "done"]);
+    assert_eq!(&status[2..5], ["paused", "paused", "paused"], "{status:?}");
+    assert_eq!(history.logged_days, 2);
 }

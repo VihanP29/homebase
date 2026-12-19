@@ -158,6 +158,14 @@ Use made-up text only. For privacy checks, use the made-up phrase **pelican-midn
 | 5.13 | Journal → **Templates** → **+ Template**: create "Evening check-in", then **Write from template**, then delete the template. | The new entry starts with the template text. Deleting the template keeps entries written from it. |
 | 5.14 | In an entry: **Archive**, try to edit, then **Restore**. Then **Delete…** → **Delete permanently**. | Archived entries are read-only. Delete asks first; afterwards the entry is gone from the Journal and the timeline keeps only "Journal entry" (or "Deleted item"). |
 | 5.15 | Open the same entry in two windows (or edit, then change it elsewhere and come back). | A notice says it changed elsewhere; nothing is silently overwritten. |
+| 5.16 | Goals → **+ Add** → Goal: "Run a 10k", category Health, target 10 km, now at 2. Then **Update** progress to 5. | The goal shows 50%. It survives quit and relaunch. |
+| 5.17 | Open the goal → **Link** a project and two tasks; switch progress to linked. Complete one task in Tasks. | Linked progress shows 50% and updates without a reload. Unlinking removes only the link. |
+| 5.18 | Goal → **Mark reached**. Open Timeline → Today. | The goal shows as reached; the timeline shows "Goal reached" once. |
+| 5.19 | Goals → Habits → **+ Add** → Habit: "Stretch", daily, reminder 2 minutes from now. Leave Homebase open. | A reminder appears in Reminders (and as a notification) at that time. Logging today before then removes it. |
+| 5.20 | Habit: check off today in **This week**, then uncheck and recheck. | Each click toggles today; the count never doubles. |
+| 5.21 | Habit: **Pause**, look at the week and **History** heatmap, try to check off today, then **Resume**. | Paused days show as paused, never as missed. Check-off is unavailable while paused. After Resume, earlier check-offs are all still there and **Pauses** lists the pause. |
+| 5.22 | Create "Gym" with **On these days** Mon/Wed/Fri, and "Read" with a weekly target of 3; turn **Show streak** on for one only. | Rest days aren't asked for. Only the opted-in habit shows a streak; no failure wording anywhere. |
+| 5.23 | Home → Customize: add **Goals** and **Habits today**. Check off a habit from Home. | The Goals page updates at once. |
 
 ## M4 parallel tracks (for an orchestrating tester)
 
