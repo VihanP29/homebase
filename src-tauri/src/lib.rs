@@ -13,6 +13,7 @@ pub mod recommend;
 pub mod recovery;
 pub mod recurrence;
 pub mod reminders;
+pub mod reviews;
 pub mod resources;
 pub mod schedule;
 pub mod search;
