@@ -10,6 +10,7 @@ import { savedPlacesWidget } from '../features/explore/widgets'
 import { recentActivityWidget } from '../features/timeline/widgets'
 import { journalWidget } from '../features/journal/widgets'
 import { goalsWidget, habitsTodayWidget } from '../features/goals/widgets'
+import { weeklyObjectivesWidget } from '../features/reviews/widgets'
 import { continueLearningWidget, learningQueueWidget } from '../features/learning/widgets'
 import { remindersWidget } from './RemindersWidget'
 import { activeProjectsWidget, milestonesWidget, nextActionsWidget, projectActivityWidget } from '../features/projects/widgets'
@@ -135,6 +136,8 @@ export const widgetTypes: readonly RegisteredWidget[] = [
   // M5 Agent R: habit and goal widgets.
   register(habitsTodayWidget),
   register(goalsWidget),
+  // M5 Agent Q: weekly objectives widget.
+  register(weeklyObjectivesWidget),
 ]
 
 const byId = new Map(widgetTypes.map(type => [type.id, type]))

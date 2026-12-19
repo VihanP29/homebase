@@ -15,6 +15,7 @@ import { useResourceEvents } from '../features/resources/query'
 import { useExploreEvents } from '../features/explore/query'
 import { useJournalEvents } from '../features/journal/query'
 import { useGoalEvents } from '../features/goals/query'
+import { useReviewEvents } from '../features/reviews/query'
 import { useBoardEvents } from '../features/boards/query'
 import { useLibraryEvents } from '../features/library/query'
 import { useRecommendationEvents } from '../features/freetime/query'
@@ -90,6 +91,7 @@ export default function App() {
   useTimelineEvents()
   useJournalEvents()
   useGoalEvents()
+  useReviewEvents()
   useOpenCaptureEvents()
 
   useEffect(() => {

@@ -1,0 +1,870 @@
+{
+  "completed": {
+    "candidates": [],
+    "review": {
+      "completedAt": 1800000000000,
+      "highlights": [
+        {
+          "id": "4dcc9665-1f0f-4571-ae40-0aeecc3aa8c0",
+          "position": 0,
+          "sourceKey": null,
+          "text": "Kept up with gym"
+        }
+      ],
+      "id": "bad075ad-c609-4535-a09b-3aba376a49bc",
+      "journalEntryId": null,
+      "journalEntryRevision": null,
+      "priorities": [
+        {
+          "doneAt": null,
+          "id": "49673da5-1380-45ab-b177-b7da67e41d1f",
+          "note": "Monday",
+          "rank": 0,
+          "revision": 0,
+          "targetDone": false,
+          "targetId": "cbb7c4c7-be8b-4d34-9b80-7722b57dc3dc",
+          "targetMissing": false,
+          "targetType": "task",
+          "title": "Write design doc"
+        }
+      ],
+      "reflection": "Synthetic reflection",
+      "reflectionIncluded": true,
+      "revision": 2,
+      "skippedSections": [],
+      "startedAt": 1800000000000,
+      "state": "completed",
+      "timeZone": "UTC",
+      "updatedAt": 1800000000000,
+      "weekEnd": "2027-01-17",
+      "weekStart": "2027-01-11"
+    },
+    "snapshot": {
+      "completedAt": 1800000000000,
+      "highlights": [
+        "Kept up with gym"
+      ],
+      "priorities": [
+        {
+          "note": "Monday",
+          "rank": 0,
+          "targetId": "cbb7c4c7-be8b-4d34-9b80-7722b57dc3dc",
+          "targetType": "task",
+          "title": "Write design doc"
+        }
+      ],
+      "reflection": "Synthetic reflection",
+      "skippedSections": [],
+      "timeZone": "UTC",
+      "version": 1,
+      "week": {
+        "finances": {
+          "arrivesIn": "M6",
+          "available": false
+        },
+        "inbox": {
+          "open": {
+            "items": [
+              {
+                "capturedAt": 1798272000000,
+                "forgotten": true,
+                "id": "bffd2954-e6dc-4838-ae08-61ccb614e8aa",
+                "private": true,
+                "revision": 0,
+                "title": "Private capture"
+              },
+              {
+                "capturedAt": 1798272000000,
+                "forgotten": true,
+                "id": "db76eb9f-2f53-494d-b14d-13dfe5389b9b",
+                "private": false,
+                "revision": 0,
+                "title": "Look into vector databases"
+              }
+            ],
+            "total": 2
+          },
+          "rediscover": []
+        },
+        "learning": {
+          "resourcesConsumed": {
+            "items": [],
+            "total": 0
+          },
+          "sessions": {
+            "items": [
+              {
+                "id": "55e2df05-a752-4b23-86f3-43744e274dc9",
+                "minutes": 90,
+                "startedAt": 1799908200000,
+                "topicId": "6c3bb42d-1979-48f6-86de-4f1a5e662fdf",
+                "topicTitle": "Database storage internals"
+              }
+            ],
+            "total": 1
+          },
+          "topicsExplored": [
+            {
+              "id": "6c3bb42d-1979-48f6-86de-4f1a5e662fdf",
+              "state": "exploring",
+              "title": "Database storage internals"
+            }
+          ],
+          "topicsToContinue": [
+            {
+              "id": "6c3bb42d-1979-48f6-86de-4f1a5e662fdf",
+              "state": "exploring",
+              "title": "Database storage internals"
+            }
+          ]
+        },
+        "personal": {
+          "reminders": {
+            "items": [
+              {
+                "dueAt": 1800086400000,
+                "id": "0f8da65d-fcb8-494c-a7d8-3425a202e978",
+                "title": "Call the dentist"
+              }
+            ],
+            "total": 1
+          },
+          "savedExplore": {
+            "items": [
+              {
+                "category": "restaurant",
+                "id": "b125a7e6-272e-4ab2-8d74-39752f07cf73",
+                "revision": 0,
+                "title": "Somi Cafe"
+              }
+            ],
+            "total": 1
+          },
+          "shoppingAvailable": false,
+          "upcomingEvents": {
+            "items": [],
+            "total": 0
+          }
+        },
+        "projects": {
+          "inactive": [],
+          "milestonesReached": [
+            {
+              "completedAt": 1799827200000,
+              "id": "d672a99a-2864-4774-88d7-85a36dc80246",
+              "projectId": "bfad465c-4bc7-4044-9851-3d49c860fc6f",
+              "projectName": "Siamux reliability",
+              "title": "Retry layer shipped"
+            }
+          ],
+          "nextActions": [],
+          "workedOn": [
+            {
+              "id": "bfad465c-4bc7-4044-9851-3d49c860fc6f",
+              "lastWorkedAt": null,
+              "name": "Siamux reliability",
+              "status": "active",
+              "tasksCompleted": 1
+            }
+          ]
+        },
+        "referenceDate": "2027-01-15",
+        "responsibilities": {
+          "areasNeedingAttention": [
+            {
+              "areaId": "00000000-0000-4000-8000-000000000001",
+              "name": "Personal",
+              "overdue": 1,
+              "unfinished": 1
+            }
+          ],
+          "completed": {
+            "items": [
+              {
+                "areaName": "Personal",
+                "completedAt": 1799913600000,
+                "dueDate": null,
+                "id": "45ab450a-b31e-4475-9fab-711449fd71aa",
+                "plannedDate": null,
+                "projectName": "Siamux reliability",
+                "revision": 0,
+                "title": "Ship retry logic"
+              }
+            ],
+            "total": 1
+          },
+          "overdue": {
+            "items": [
+              {
+                "areaName": "Personal",
+                "completedAt": null,
+                "dueDate": "2027-01-10",
+                "id": "c3fac54a-a7a0-4c26-a661-5cbd7cbbd4b6",
+                "plannedDate": null,
+                "projectName": null,
+                "revision": 0,
+                "title": "Pay library fine"
+              }
+            ],
+            "total": 1
+          },
+          "unfinished": {
+            "items": [
+              {
+                "areaName": "Personal",
+                "completedAt": null,
+                "dueDate": null,
+                "id": "cbb7c4c7-be8b-4d34-9b80-7722b57dc3dc",
+                "plannedDate": "2027-01-13",
+                "projectName": null,
+                "revision": 0,
+                "title": "Write design doc"
+              }
+            ],
+            "total": 1
+          },
+          "upcoming": {
+            "items": [
+              {
+                "areaName": "Personal",
+                "completedAt": null,
+                "dueDate": "2027-01-18",
+                "id": "34d022b3-3f97-4d29-a71e-06f782062c9d",
+                "plannedDate": null,
+                "projectName": null,
+                "revision": 0,
+                "title": "Finish MHG"
+              }
+            ],
+            "total": 1
+          }
+        },
+        "stats": {
+          "journalEntries": 2,
+          "learningMinutes": 90,
+          "learningSessions": 1,
+          "milestonesReached": 1,
+          "projectsWorkedOn": 1,
+          "tasksCompleted": 1
+        },
+        "suggestedHighlights": [
+          {
+            "key": "milestone:d672a99a-2864-4774-88d7-85a36dc80246",
+            "text": "Reached “Retry layer shipped” in Siamux reliability"
+          },
+          {
+            "key": "project:bfad465c-4bc7-4044-9851-3d49c860fc6f",
+            "text": "Made progress on Siamux reliability (1 task done)"
+          },
+          {
+            "key": "learning:week",
+            "text": "1 learning session (1.5 h)"
+          },
+          {
+            "key": "topic:6c3bb42d-1979-48f6-86de-4f1a5e662fdf",
+            "text": "Studied Database storage internals"
+          },
+          {
+            "key": "tasks:week",
+            "text": "Completed 1 task"
+          }
+        ],
+        "weekEnd": "2027-01-17",
+        "weekStart": "2027-01-11"
+      },
+      "weekEnd": "2027-01-17",
+      "weekStart": "2027-01-11"
+    },
+    "week": {
+      "finances": {
+        "arrivesIn": "M6",
+        "available": false
+      },
+      "inbox": {
+        "open": {
+          "items": [
+            {
+              "capturedAt": 1798272000000,
+              "forgotten": true,
+              "id": "bffd2954-e6dc-4838-ae08-61ccb614e8aa",
+              "private": true,
+              "revision": 0,
+              "title": "Private capture"
+            },
+            {
+              "capturedAt": 1798272000000,
+              "forgotten": true,
+              "id": "db76eb9f-2f53-494d-b14d-13dfe5389b9b",
+              "private": false,
+              "revision": 0,
+              "title": "Look into vector databases"
+            }
+          ],
+          "total": 2
+        },
+        "rediscover": []
+      },
+      "learning": {
+        "resourcesConsumed": {
+          "items": [],
+          "total": 0
+        },
+        "sessions": {
+          "items": [
+            {
+              "id": "55e2df05-a752-4b23-86f3-43744e274dc9",
+              "minutes": 90,
+              "startedAt": 1799908200000,
+              "topicId": "6c3bb42d-1979-48f6-86de-4f1a5e662fdf",
+              "topicTitle": "Database storage internals"
+            }
+          ],
+          "total": 1
+        },
+        "topicsExplored": [
+          {
+            "id": "6c3bb42d-1979-48f6-86de-4f1a5e662fdf",
+            "state": "exploring",
+            "title": "Database storage internals"
+          }
+        ],
+        "topicsToContinue": [
+          {
+            "id": "6c3bb42d-1979-48f6-86de-4f1a5e662fdf",
+            "state": "exploring",
+            "title": "Database storage internals"
+          }
+        ]
+      },
+      "personal": {
+        "reminders": {
+          "items": [
+            {
+              "dueAt": 1800086400000,
+              "id": "0f8da65d-fcb8-494c-a7d8-3425a202e978",
+              "title": "Call the dentist"
+            }
+          ],
+          "total": 1
+        },
+        "savedExplore": {
+          "items": [
+            {
+              "category": "restaurant",
+              "id": "b125a7e6-272e-4ab2-8d74-39752f07cf73",
+              "revision": 0,
+              "title": "Somi Cafe"
+            }
+          ],
+          "total": 1
+        },
+        "shoppingAvailable": false,
+        "upcomingEvents": {
+          "items": [],
+          "total": 0
+        }
+      },
+      "projects": {
+        "inactive": [],
+        "milestonesReached": [
+          {
+            "completedAt": 1799827200000,
+            "id": "d672a99a-2864-4774-88d7-85a36dc80246",
+            "projectId": "bfad465c-4bc7-4044-9851-3d49c860fc6f",
+            "projectName": "Siamux reliability",
+            "title": "Retry layer shipped"
+          }
+        ],
+        "nextActions": [],
+        "workedOn": [
+          {
+            "id": "bfad465c-4bc7-4044-9851-3d49c860fc6f",
+            "lastWorkedAt": null,
+            "name": "Siamux reliability",
+            "status": "active",
+            "tasksCompleted": 1
+          }
+        ]
+      },
+      "referenceDate": "2027-01-15",
+      "responsibilities": {
+        "areasNeedingAttention": [
+          {
+            "areaId": "00000000-0000-4000-8000-000000000001",
+            "name": "Personal",
+            "overdue": 1,
+            "unfinished": 1
+          }
+        ],
+        "completed": {
+          "items": [
+            {
+              "areaName": "Personal",
+              "completedAt": 1799913600000,
+              "dueDate": null,
+              "id": "45ab450a-b31e-4475-9fab-711449fd71aa",
+              "plannedDate": null,
+              "projectName": "Siamux reliability",
+              "revision": 0,
+              "title": "Ship retry logic"
+            }
+          ],
+          "total": 1
+        },
+        "overdue": {
+          "items": [
+            {
+              "areaName": "Personal",
+              "completedAt": null,
+              "dueDate": "2027-01-10",
+              "id": "c3fac54a-a7a0-4c26-a661-5cbd7cbbd4b6",
+              "plannedDate": null,
+              "projectName": null,
+              "revision": 0,
+              "title": "Pay library fine"
+            }
+          ],
+          "total": 1
+        },
+        "unfinished": {
+          "items": [
+            {
+              "areaName": "Personal",
+              "completedAt": null,
+              "dueDate": null,
+              "id": "cbb7c4c7-be8b-4d34-9b80-7722b57dc3dc",
+              "plannedDate": "2027-01-13",
+              "projectName": null,
+              "revision": 0,
+              "title": "Write design doc"
+            }
+          ],
+          "total": 1
+        },
+        "upcoming": {
+          "items": [
+            {
+              "areaName": "Personal",
+              "completedAt": null,
+              "dueDate": "2027-01-18",
+              "id": "34d022b3-3f97-4d29-a71e-06f782062c9d",
+              "plannedDate": null,
+              "projectName": null,
+              "revision": 0,
+              "title": "Finish MHG"
+            }
+          ],
+          "total": 1
+        }
+      },
+      "stats": {
+        "journalEntries": 2,
+        "learningMinutes": 90,
+        "learningSessions": 1,
+        "milestonesReached": 1,
+        "projectsWorkedOn": 1,
+        "tasksCompleted": 1
+      },
+      "suggestedHighlights": [
+        {
+          "key": "milestone:d672a99a-2864-4774-88d7-85a36dc80246",
+          "text": "Reached “Retry layer shipped” in Siamux reliability"
+        },
+        {
+          "key": "project:bfad465c-4bc7-4044-9851-3d49c860fc6f",
+          "text": "Made progress on Siamux reliability (1 task done)"
+        },
+        {
+          "key": "learning:week",
+          "text": "1 learning session (1.5 h)"
+        },
+        {
+          "key": "topic:6c3bb42d-1979-48f6-86de-4f1a5e662fdf",
+          "text": "Studied Database storage internals"
+        },
+        {
+          "key": "tasks:week",
+          "text": "Completed 1 task"
+        }
+      ],
+      "weekEnd": "2027-01-17",
+      "weekStart": "2027-01-11"
+    }
+  },
+  "daily": {
+    "completed": [
+      {
+        "areaName": "Personal",
+        "completedAt": 1799913600000,
+        "dueDate": null,
+        "id": "45ab450a-b31e-4475-9fab-711449fd71aa",
+        "plannedDate": null,
+        "projectName": "Siamux reliability",
+        "revision": 0,
+        "title": "Ship retry logic"
+      }
+    ],
+    "date": "2027-01-14",
+    "focus": {
+      "actualMinutes": 0,
+      "inProgress": false,
+      "plannedMinutes": 0,
+      "sessions": 0
+    },
+    "journalEntries": 1
+  },
+  "draft": {
+    "candidates": [
+      {
+        "detail": "Due 2027-01-10",
+        "id": "c3fac54a-a7a0-4c26-a661-5cbd7cbbd4b6",
+        "targetType": "task",
+        "title": "Pay library fine"
+      },
+      {
+        "detail": "Due 2027-01-18",
+        "id": "34d022b3-3f97-4d29-a71e-06f782062c9d",
+        "targetType": "task",
+        "title": "Finish MHG"
+      },
+      {
+        "detail": "Personal",
+        "id": "cbb7c4c7-be8b-4d34-9b80-7722b57dc3dc",
+        "targetType": "task",
+        "title": "Write design doc"
+      },
+      {
+        "detail": "active",
+        "id": "bfad465c-4bc7-4044-9851-3d49c860fc6f",
+        "targetType": "project",
+        "title": "Siamux reliability"
+      },
+      {
+        "detail": "exploring",
+        "id": "6c3bb42d-1979-48f6-86de-4f1a5e662fdf",
+        "targetType": "learning_topic",
+        "title": "Database storage internals"
+      }
+    ],
+    "review": {
+      "completedAt": null,
+      "highlights": [
+        {
+          "id": "4dcc9665-1f0f-4571-ae40-0aeecc3aa8c0",
+          "position": 0,
+          "sourceKey": null,
+          "text": "Kept up with gym"
+        }
+      ],
+      "id": "bad075ad-c609-4535-a09b-3aba376a49bc",
+      "journalEntryId": null,
+      "journalEntryRevision": null,
+      "priorities": [
+        {
+          "doneAt": null,
+          "id": "49673da5-1380-45ab-b177-b7da67e41d1f",
+          "note": "Monday",
+          "rank": 0,
+          "revision": 0,
+          "targetDone": false,
+          "targetId": "cbb7c4c7-be8b-4d34-9b80-7722b57dc3dc",
+          "targetMissing": false,
+          "targetType": "task",
+          "title": "Write design doc"
+        }
+      ],
+      "reflection": "Synthetic reflection",
+      "reflectionIncluded": false,
+      "revision": 1,
+      "skippedSections": [],
+      "startedAt": 1800000000000,
+      "state": "draft",
+      "timeZone": "UTC",
+      "updatedAt": 1800000000000,
+      "weekEnd": "2027-01-17",
+      "weekStart": "2027-01-11"
+    },
+    "snapshot": null,
+    "week": {
+      "finances": {
+        "arrivesIn": "M6",
+        "available": false
+      },
+      "inbox": {
+        "open": {
+          "items": [
+            {
+              "capturedAt": 1798272000000,
+              "forgotten": true,
+              "id": "bffd2954-e6dc-4838-ae08-61ccb614e8aa",
+              "private": true,
+              "revision": 0,
+              "title": "Private capture"
+            },
+            {
+              "capturedAt": 1798272000000,
+              "forgotten": true,
+              "id": "db76eb9f-2f53-494d-b14d-13dfe5389b9b",
+              "private": false,
+              "revision": 0,
+              "title": "Look into vector databases"
+            }
+          ],
+          "total": 2
+        },
+        "rediscover": []
+      },
+      "learning": {
+        "resourcesConsumed": {
+          "items": [],
+          "total": 0
+        },
+        "sessions": {
+          "items": [
+            {
+              "id": "55e2df05-a752-4b23-86f3-43744e274dc9",
+              "minutes": 90,
+              "startedAt": 1799908200000,
+              "topicId": "6c3bb42d-1979-48f6-86de-4f1a5e662fdf",
+              "topicTitle": "Database storage internals"
+            }
+          ],
+          "total": 1
+        },
+        "topicsExplored": [
+          {
+            "id": "6c3bb42d-1979-48f6-86de-4f1a5e662fdf",
+            "state": "exploring",
+            "title": "Database storage internals"
+          }
+        ],
+        "topicsToContinue": [
+          {
+            "id": "6c3bb42d-1979-48f6-86de-4f1a5e662fdf",
+            "state": "exploring",
+            "title": "Database storage internals"
+          }
+        ]
+      },
+      "personal": {
+        "reminders": {
+          "items": [
+            {
+              "dueAt": 1800086400000,
+              "id": "0f8da65d-fcb8-494c-a7d8-3425a202e978",
+              "title": "Call the dentist"
+            }
+          ],
+          "total": 1
+        },
+        "savedExplore": {
+          "items": [
+            {
+              "category": "restaurant",
+              "id": "b125a7e6-272e-4ab2-8d74-39752f07cf73",
+              "revision": 0,
+              "title": "Somi Cafe"
+            }
+          ],
+          "total": 1
+        },
+        "shoppingAvailable": false,
+        "upcomingEvents": {
+          "items": [],
+          "total": 0
+        }
+      },
+      "projects": {
+        "inactive": [],
+        "milestonesReached": [
+          {
+            "completedAt": 1799827200000,
+            "id": "d672a99a-2864-4774-88d7-85a36dc80246",
+            "projectId": "bfad465c-4bc7-4044-9851-3d49c860fc6f",
+            "projectName": "Siamux reliability",
+            "title": "Retry layer shipped"
+          }
+        ],
+        "nextActions": [],
+        "workedOn": [
+          {
+            "id": "bfad465c-4bc7-4044-9851-3d49c860fc6f",
+            "lastWorkedAt": null,
+            "name": "Siamux reliability",
+            "status": "active",
+            "tasksCompleted": 1
+          }
+        ]
+      },
+      "referenceDate": "2027-01-15",
+      "responsibilities": {
+        "areasNeedingAttention": [
+          {
+            "areaId": "00000000-0000-4000-8000-000000000001",
+            "name": "Personal",
+            "overdue": 1,
+            "unfinished": 1
+          }
+        ],
+        "completed": {
+          "items": [
+            {
+              "areaName": "Personal",
+              "completedAt": 1799913600000,
+              "dueDate": null,
+              "id": "45ab450a-b31e-4475-9fab-711449fd71aa",
+              "plannedDate": null,
+              "projectName": "Siamux reliability",
+              "revision": 0,
+              "title": "Ship retry logic"
+            }
+          ],
+          "total": 1
+        },
+        "overdue": {
+          "items": [
+            {
+              "areaName": "Personal",
+              "completedAt": null,
+              "dueDate": "2027-01-10",
+              "id": "c3fac54a-a7a0-4c26-a661-5cbd7cbbd4b6",
+              "plannedDate": null,
+              "projectName": null,
+              "revision": 0,
+              "title": "Pay library fine"
+            }
+          ],
+          "total": 1
+        },
+        "unfinished": {
+          "items": [
+            {
+              "areaName": "Personal",
+              "completedAt": null,
+              "dueDate": null,
+              "id": "cbb7c4c7-be8b-4d34-9b80-7722b57dc3dc",
+              "plannedDate": "2027-01-13",
+              "projectName": null,
+              "revision": 0,
+              "title": "Write design doc"
+            }
+          ],
+          "total": 1
+        },
+        "upcoming": {
+          "items": [
+            {
+              "areaName": "Personal",
+              "completedAt": null,
+              "dueDate": "2027-01-18",
+              "id": "34d022b3-3f97-4d29-a71e-06f782062c9d",
+              "plannedDate": null,
+              "projectName": null,
+              "revision": 0,
+              "title": "Finish MHG"
+            }
+          ],
+          "total": 1
+        }
+      },
+      "stats": {
+        "journalEntries": 2,
+        "learningMinutes": 90,
+        "learningSessions": 1,
+        "milestonesReached": 1,
+        "projectsWorkedOn": 1,
+        "tasksCompleted": 1
+      },
+      "suggestedHighlights": [
+        {
+          "key": "milestone:d672a99a-2864-4774-88d7-85a36dc80246",
+          "text": "Reached “Retry layer shipped” in Siamux reliability"
+        },
+        {
+          "key": "project:bfad465c-4bc7-4044-9851-3d49c860fc6f",
+          "text": "Made progress on Siamux reliability (1 task done)"
+        },
+        {
+          "key": "learning:week",
+          "text": "1 learning session (1.5 h)"
+        },
+        {
+          "key": "topic:6c3bb42d-1979-48f6-86de-4f1a5e662fdf",
+          "text": "Studied Database storage internals"
+        },
+        {
+          "key": "tasks:week",
+          "text": "Completed 1 task"
+        }
+      ],
+      "weekEnd": "2027-01-17",
+      "weekStart": "2027-01-11"
+    }
+  },
+  "objectives": {
+    "priorities": [
+      {
+        "doneAt": null,
+        "id": "49673da5-1380-45ab-b177-b7da67e41d1f",
+        "note": "Monday",
+        "rank": 0,
+        "revision": 0,
+        "targetDone": false,
+        "targetId": "cbb7c4c7-be8b-4d34-9b80-7722b57dc3dc",
+        "targetMissing": false,
+        "targetType": "task",
+        "title": "Write design doc"
+      }
+    ],
+    "reviewId": "bad075ad-c609-4535-a09b-3aba376a49bc",
+    "reviewWeekStart": "2027-01-11",
+    "thisWeekReviewId": "bad075ad-c609-4535-a09b-3aba376a49bc",
+    "thisWeekStart": "2027-01-11",
+    "thisWeekState": "completed"
+  },
+  "overview": {
+    "current": {
+      "completedAt": 1800000000000,
+      "id": "bad075ad-c609-4535-a09b-3aba376a49bc",
+      "priorityCount": 1,
+      "revision": 2,
+      "skippedSections": [],
+      "state": "completed",
+      "stats": {
+        "journalEntries": 2,
+        "learningMinutes": 90,
+        "learningSessions": 1,
+        "milestonesReached": 1,
+        "projectsWorkedOn": 1,
+        "tasksCompleted": 1
+      },
+      "weekEnd": "2027-01-17",
+      "weekStart": "2027-01-11"
+    },
+    "history": [
+      {
+        "completedAt": 1800000000000,
+        "id": "bad075ad-c609-4535-a09b-3aba376a49bc",
+        "priorityCount": 1,
+        "revision": 2,
+        "skippedSections": [],
+        "state": "completed",
+        "stats": {
+          "journalEntries": 2,
+          "learningMinutes": 90,
+          "learningSessions": 1,
+          "milestonesReached": 1,
+          "projectsWorkedOn": 1,
+          "tasksCompleted": 1
+        },
+        "weekEnd": "2027-01-17",
+        "weekStart": "2027-01-11"
+      }
+    ],
+    "settings": {
+      "defaultSkippedSections": [],
+      "revision": 0
+    },
+    "thisWeekStart": "2027-01-11"
+  }
+}

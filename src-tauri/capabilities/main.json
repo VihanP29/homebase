@@ -258,6 +258,20 @@
     "allow-archive-habit",
     "allow-log-habit-day",
     "allow-unlog-habit-day",
-    "allow-get-habit-history"
+    "allow-get-habit-history",
+    "allow-get-weekly-reset",
+    "allow-get-weekly-review",
+    "allow-start-weekly-review",
+    "allow-edit-weekly-review",
+    "allow-complete-weekly-review",
+    "allow-save-weekly-reflection-to-journal",
+    "allow-set-weekly-priority-done",
+    "allow-reschedule-review-task",
+    "allow-archive-review-capture",
+    "allow-archive-review-explore-item",
+    "allow-compare-weekly-reviews",
+    "allow-update-weekly-review-settings",
+    "allow-get-weekly-objectives",
+    "allow-get-daily-review-extras"
   ]
 }
