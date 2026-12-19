@@ -201,7 +201,7 @@ export const isPriority = shape<Priority>(10, value => isId(value.id) && isTarge
 const isHighlight = shape<Highlight>(4, value => isId(value.id) && isCount(value.position) && isText(value.text)
   && nullable(isString)(value.sourceKey))
 
-export const isReview = shape<Review>(17, value => isId(value.id) && isLocalDate(value.weekStart)
+export const isReview = shape<Review>(16, value => isId(value.id) && isLocalDate(value.weekStart)
   && isLocalDate(value.weekEnd) && isText(value.timeZone) && isState(value.state) && isSections(value.skippedSections)
   && isString(value.reflection) && nullable(isId)(value.journalEntryId) && nullable(isRevision)(value.journalEntryRevision)
   && isBool(value.reflectionIncluded) && arrayOf(isPriority)(value.priorities) && arrayOf(isHighlight)(value.highlights)

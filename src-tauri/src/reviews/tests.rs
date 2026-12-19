@@ -1009,8 +1009,16 @@ fn schema_checks_reject_a_missing_guard() {
     );
 }
 
+fn keys(value: &Value) -> Vec<String> {
+    let mut keys: Vec<String> = value.as_object().unwrap().keys().cloned().collect();
+    keys.sort();
+    keys
+}
+
 #[test]
-fn zz_dump_fixture() {
+fn wire_shapes_match_the_shared_fixture() {
+    let fixtures: Value =
+        serde_json::from_str(include_str!("../../../contracts/fixtures/reviews.json")).unwrap();
     let (_temp, _profile, mut db) = open();
     let fx = fixture(&db);
     let review = begin(&mut db);
@@ -1018,18 +1026,65 @@ fn zz_dump_fixture() {
         &mut db,
         &review,
         json!({ "reflection": "Synthetic reflection",
-                "priorities": [{ "id": id(), "targetType": "task", "targetId": fx.unfinished, "note": "Monday" }],
+                "priorities": [{ "id": id(), "targetType": "task", "targetId": fx.unfinished }],
                 "highlights": [{ "id": id(), "text": "Kept up with gym" }] }),
     )
     .unwrap();
-    let draft = view(&db, &query(&review), NOW).unwrap();
+    let draft = serde_json::to_value(view(&db, &query(&review), NOW).unwrap()).unwrap();
     let done = finish(&mut db, &review, true);
-    let completed = view(&db, &query(&done), NOW).unwrap();
-    let out = json!({
-        "draft": draft, "completed": completed,
-        "overview": overview(&db, &req(json!({ "timeZone": ZONE })), NOW).unwrap(),
-        "objectives": objectives(&db, &req(json!({ "timeZone": ZONE })), NOW).unwrap(),
-        "daily": daily_extras(&db, &req(json!({ "date": "2027-01-14", "timeZone": ZONE }))).unwrap(),
-    });
-    std::fs::write("/tmp/q_fixture.json", serde_json::to_string_pretty(&out).unwrap()).unwrap();
+    let completed = serde_json::to_value(view(&db, &query(&done), NOW).unwrap()).unwrap();
+    for (value, name) in [(&draft, "draft"), (&completed, "completed")] {
+        let expected = &fixtures[name];
+        assert_eq!(keys(value), keys(expected), "{name}");
+        assert_eq!(keys(&value["review"]), keys(&expected["review"]), "{name}");
+        assert_eq!(keys(&value["week"]), keys(&expected["week"]), "{name}");
+        assert_eq!(
+            keys(&value["week"]["stats"]),
+            keys(&expected["week"]["stats"])
+        );
+        for section in [
+            "responsibilities",
+            "projects",
+            "learning",
+            "personal",
+            "inbox",
+            "finances",
+        ] {
+            assert_eq!(
+                keys(&value["week"][section]),
+                keys(&expected["week"][section]),
+                "{section}"
+            );
+        }
+        assert_eq!(
+            keys(&value["review"]["priorities"][0]),
+            keys(&expected["review"]["priorities"][0])
+        );
+    }
+    assert_eq!(
+        keys(&completed["snapshot"]),
+        keys(&fixtures["completed"]["snapshot"])
+    );
+    assert_eq!(
+        keys(&draft["candidates"][0]),
+        keys(&fixtures["draft"]["candidates"][0])
+    );
+    let overview =
+        serde_json::to_value(overview(&db, &req(json!({ "timeZone": ZONE })), NOW).unwrap())
+            .unwrap();
+    assert_eq!(keys(&overview), keys(&fixtures["overview"]));
+    assert_eq!(
+        keys(&overview["history"][0]),
+        keys(&fixtures["overview"]["history"][0])
+    );
+    let objectives =
+        serde_json::to_value(objectives(&db, &req(json!({ "timeZone": ZONE })), NOW).unwrap())
+            .unwrap();
+    assert_eq!(keys(&objectives), keys(&fixtures["objectives"]));
+    let daily = serde_json::to_value(
+        daily_extras(&db, &req(json!({ "date": "2027-01-14", "timeZone": ZONE }))).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(keys(&daily), keys(&fixtures["daily"]));
+    assert_eq!(keys(&daily["focus"]), keys(&fixtures["daily"]["focus"]));
 }
