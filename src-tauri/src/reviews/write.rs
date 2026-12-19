@@ -716,6 +716,19 @@ pub fn save_to_journal(
                 "UPDATE weekly_reviews SET journal_entry_id = ?2 WHERE id = ?1",
                 params![request.id, request.entry_id],
             )?;
+            // Lead (M5): the same textless event the Journal records.
+            let entry_uuid =
+                Uuid::parse_str(&request.entry_id).map_err(|_| AppError::validation("entryId"))?;
+            activity::record(
+                &transaction,
+                Activity {
+                    kind: ActivityKind::JournalEntryCreated,
+                    entity_id: entry_uuid,
+                    area_id: None,
+                    occurred_at_ms: now_ms,
+                    operation_id: Some(entry_uuid),
+                },
+            )?;
             true
         }
     };

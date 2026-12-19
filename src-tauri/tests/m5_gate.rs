@@ -6,14 +6,13 @@
 //!    not in global search, the timeline,
 //!    activity metadata, the journal widget status or timeline exports.
 //!
+//! 3. A completed Weekly Reset keeps a stable snapshot after later changes.
+//! 4. Skipped review sections are left out.
 //! 5. Pausing a habit keeps its history; paused days are never missed.
-//!
-//! Weekly Reset snapshots and skipped sections (gate 3–4) are added when that
-//! slice merges.
 
 use homebase::{
     db::Profile,
-    goals, journal, resources, search,
+    goals, journal, resources, reviews, search,
     settings::{self, SettingsUpdate, Theme},
     tasks, timeline,
 };
@@ -239,4 +238,87 @@ fn pausing_a_habit_keeps_its_history() {
     assert_eq!(&status[..2], ["done", "done"]);
     assert_eq!(&status[2..5], ["paused", "paused", "paused"], "{status:?}");
     assert_eq!(history.logged_days, 2);
+}
+
+#[test]
+fn weekly_reset_snapshot_is_stable_and_skipped_sections_stay_out() {
+    let temp = tempfile::tempdir().unwrap();
+    let profile = Profile::lock(temp.path()).unwrap();
+    let mut db = profile.open().unwrap();
+    let task = tasks::create(
+        &mut db,
+        decode::<tasks::NewTask>(json!({ "id": id(), "title": "Write design doc" })),
+        NOW - 86_400_000,
+    )
+    .unwrap()
+    .0;
+    let review = reviews::start(
+        &mut db,
+        decode(json!({ "id": id(), "timeZone": "UTC" })),
+        NOW,
+    )
+    .unwrap()
+    .review;
+    let (review, _) = reviews::edit(
+        &mut db,
+        decode(json!({
+            "id": review.id, "expectedRevision": review.revision,
+            "reflection": SECRET,
+            "skippedSections": ["learning", "inbox"],
+            "priorities": [{ "id": id(), "targetType": "task", "targetId": task.id }],
+            "highlights": [{ "id": id(), "text": "Kept up with gym", "sourceKey": null }],
+        })),
+        NOW,
+    )
+    .unwrap();
+    let (done, _) = reviews::complete(
+        &mut db,
+        decode(
+            json!({ "id": review.id, "expectedRevision": review.revision,
+                       "includeReflection": false }),
+        ),
+        NOW + 1,
+    )
+    .unwrap();
+    let frozen = |db: &Connection| -> String {
+        db.query_row(
+            "SELECT snapshot_json FROM weekly_reviews WHERE id = ?1",
+            [&done.id],
+            |row| row.get(0),
+        )
+        .unwrap()
+    };
+    let before = frozen(&db);
+    assert!(before.contains("Write design doc") && before.contains("Kept up with gym"));
+    assert!(!before.contains(SECRET), "reflection was not included");
+
+    // 4. Skipped sections are recorded and carry no content.
+    let snapshot =
+        serde_json::to_value(reviews::snapshot(&db, &done.id).unwrap().unwrap()).unwrap();
+    assert_eq!(snapshot["skippedSections"], json!(["learning", "inbox"]));
+    assert!(snapshot["week"]["learning"].is_null() && snapshot["week"]["inbox"].is_null());
+    assert!(!snapshot["week"]["responsibilities"].is_null());
+
+    // 3. Later changes leave the snapshot untouched, and it cannot be rewritten.
+    tasks::set_status(
+        &mut db,
+        decode(json!({ "id": task.id, "status": "completed", "operationId": id() })),
+        NOW + 2,
+    )
+    .unwrap();
+    tasks::create(
+        &mut db,
+        decode::<tasks::NewTask>(json!({ "id": id(), "title": "Brand new work" })),
+        NOW + 3,
+    )
+    .unwrap();
+    assert!(db
+        .execute(
+            "UPDATE weekly_reviews SET snapshot_json = '{}' WHERE id = ?1",
+            [&done.id]
+        )
+        .is_err());
+    assert_eq!(frozen(&db), before);
+    let again = serde_json::to_value(reviews::snapshot(&db, &done.id).unwrap().unwrap()).unwrap();
+    assert_eq!(again, snapshot);
 }

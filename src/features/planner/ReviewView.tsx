@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button, ErrorNotice } from '../../components/ui'
 import { addDays, formatDay, formatInstant, systemZone } from '../../lib/time'
+import { DailyReviewExtras } from '../reviews/DailyReviewExtras'
 import { useTaskStatus } from '../tasks/query'
 import type { DayOverview, ReviewChoice } from './contracts'
 import { formatMinutes } from './geometry'
@@ -98,6 +99,8 @@ export function ReviewView({ day }: { day: DayOverview }) {
         {submit.error?.code === 'conflict' && <p className="small">The day changed since it loaded. Review the refreshed list and save again.</p>}
       </ErrorNotice>}
     </section>
+
+    <DailyReviewExtras date={day.date} />
 
     <section className="card" aria-labelledby="pl-review-history">
       <h2 id="pl-review-history">Saved reviews</h2>
