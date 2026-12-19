@@ -194,6 +194,17 @@ fn main() {
             "save_explore_to_library",
             "convert_explore_item",
             "convert_inbox_to_explore",
+            // M5 Agent P (timeline)
+            "get_timeline",
+            "get_timeline_heatmap",
+            "get_timeline_settings",
+            "update_timeline_settings",
+            "create_timeline_entry",
+            "edit_timeline_entry",
+            "delete_timeline_entry",
+            "set_timeline_event_hidden",
+            "delete_timeline_event",
+            "export_timeline",
             // M4 Agent K (learning)
             "get_learning",
             "get_learning_topic",

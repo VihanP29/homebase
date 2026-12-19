@@ -220,6 +220,16 @@
     "allow-finish-learning-session",
     "allow-discard-learning-session",
     "allow-edit-learning-settings",
-    "allow-convert-inbox-to-topic"
+    "allow-convert-inbox-to-topic",
+    "allow-get-timeline",
+    "allow-get-timeline-heatmap",
+    "allow-get-timeline-settings",
+    "allow-update-timeline-settings",
+    "allow-create-timeline-entry",
+    "allow-edit-timeline-entry",
+    "allow-delete-timeline-entry",
+    "allow-set-timeline-event-hidden",
+    "allow-delete-timeline-event",
+    "allow-export-timeline"
   ]
 }
