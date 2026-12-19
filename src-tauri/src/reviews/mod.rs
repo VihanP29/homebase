@@ -28,8 +28,8 @@ pub use daily::{daily_extras, DailyExtras, DailyQuery, FocusSummary};
 pub use week::{Stats, WeekData};
 pub use write::{
     archive_capture, archive_explore_item, complete, edit, reschedule_task, save_to_journal,
-    set_priority_done, start, update_settings, ArchiveTarget, CompleteReview, JournalSave,
-    PriorityDone, PriorityInput, HighlightInput, RescheduleTask, ReviewEdit, SettingsUpdate,
+    set_priority_done, start, update_settings, ArchiveTarget, CompleteReview, HighlightInput,
+    JournalSave, PriorityDone, PriorityInput, RescheduleTask, ReviewEdit, SettingsUpdate,
     StartResult, StartReview,
 };
 
@@ -314,7 +314,11 @@ pub(crate) fn normalize_sections(sections: &[Section]) -> Vec<Section> {
 
 pub(crate) fn parse_sections(json: &str) -> rusqlite::Result<Vec<Section>> {
     let keys: Vec<String> = serde_json::from_str(json).map_err(|_| {
-        rusqlite::Error::InvalidColumnType(0, "skipped_sections".into(), rusqlite::types::Type::Text)
+        rusqlite::Error::InvalidColumnType(
+            0,
+            "skipped_sections".into(),
+            rusqlite::types::Type::Text,
+        )
     })?;
     let mut sections = Vec::new();
     for key in keys {
@@ -378,7 +382,11 @@ fn from_row(row: &Row<'_>) -> rusqlite::Result<Row0> {
     })
 }
 
-fn load_rows(connection: &Connection, filter: &str, args: &[&dyn rusqlite::ToSql]) -> Result<Vec<Row0>> {
+fn load_rows(
+    connection: &Connection,
+    filter: &str,
+    args: &[&dyn rusqlite::ToSql],
+) -> Result<Vec<Row0>> {
     let mut statement = connection.prepare(&format!("{SELECT} {filter}"))?;
     let rows = statement
         .query_map(args, from_row)?
@@ -665,7 +673,10 @@ pub fn compare(connection: &Connection, query: &CompareQuery) -> Result<Comparis
                 (priority.target_id.is_some()
                     && priority.target_id == other.target_id
                     && priority.target_type == other.target_type)
-                    || priority.title.trim().eq_ignore_ascii_case(other.title.trim())
+                    || priority
+                        .title
+                        .trim()
+                        .eq_ignore_ascii_case(other.title.trim())
             })
         })
         .map(|priority| priority.title.clone())

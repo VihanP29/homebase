@@ -404,6 +404,8 @@ fn projects(connection: &Connection, range: &Range) -> Result<ProjectsSection> {
         "SELECT p.id, p.name, p.status, 0, p.last_worked_at FROM projects p
          WHERE p.archived_at IS NULL AND p.status = 'active'
            AND coalesce(p.last_worked_at, p.created_at) < ?1
+           AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.project_id = p.id AND t.completed_at >= ?1)
+           AND NOT EXISTS (SELECT 1 FROM milestones m WHERE m.project_id = p.id AND m.completed_at >= ?1)
          ORDER BY coalesce(p.last_worked_at, p.created_at), p.id LIMIT 25",
     )?;
     let inactive = statement
@@ -412,13 +414,14 @@ fn projects(connection: &Connection, range: &Range) -> Result<ProjectsSection> {
     // The pinned task when it is open, otherwise the first open task.
     let mut statement = connection.prepare(&format!(
         "SELECT p.id, p.name, t.id, t.title, t.planned_date, t.revision
-         FROM projects p JOIN {TASK_SOURCE} ON t.id = coalesce(
+         FROM projects p CROSS JOIN {TASK_SOURCE}
+         WHERE t.id = coalesce(
              (SELECT x.id FROM tasks x WHERE x.id = p.pinned_task_id AND x.status = 'open'
                 AND x.archived_at IS NULL),
              (SELECT x.id FROM tasks x WHERE x.project_id = p.id AND x.status = 'open'
                 AND x.archived_at IS NULL AND x.parent_task_id IS NULL
               ORDER BY x.planned_date IS NULL, x.planned_date, x.sort_order, x.id LIMIT 1))
-         WHERE p.archived_at IS NULL AND p.status = 'active' AND {VISIBLE}
+           AND p.archived_at IS NULL AND p.status = 'active' AND {VISIBLE}
          ORDER BY p.sort_order, p.id LIMIT 25"
     ))?;
     let next_actions = statement
@@ -681,7 +684,10 @@ fn suggestions(week: &WeekData) -> Vec<SuggestedHighlight> {
         for milestone in &projects.milestones_reached {
             out.push(SuggestedHighlight {
                 key: format!("milestone:{}", milestone.id),
-                text: format!("Reached “{}” in {}", milestone.title, milestone.project_name),
+                text: format!(
+                    "Reached “{}” in {}",
+                    milestone.title, milestone.project_name
+                ),
             });
         }
         for project in projects.worked_on.iter().filter(|p| p.tasks_completed > 0) {
@@ -691,7 +697,11 @@ fn suggestions(week: &WeekData) -> Vec<SuggestedHighlight> {
                     "Made progress on {} ({} {} done)",
                     project.name,
                     project.tasks_completed,
-                    if project.tasks_completed == 1 { "task" } else { "tasks" }
+                    if project.tasks_completed == 1 {
+                        "task"
+                    } else {
+                        "tasks"
+                    }
                 ),
             });
         }
@@ -703,7 +713,11 @@ fn suggestions(week: &WeekData) -> Vec<SuggestedHighlight> {
                 text: format!(
                     "{} learning {} ({})",
                     learning.sessions.total,
-                    if learning.sessions.total == 1 { "session" } else { "sessions" },
+                    if learning.sessions.total == 1 {
+                        "session"
+                    } else {
+                        "sessions"
+                    },
                     hours(week.stats.learning_minutes)
                 ),
             });
@@ -721,7 +735,11 @@ fn suggestions(week: &WeekData) -> Vec<SuggestedHighlight> {
             text: format!(
                 "Completed {} {}",
                 week.stats.tasks_completed,
-                if week.stats.tasks_completed == 1 { "task" } else { "tasks" }
+                if week.stats.tasks_completed == 1 {
+                    "task"
+                } else {
+                    "tasks"
+                }
             ),
         });
     }

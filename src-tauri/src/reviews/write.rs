@@ -15,9 +15,9 @@ use uuid::Uuid;
 
 use super::{
     local_today, monday_of, normalize_sections, parse_sections, require, sections_json, settings,
-    uuid, week, Priority, Review, ReviewSettings, ReviewState, Section, Snapshot,
-    SnapshotPriority, TargetType, MAX_HIGHLIGHTS, MAX_HIGHLIGHT_CHARS, MAX_NOTE_CHARS,
-    MAX_PRIORITIES, MAX_REFLECTION_CHARS, MAX_SNAPSHOT_BYTES, MAX_WEEKS_BACK, SNAPSHOT_VERSION,
+    uuid, week, Priority, Review, ReviewSettings, ReviewState, Section, Snapshot, SnapshotPriority,
+    TargetType, MAX_HIGHLIGHTS, MAX_HIGHLIGHT_CHARS, MAX_NOTE_CHARS, MAX_PRIORITIES,
+    MAX_REFLECTION_CHARS, MAX_SNAPSHOT_BYTES, MAX_WEEKS_BACK, SNAPSHOT_VERSION,
 };
 use crate::{
     activity::{self, Activity, ActivityKind},
@@ -207,7 +207,11 @@ fn touch(transaction: &Transaction<'_>, id: &str, now_ms: i64) -> Result<()> {
     Ok(())
 }
 
-pub fn start(connection: &mut Connection, request: StartReview, now_ms: i64) -> Result<StartResult> {
+pub fn start(
+    connection: &mut Connection,
+    request: StartReview,
+    now_ms: i64,
+) -> Result<StartResult> {
     uuid(&request.id, "id")?;
     let zone = time::zone(&request.time_zone, "timeZone")?;
     let this_week = monday_of(local_today(&zone, now_ms)?)?;
@@ -483,7 +487,9 @@ fn write_highlights(
              ORDER BY position",
         )?;
         let rows = statement
-            .query_map([review_id], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
+            .query_map([review_id], |row| {
+                Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+            })?
             .collect::<rusqlite::Result<Vec<_>>>()?;
         rows
     };
@@ -768,7 +774,8 @@ pub fn reschedule_task(
 ) -> Result<bool> {
     require_draft(connection, &request.review_id)?;
     uuid(&request.task_id, "taskId")?;
-    let task = tasks::get(connection, &request.task_id)?.ok_or(AppError::new(ErrorCode::NotFound))?;
+    let task =
+        tasks::get(connection, &request.task_id)?.ok_or(AppError::new(ErrorCode::NotFound))?;
     if task.revision != request.expected_revision {
         return Err(AppError::new(ErrorCode::Conflict));
     }
