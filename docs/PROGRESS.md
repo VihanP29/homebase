@@ -356,7 +356,7 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Migration 022 adds the core rows `journal_entries`, `goals`, `habits` and `weekly_reviews`, with privacy-safe search entries (ADR-050). Slots 023–026 are reserved.
 - Added routes (`journal`, `timeline`, `weekly-reset`, `goals`) with placeholder pages, change scopes, sidebar keys, palette routes and command stubs.
 - New test: journal text never reaches search, and a completed review needs its snapshot.
-- Plan: [M5_PLAN](M5_PLAN.md), with agents O, P, Q and R.
+- Plan: [M5_PLAN](M5_PLAN.md), with agents O, P, Q and R. Resume: [M5_HANDOFF](M5_HANDOFF.md).
 
 ### Session template
 - Date / agent / branch / commit:
