@@ -524,6 +524,20 @@ fn main() {
             // M5 Agent O (journal)
             // M5 Agent P (timeline)
             // M5 Agent Q (reviews)
+            commands::reviews::get_weekly_reset,
+            commands::reviews::get_weekly_review,
+            commands::reviews::start_weekly_review,
+            commands::reviews::edit_weekly_review,
+            commands::reviews::complete_weekly_review,
+            commands::reviews::save_weekly_reflection_to_journal,
+            commands::reviews::set_weekly_priority_done,
+            commands::reviews::reschedule_review_task,
+            commands::reviews::archive_review_capture,
+            commands::reviews::archive_review_explore_item,
+            commands::reviews::compare_weekly_reviews,
+            commands::reviews::update_weekly_review_settings,
+            commands::reviews::get_weekly_objectives,
+            commands::reviews::get_daily_review_extras,
             // M5 Agent R (goals)
         ])
         .build(tauri::generate_context!())

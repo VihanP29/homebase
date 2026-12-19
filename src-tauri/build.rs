@@ -223,6 +223,21 @@ fn main() {
             "discard_learning_session",
             "edit_learning_settings",
             "convert_inbox_to_topic",
+            // M5 Agent Q (reviews)
+            "get_weekly_reset",
+            "get_weekly_review",
+            "start_weekly_review",
+            "edit_weekly_review",
+            "complete_weekly_review",
+            "save_weekly_reflection_to_journal",
+            "set_weekly_priority_done",
+            "reschedule_review_task",
+            "archive_review_capture",
+            "archive_review_explore_item",
+            "compare_weekly_reviews",
+            "update_weekly_review_settings",
+            "get_weekly_objectives",
+            "get_daily_review_extras",
         ]),
     ))
     .expect("generate Homebase application permissions");
