@@ -4,6 +4,7 @@ pub mod calendar;
 pub mod capture;
 pub mod db;
 pub mod explore;
+pub mod goals;
 pub mod journal;
 pub mod layout;
 pub mod learning;

@@ -236,6 +236,9 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     if expected_version >= 24 {
         crate::timeline::validate_schema(connection)?;
     }
+    if expected_version >= 26 {
+        crate::goals::validate_schema(connection)?;
+    }
     validate_integrity(connection)
 }
 

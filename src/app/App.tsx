@@ -14,6 +14,7 @@ import { useReminderEvents } from '../features/reminders/query'
 import { useResourceEvents } from '../features/resources/query'
 import { useExploreEvents } from '../features/explore/query'
 import { useJournalEvents } from '../features/journal/query'
+import { useGoalEvents } from '../features/goals/query'
 import { useBoardEvents } from '../features/boards/query'
 import { useLibraryEvents } from '../features/library/query'
 import { useRecommendationEvents } from '../features/freetime/query'
@@ -88,6 +89,7 @@ export default function App() {
   // M5 owners mount their change listeners here: journal (O), timeline (P), reviews (Q), goals (R).
   useTimelineEvents()
   useJournalEvents()
+  useGoalEvents()
   useOpenCaptureEvents()
 
   useEffect(() => {

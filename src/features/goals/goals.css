@@ -1,0 +1,125 @@
+/* Owner: Agent R (M5). Goals & Habits workspace, inspectors and widgets.
+   Design tokens only (DESIGN_SYSTEM §2). Heatmap shades always come with a
+   text label (title and hidden label); color is never the only cue. */
+.goals-hidden-label {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.goals-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.goals-header h1 { display: flex; align-items: center; gap: 8px; }
+.goals-title-glyph {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); font-size: 15px; color: var(--accent);
+}
+.goals-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
+.goals-tabs .button { border-radius: 999px; padding-inline: 14px; }
+.goals-tabs .button[aria-pressed="true"] { background: var(--accent-tint); border-color: var(--accent); font-weight: 650; }
+.goals-archived-toggle { margin-left: auto; }
+.goals-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.goals-add-card { margin-bottom: 14px; padding: 14px; }
+
+.goals-columns { display: grid; gap: 16px; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); align-items: start; }
+.goals-panel { padding: 14px 16px; }
+.goals-panel h2 { margin: 0 0 10px; font-size: 16px; display: flex; align-items: baseline; gap: 8px; }
+
+.goal-list, .habit-list, .habit-grid, .goals-plain-list { list-style: none; margin: 0; padding: 0; }
+.goal-list { display: grid; gap: 4px; }
+.goal-row {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: start;
+  padding: 10px 8px; border-radius: 10px; border: 1px solid transparent;
+}
+.goal-row:hover { background: var(--surface-muted); }
+.goal-row.selected { background: var(--accent-tint); border-color: var(--accent); }
+.goal-row.quiet .goal-row-body > a { color: var(--text-muted); }
+.goal-row-body { display: grid; gap: 2px; min-width: 0; }
+.goal-row-body > a { font-weight: 650; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.goal-row-body > a:hover { text-decoration: underline; }
+.goal-row-links { white-space: nowrap; }
+.goal-glyph {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-muted); color: var(--accent); font-size: 15px;
+}
+.goal-progress { display: grid; gap: 4px; margin-top: 4px; }
+.goal-progress-track { height: 6px; border-radius: 999px; background: var(--surface-muted); border: 1px solid var(--border); overflow: hidden; }
+.goal-progress-track span { display: block; height: 100%; background: var(--accent); transition: width 180ms ease; }
+@media (prefers-reduced-motion: reduce) { .goal-progress-track span { transition: none; } }
+
+.habit-grid { display: grid; gap: 10px; }
+.habit-grid li { display: grid; gap: 4px; padding: 6px; border-radius: 10px; }
+.habit-grid li.selected { background: var(--accent-tint); }
+.habit-grid-name { font-weight: 600; color: var(--text); text-decoration: none; }
+.habit-week { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 32px); gap: 4px; }
+.habit-week li { display: grid; justify-items: center; gap: 2px; }
+.habit-week-letter { font-size: 11px; color: var(--text-muted); }
+.habit-grid .habit-week-letter, .habit-list .habit-week-letter { display: none; }
+.habit-week-head .habit-week-letter { display: inline; }
+.habit-cell, .habit-check {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; padding: 0;
+  border: 1px solid var(--control-border); background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer;
+}
+.habit-cell:disabled, .habit-check:disabled { cursor: default; }
+.habit-cell.done, .habit-check.done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.habit-cell.partial, .habit-check.partial { background: var(--accent-tint); border-color: var(--accent); }
+.habit-cell.rest, .habit-cell.before { border-style: dashed; border-color: var(--border); color: var(--text-muted); }
+.habit-cell.paused { background: var(--surface-muted); border-color: var(--border); color: var(--text-muted); }
+.habit-cell.future { border-color: var(--border); opacity: 0.6; }
+.habit-cell.today { box-shadow: 0 0 0 2px var(--focus); }
+
+.habit-list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.habit-list { display: grid; gap: 4px; }
+.habit-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 8px; border-radius: 10px;
+}
+.habit-row:hover { background: var(--surface-muted); }
+.habit-row.selected { background: var(--accent-tint); }
+.habit-row-body { display: grid; gap: 2px; min-width: 0; flex: 1 1 200px; }
+.habit-row-body > a { font-weight: 650; color: var(--text); text-decoration: none; }
+
+.goal-detail, .habit-detail { display: grid; gap: 12px; align-content: start; }
+.goals-detail-head { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+.goals-detail-head h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.goal-detail h3, .habit-detail h3 { margin: 4px 0 6px; font-size: 14px; }
+.goal-links ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
+.goal-links li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.goal-links li a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.goals-chip { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-muted); }
+.goals-link-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.goals-link-picker select { max-width: 220px; }
+.goals-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.goals-quick input[type="number"] { width: 90px; }
+.goals-quick input[type="range"] { flex: 1 1 160px; }
+.goals-form { display: grid; gap: 8px; }
+.goals-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+.goals-form label { display: grid; gap: 4px; font-size: 13px; }
+.goals-form .goals-check { display: inline-flex; }
+.goals-form-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.goals-form-row > label { flex: 1 1 140px; }
+.goals-weekdays { display: flex !important; flex-wrap: wrap; gap: 6px; }
+.goals-weekdays legend { font-size: 13px; margin-bottom: 4px; }
+.goals-weekdays label { display: inline-flex !important; align-items: center; gap: 4px; }
+
+.habit-history { display: grid; gap: 6px; }
+.habit-heatmap { display: flex; gap: 4px; overflow-x: auto; flex-wrap: wrap; }
+.habit-heatmap ol { list-style: none; margin: 0; padding: 0; }
+.habit-heatmap-days { display: grid; grid-template-rows: repeat(7, 11px); gap: 2px; font-size: 9px; color: var(--text-muted); }
+.habit-heatmap-grid { display: flex; gap: 2px; }
+.habit-heatmap-grid > li > ol { display: grid; grid-template-rows: repeat(7, 11px); gap: 2px; }
+.heat { display: inline-block; width: 11px; height: 11px; border-radius: 3px; background: var(--surface-muted); border: 1px solid var(--border); }
+.heat.level-1 { background: color-mix(in srgb, var(--accent) 25%, var(--surface)); }
+.heat.level-2 { background: color-mix(in srgb, var(--accent) 50%, var(--surface)); }
+.heat.level-3 { background: color-mix(in srgb, var(--accent) 75%, var(--surface)); }
+.heat.level-4 { background: var(--accent); border-color: var(--accent); }
+.heat.paused { background: repeating-linear-gradient(45deg, var(--surface-muted), var(--surface-muted) 2px, var(--border) 2px, var(--border) 3px); }
+.heat.future, .heat.before { opacity: 0.35; }
+.habit-heatmap-legend { flex-basis: 100%; display: flex; align-items: center; gap: 4px; margin: 4px 0 0; }
+
+.w-goals ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.w-goals li { display: flex; align-items: center; gap: 10px; }
+.w-goals li > span:last-child { display: grid; min-width: 0; flex: 1; }
+.w-goals li a { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .goals-columns { grid-template-columns: minmax(0, 1fr); }
+  .goals-layout.with-inspector { grid-template-columns: minmax(0, 1fr); }
+}

@@ -249,6 +249,21 @@ fn main() {
             "create_journal_template",
             "edit_journal_template",
             "delete_journal_template",
+            // M5 Agent R (goals)
+            "get_goals",
+            "create_goal",
+            "edit_goal",
+            "set_goal_state",
+            "set_goal_progress",
+            "archive_goal",
+            "set_goal_link",
+            "create_habit",
+            "edit_habit",
+            "set_habit_paused",
+            "archive_habit",
+            "log_habit_day",
+            "unlog_habit_day",
+            "get_habit_history",
         ]),
     ))
     .expect("generate Homebase application permissions");

@@ -244,6 +244,20 @@
     "allow-delete-journal-entry",
     "allow-create-journal-template",
     "allow-edit-journal-template",
-    "allow-delete-journal-template"
+    "allow-delete-journal-template",
+    "allow-get-goals",
+    "allow-create-goal",
+    "allow-edit-goal",
+    "allow-set-goal-state",
+    "allow-set-goal-progress",
+    "allow-archive-goal",
+    "allow-set-goal-link",
+    "allow-create-habit",
+    "allow-edit-habit",
+    "allow-set-habit-paused",
+    "allow-archive-habit",
+    "allow-log-habit-day",
+    "allow-unlog-habit-day",
+    "allow-get-habit-history"
   ]
 }

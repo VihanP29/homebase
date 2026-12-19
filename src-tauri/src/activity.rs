@@ -34,6 +34,8 @@ pub enum ActivityKind {
     LearningTopicCompleted,
     /// M5 Agent O (journal): an entry was written. Never carries text.
     JournalEntryCreated,
+    /// M5 Agent R (goals): a goal was marked achieved (no text recorded).
+    GoalReached,
     #[cfg(test)]
     FixtureCompleted,
 }
@@ -71,6 +73,7 @@ pub fn record(transaction: &Transaction<'_>, event: Activity) -> Result<bool> {
         }
         ActivityKind::LearningTopicCompleted => ("learning.topic_completed", "learning_topic"),
         ActivityKind::JournalEntryCreated => ("journal.entry_created", "journal_entry"),
+        ActivityKind::GoalReached => ("goal.reached", "goal"),
         #[cfg(test)]
         ActivityKind::FixtureCompleted => ("fixture.completed", "fixture"),
     };

@@ -549,6 +549,20 @@ fn main() {
             commands::timeline::export_timeline,
             // M5 Agent Q (reviews)
             // M5 Agent R (goals)
+            commands::goals::get_goals,
+            commands::goals::create_goal,
+            commands::goals::edit_goal,
+            commands::goals::set_goal_state,
+            commands::goals::set_goal_progress,
+            commands::goals::archive_goal,
+            commands::goals::set_goal_link,
+            commands::goals::create_habit,
+            commands::goals::edit_habit,
+            commands::goals::set_habit_paused,
+            commands::goals::archive_habit,
+            commands::goals::log_habit_day,
+            commands::goals::unlog_habit_day,
+            commands::goals::get_habit_history,
         ])
         .build(tauri::generate_context!())
         .expect("start Homebase");
