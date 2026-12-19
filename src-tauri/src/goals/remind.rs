@@ -27,7 +27,11 @@ const LOOKAHEAD_DAYS: i64 = 15;
 /// The next local day that still asks for a log, and the reminder instant
 /// on it (strictly after `now_ms`). None without a reminder time, or while
 /// the habit is paused or archived.
-pub fn next_due(connection: &Connection, habit: &Habit, now_ms: i64) -> Result<Option<(Date, i64)>> {
+pub fn next_due(
+    connection: &Connection,
+    habit: &Habit,
+    now_ms: i64,
+) -> Result<Option<(Date, i64)>> {
     let Some(wall) = habit.reminder_time.as_deref() else {
         return Ok(None);
     };
@@ -99,7 +103,10 @@ pub fn sync_habit(connection: &mut Connection, habit_id: &str, now_ms: i64) -> R
             continue;
         }
         let pending = reminder.as_ref().is_some_and(|reminder| {
-            matches!(reminder.state, ReminderState::Scheduled | ReminderState::Snoozed)
+            matches!(
+                reminder.state,
+                ReminderState::Scheduled | ReminderState::Snoozed
+            )
         });
         if pending {
             stale.push(link.reminder_id.clone());

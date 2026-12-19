@@ -223,6 +223,21 @@ fn main() {
             "discard_learning_session",
             "edit_learning_settings",
             "convert_inbox_to_topic",
+            // M5 Agent R (goals)
+            "get_goals",
+            "create_goal",
+            "edit_goal",
+            "set_goal_state",
+            "set_goal_progress",
+            "archive_goal",
+            "set_goal_link",
+            "create_habit",
+            "edit_habit",
+            "set_habit_paused",
+            "archive_habit",
+            "log_habit_day",
+            "unlog_habit_day",
+            "get_habit_history",
         ]),
     ))
     .expect("generate Homebase application permissions");

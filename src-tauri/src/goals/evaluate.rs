@@ -163,9 +163,11 @@ impl Context<'_> {
         Ok(streak)
     }
 
-    /// Whether today still asks for a log (for reminders and the widget).
+    /// Whether a day still asks for a log (for reminders and the widget).
+    /// Pauses are the caller's concern: an active habit is due on the day it
+    /// was resumed, even though that day also counts as paused in history.
     pub fn due_on(&self, date: Date) -> Result<bool> {
-        if self.pauses.contains(date) || !is_scheduled(&self.rule, date) {
+        if !is_scheduled(&self.rule, date) {
             return Ok(false);
         }
         Ok(match self.rule.frequency {

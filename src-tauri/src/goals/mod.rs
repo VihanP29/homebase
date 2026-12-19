@@ -655,8 +655,8 @@ pub(crate) fn pauses(connection: &Connection, habit: &str) -> Result<Vec<Pause>>
 }
 
 pub(crate) fn counts(connection: &Connection, habit: &str) -> Result<BTreeMap<Date, i64>> {
-    let mut statement =
-        connection.prepare("SELECT local_date, count FROM habit_occurrences WHERE habit_id = ?1")?;
+    let mut statement = connection
+        .prepare("SELECT local_date, count FROM habit_occurrences WHERE habit_id = ?1")?;
     let rows = statement.query_map([habit], |row| {
         Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
     })?;
@@ -744,8 +744,8 @@ fn fill(connection: &Connection, habit: &mut Habit, now_ms: i64) -> Result<()> {
     habit.logged_days = i64::try_from(data.counts.len()).unwrap_or(i64::MAX);
     habit.pauses = pauses(connection, &habit.id)?;
     habit.next_reminder_on = remind::scheduled_for(connection, &habit.id)?.map(|(day, _)| day);
-    let mut statement =
-        connection.prepare("SELECT goal_id FROM goal_habits WHERE habit_id = ?1 ORDER BY goal_id")?;
+    let mut statement = connection
+        .prepare("SELECT goal_id FROM goal_habits WHERE habit_id = ?1 ORDER BY goal_id")?;
     habit.goal_ids = statement
         .query_map([&habit.id], |row| row.get(0))?
         .collect::<rusqlite::Result<Vec<_>>>()?;

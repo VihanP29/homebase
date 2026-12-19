@@ -220,6 +220,20 @@
     "allow-finish-learning-session",
     "allow-discard-learning-session",
     "allow-edit-learning-settings",
-    "allow-convert-inbox-to-topic"
+    "allow-convert-inbox-to-topic",
+    "allow-get-goals",
+    "allow-create-goal",
+    "allow-edit-goal",
+    "allow-set-goal-state",
+    "allow-set-goal-progress",
+    "allow-archive-goal",
+    "allow-set-goal-link",
+    "allow-create-habit",
+    "allow-edit-habit",
+    "allow-set-habit-paused",
+    "allow-archive-habit",
+    "allow-log-habit-day",
+    "allow-unlog-habit-day",
+    "allow-get-habit-history"
   ]
 }

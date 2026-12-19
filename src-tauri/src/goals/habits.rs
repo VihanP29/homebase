@@ -109,7 +109,12 @@ fn validate(
 }
 
 /// Rolls the habit's reminder forward after a commit (best effort).
-fn finish(connection: &mut Connection, id: &str, changed: bool, now_ms: i64) -> Result<HabitResult> {
+fn finish(
+    connection: &mut Connection,
+    id: &str,
+    changed: bool,
+    now_ms: i64,
+) -> Result<HabitResult> {
     let reminders_changed = remind::sync_habit(connection, id, now_ms).unwrap_or(false);
     Ok(HabitResult {
         habit: require_habit(connection, id, now_ms)?,
@@ -118,7 +123,11 @@ fn finish(connection: &mut Connection, id: &str, changed: bool, now_ms: i64) -> 
     })
 }
 
-pub fn create_habit(connection: &mut Connection, new: NewHabit, now_ms: i64) -> Result<HabitResult> {
+pub fn create_habit(
+    connection: &mut Connection,
+    new: NewHabit,
+    now_ms: i64,
+) -> Result<HabitResult> {
     uuid(&new.id, "id")?;
     let valid = validate(
         &new.name,
@@ -187,7 +196,11 @@ fn writable(transaction: &Transaction<'_>, id: &str, expected: i64) -> Result<Ha
     Ok(habit)
 }
 
-pub fn edit_habit(connection: &mut Connection, edit: HabitEdit, now_ms: i64) -> Result<HabitResult> {
+pub fn edit_habit(
+    connection: &mut Connection,
+    edit: HabitEdit,
+    now_ms: i64,
+) -> Result<HabitResult> {
     uuid(&edit.id, "id")?;
     let valid = validate(
         &edit.name,
@@ -304,7 +317,12 @@ pub fn archive_habit(
 
 /// A habit that accepts logs, and the validated local date (not in the
 /// future of the habit's time zone).
-fn loggable(transaction: &Transaction<'_>, id: &str, date: &str, now_ms: i64) -> Result<(Habit, String)> {
+fn loggable(
+    transaction: &Transaction<'_>,
+    id: &str,
+    date: &str,
+    now_ms: i64,
+) -> Result<(Habit, String)> {
     uuid(id, "habitId")?;
     let habit = habit_record(transaction, id)?.ok_or(AppError::new(ErrorCode::NotFound))?;
     if habit.archived_at.is_some() {
@@ -354,7 +372,11 @@ pub fn unlog_day(connection: &mut Connection, unlog: DayUnlog, now_ms: i64) -> R
 
 /// Heatmap and history for a date range (inclusive, at most
 /// `MAX_HISTORY_DAYS` days), evaluated in the habit's time zone.
-pub fn history(connection: &Connection, request: &HistoryRequest, now_ms: i64) -> Result<HabitHistory> {
+pub fn history(
+    connection: &Connection,
+    request: &HistoryRequest,
+    now_ms: i64,
+) -> Result<HabitHistory> {
     let habit = require_habit(connection, &request.habit_id, now_ms)?;
     let from = time::date(&request.from, "from")?;
     let to = time::date(&request.to, "to")?;
@@ -401,15 +423,20 @@ pub fn history(connection: &Connection, request: &HistoryRequest, now_ms: i64) -
         }
         if habit.frequency == Frequency::Weekly {
             // A weekly target is per week; a fully paused or future week asks nothing.
-            week.asked = if counted_days > 0 { habit.target_count } else { 0 };
+            week.asked = if counted_days > 0 {
+                habit.target_count
+            } else {
+                0
+            };
             week.reached = week.count.min(week.asked);
         }
         weeks.push(week);
         monday = time::add_days(monday, 7)?;
     }
     let in_range = data.counts.range(from..=to);
-    let (logged_days, total_count) =
-        in_range.fold((0, 0), |(daysum, total), (_, count)| (daysum + 1, total + count));
+    let (logged_days, total_count) = in_range.fold((0, 0), |(daysum, total), (_, count)| {
+        (daysum + 1, total + count)
+    });
     Ok(HabitHistory {
         habit_id: habit.id,
         from: time::format_date(from),

@@ -379,7 +379,9 @@ pub fn set_goal_link(
             return Err(AppError::new(ErrorCode::Conflict));
         }
         let target: bool = transaction.query_row(
-            &format!("SELECT EXISTS (SELECT 1 FROM {source} WHERE id = ?1 AND archived_at IS NULL)"),
+            &format!(
+                "SELECT EXISTS (SELECT 1 FROM {source} WHERE id = ?1 AND archived_at IS NULL)"
+            ),
             [&change.target_id],
             |row| row.get(0),
         )?;
