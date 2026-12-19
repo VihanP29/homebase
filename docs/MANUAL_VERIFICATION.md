@@ -137,6 +137,28 @@ Synthetic data only. Use the Verify build from commit after `3342b0c`.
 | 4.25 | Home → Customize: add **Learning queue**, **Continue learning**, **Saved places**, **Rediscover** and **Recently accessed**, then Done. | Each shows the data from the steps above, with empty states where nothing applies. |
 | 4.26 | Settings → Backups: back up, archive the "Somi Cafe" Explore item, then restore the backup. Also check dark theme and a 1024 px window on Learning, Explore and Free Time. | After the restore, "Somi Cafe" is active again. Pages stay readable at that width in both themes. |
 
+## M5 — Journal, timeline, Weekly Reset, goals and habits
+
+Use made-up text only. For privacy checks, use the made-up phrase **pelican-midnight** in journal bodies and private titles; it must never appear outside the Journal.
+
+| # | Steps | Expected |
+|---|---|---|
+| 5.1 | Settings → turn **Record activity** on. Complete a task, save a link in Library, then open **Timeline** → **Today**. | The completed task and the saved resource appear under today, newest first. Each opens its original item. |
+| 5.2 | Settings → **Activity and timeline**: turn off **Saved resource**, save. Save another link, then reopen Timeline. | The second resource does not appear; earlier events are still there. Turn the kind back on afterwards. |
+| 5.3 | Timeline: use the kind tabs, **Search the timeline**, and the project/area filters; switch **This week** and **This month**, and use ‹ › to move periods. | Counts and rows match each filter. **Clear filters** restores everything. |
+| 5.4 | Timeline: **Add an entry** "Visited the library" (private), then open its row menu: **Edit…**, **Hide**, then **Show hidden** and **Unhide**. Then **Delete…**. | Edit saves. A hidden row leaves the default view and returns with Unhide. Delete asks for confirmation first. |
+| 5.5 | Timeline side panel: click a day on the heatmap. | The timeline jumps to that day. Busier days are darker. |
+| 5.6 | Timeline → **Export…**: choose CSV, tick the confirmation, export. Repeat with JSON. Open the files. | Export stays disabled until the box is ticked. Files contain the events; the private manual entry shows as "Private entry" with no note; no journal text appears. |
+| 5.7 | Home → Customize: add **Journal** and **Recent activity**. In the Journal widget, click Write. | The widget shows today's prompt (no entry text). Write opens a new entry for today. Recent activity shows the timeline events without private text. |
+| 5.8 | Journal → **+ Entry**: type "pelican-midnight thoughts" in the body, use the toolbar (bold, list) and **Preview**, set mood and energy, add a tag, keep **Private** on, save. | The entry appears on today in the Entries list and the month calendar count. Preview shows the formatting. |
+| 5.9 | In the entry: **Attach image or file** (a synthetic PNG), **Link** an existing task, then quit (⌘Q) and relaunch. | The image and the task link are still there; the link opens the task. |
+| 5.10 | ⌘K: search **pelican**, then search **Journal entry**. Open Timeline → Today. | Searching "pelican" finds nothing from the journal. The entry is found only as "Journal entry · <date>". The timeline shows "Journal entry" with no text. |
+| 5.11 | Journal → **Search your journal**: search **pelican**. | The private entry is found inside the Journal. |
+| 5.12 | In the entry: **Insert day’s activity**. Then turn **Record activity** off in Settings and try again on a new entry. | The first inserts today's events as text you can edit; the second inserts nothing or says activity isn't recorded. |
+| 5.13 | Journal → **Templates** → **+ Template**: create "Evening check-in", then **Write from template**, then delete the template. | The new entry starts with the template text. Deleting the template keeps entries written from it. |
+| 5.14 | In an entry: **Archive**, try to edit, then **Restore**. Then **Delete…** → **Delete permanently**. | Archived entries are read-only. Delete asks first; afterwards the entry is gone from the Journal and the timeline keeps only "Journal entry" (or "Deleted item"). |
+| 5.15 | Open the same entry in two windows (or edit, then change it elsewhere and come back). | A notice says it changed elsewhere; nothing is silently overwritten. |
+
 ## M4 parallel tracks (for an orchestrating tester)
 
 Each track runs in its **own app copy with its own data**, so tracks never share state. A track first adds the seed data it needs, made up as below. Checks inside a track run in order; tracks are independent.
