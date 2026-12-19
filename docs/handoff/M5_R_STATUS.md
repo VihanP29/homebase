@@ -89,4 +89,12 @@ after each habit change.
 
 ## Last check results
 
-See the final report (run in this worktree before reporting).
+Run on the tree of checkpoint `4a6b4ce` (identical to this commit apart from this file), 2026-12-19:
+
+- `npm run typecheck`: pass.
+- `npm run test -- --run`: 30 files, 257 tests passed.
+- `npm run build`: pass.
+- `cargo fmt --check`: pass.
+- `cargo clippy --offline --all-features --all-targets -- -D warnings`: pass, no warnings.
+- `cargo test --offline --all-features`: lib 266 passed (11 in `goals::tests`), bin 3, gate suites
+  10 + 1 + 1 + 1 + 1 passed, 0 failed.
