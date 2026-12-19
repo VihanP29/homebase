@@ -16,6 +16,7 @@ use rusqlite::{params, Connection, OptionalExtension, Row, Transaction, Transact
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    activity::{self, Activity, ActivityKind},
     capture::{attachments, bump_guard, truncate, url, Attachment},
     tags::{self, Tag},
     tasks::uuid,
@@ -685,6 +686,18 @@ pub fn create_in(
     )?;
     let names: Vec<String> = tag_names.into_iter().map(|(display, _)| display).collect();
     write_tags(transaction, &new.id, &names, now_ms)?;
+    // Timeline (M5): one "saved" event per resource, even across retries.
+    let saved = uuid(&new.id, "id")?;
+    activity::record(
+        transaction,
+        Activity {
+            kind: ActivityKind::ResourceSaved,
+            entity_id: saved,
+            area_id: None,
+            occurred_at_ms: now_ms,
+            operation_id: Some(saved),
+        },
+    )?;
     let mut resource = require(transaction, &new.id)?;
     let linked = match &new.project_id {
         Some(project) => link_in(transaction, &resource, project, now_ms)?,
@@ -824,6 +837,18 @@ pub fn set_flags(
          WHERE id = ?1",
         params![flags.id, favorite, status.as_str(), broken, now_ms],
     )?;
+    if status == ReadingStatus::Done && resource.reading_status != ReadingStatus::Done {
+        activity::record(
+            &transaction,
+            Activity {
+                kind: ActivityKind::ResourceConsumed,
+                entity_id: uuid(&flags.id, "id")?,
+                area_id: None,
+                occurred_at_ms: now_ms,
+                operation_id: None,
+            },
+        )?;
+    }
     let resource = require(&transaction, &flags.id)?;
     transaction.commit()?;
     Ok((resource, true))

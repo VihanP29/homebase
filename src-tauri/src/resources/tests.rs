@@ -1060,3 +1060,37 @@ fn wire_shapes_match_the_shared_fixture() {
         keys(&fixtures["convertedItem"])
     );
 }
+
+#[test]
+fn saving_and_finishing_a_resource_reach_the_timeline_once() {
+    let (_temp, _profile, mut db) = open();
+    record_activity(&mut db);
+    let first = link("https://example.com/talk");
+    let saved = create(&mut db, first.clone(), NOW).unwrap();
+    // A retried create and a duplicate save record nothing more.
+    create(&mut db, first, NOW + 1).unwrap();
+    create(&mut db, link("https://EXAMPLE.com/talk"), NOW + 2).unwrap();
+    let events = |db: &Connection, kind: &str| {
+        count(
+            db,
+            &format!("SELECT count(*) FROM activity_events WHERE event_type = '{kind}'"),
+        )
+    };
+    assert_eq!(events(&db, "resource.saved"), 1);
+    let done = |revision: i64, status: ReadingStatus| ResourceFlags {
+        id: saved.resource.id.clone(),
+        expected_revision: revision,
+        favorite: None,
+        reading_status: Some(status),
+        link_broken: None,
+    };
+    let (marked, _) = set_flags(
+        &mut db,
+        done(saved.resource.revision, ReadingStatus::Done),
+        NOW + 3,
+    )
+    .unwrap();
+    // Marking it done again is a no-op; only the change to done counts.
+    set_flags(&mut db, done(marked.revision, ReadingStatus::Done), NOW + 4).unwrap();
+    assert_eq!(events(&db, "resource.consumed"), 1);
+}

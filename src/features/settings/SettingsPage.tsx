@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import TimelineSettings from '../timeline/TimelineSettings'
 import RecommendationSettings from '../freetime/RecommendationSettings'
 import { Button, Card, ErrorNotice } from '../../components/ui'
 import { themes, type CommandError, type Settings, type Theme } from '../../lib/contracts'
@@ -104,6 +105,7 @@ export default function SettingsPage() {
     <ShortcutSettings />
     <NotificationSettings />
     <RecommendationSettings />
+    <TimelineSettings />
     <DataSettings />
   </div>
 }
