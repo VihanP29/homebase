@@ -20,6 +20,7 @@ Each agent keeps `docs/handoff/M5_<O|P|Q|R>_STATUS.md` on its branch. Worktrees 
 - **O Journal:** merged into main, with the attachment-cleanup line added. On main: 276 Vitest, 297 Rust, typecheck, build, fmt and clippy all pass.
 - **Q Weekly Reset:** stopped at the limit. Lead WIP checkpoint `2be065c` (6 agent commits before it). Unreviewed.
 - **R Goals:** stopped at the limit. Lead WIP checkpoint `4a6b4ce` (3 agent commits before it). Unreviewed.
+- `tests/m5_gate.rs` part 1 (timeline and journal privacy, gate items 1–2) passes. Items 3–5 (review snapshot, skipped sections, habit pause) are added after Q and R merge.
 - After the reset: resume Q and R from their checkpoints and status files.
 
 ## To resume
