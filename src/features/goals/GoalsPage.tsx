@@ -99,7 +99,8 @@ function WeekHeader() {
 
 function HabitsPanel({ habits, selected, onAdd }: { habits: Habit[]; selected: string | null; onAdd: () => void }) {
   return <Card className="goals-panel habits-panel">
-    <h2>Habits <span className="muted small">This week</span></h2>
+    <div className="habit-list-head"><h2>Habits <span className="muted small">This week</span></h2>
+      {habits.length > 0 && <WeekHeader />}</div>
     {habits.length === 0
       ? <div className="empty-state">
         <p className="muted">No habits yet. Pick something small to come back to.</p>

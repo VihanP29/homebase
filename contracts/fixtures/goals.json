@@ -1,0 +1,481 @@
+{
+  "goal": {
+    "id": "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b01",
+    "title": "Run a half marathon",
+    "description": "Build up slowly",
+    "category": "health",
+    "areaId": null,
+    "targetDate": "2027-11-01",
+    "state": "active",
+    "progressMode": "linked",
+    "manualProgress": null,
+    "targetValue": null,
+    "currentValue": null,
+    "unit": null,
+    "achievedAt": null,
+    "sortOrder": 1,
+    "createdAt": 1798000000000,
+    "updatedAt": 1798000000000,
+    "archivedAt": null,
+    "revision": 2,
+    "links": [
+      {
+        "targetType": "project",
+        "id": "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b10",
+        "title": "Marathon plan",
+        "done": false,
+        "archived": false
+      },
+      {
+        "targetType": "task",
+        "id": "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b11",
+        "title": "Buy running shoes",
+        "done": true,
+        "archived": false
+      },
+      {
+        "targetType": "milestone",
+        "id": "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b12",
+        "title": "First 10 km",
+        "done": false,
+        "archived": false
+      },
+      {
+        "targetType": "habit",
+        "id": "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b03",
+        "title": "Morning run",
+        "done": false,
+        "archived": false
+      }
+    ],
+    "progress": {
+      "percent": 50,
+      "done": 1,
+      "total": 2
+    }
+  },
+  "targetGoal": {
+    "id": "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b02",
+    "title": "Improve system design",
+    "description": "Build up slowly",
+    "category": "career",
+    "areaId": null,
+    "targetDate": null,
+    "state": "active",
+    "progressMode": "target",
+    "manualProgress": null,
+    "targetValue": 12,
+    "currentValue": 4,
+    "unit": "chapters",
+    "achievedAt": null,
+    "sortOrder": 1,
+    "createdAt": 1798000000000,
+    "updatedAt": 1798000000000,
+    "archivedAt": null,
+    "revision": 0,
+    "links": [],
+    "progress": {
+      "percent": 33,
+      "done": 4,
+      "total": 12
+    }
+  },
+  "habit": {
+    "id": "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b03",
+    "name": "Morning run",
+    "description": "",
+    "areaId": null,
+    "frequency": "days",
+    "targetCount": 1,
+    "weekdays": 21,
+    "timezone": "America/New_York",
+    "state": "active",
+    "pausedAt": null,
+    "showStreak": true,
+    "reminderTime": "07:30",
+    "sortOrder": 1,
+    "createdAt": 1798000000000,
+    "updatedAt": 1798000000000,
+    "archivedAt": null,
+    "revision": 1,
+    "today": "2027-01-06",
+    "todayCount": 0,
+    "dueToday": true,
+    "week": [
+      {
+        "date": "2027-01-04",
+        "count": 1,
+        "status": "done"
+      },
+      {
+        "date": "2027-01-05",
+        "count": 0,
+        "status": "rest"
+      },
+      {
+        "date": "2027-01-06",
+        "count": 0,
+        "status": "open"
+      },
+      {
+        "date": "2027-01-07",
+        "count": 0,
+        "status": "future"
+      },
+      {
+        "date": "2027-01-08",
+        "count": 0,
+        "status": "future"
+      },
+      {
+        "date": "2027-01-09",
+        "count": 0,
+        "status": "future"
+      },
+      {
+        "date": "2027-01-10",
+        "count": 0,
+        "status": "future"
+      }
+    ],
+    "weekCount": 1,
+    "streak": 1,
+    "loggedDays": 5,
+    "nextReminderOn": "2027-01-06",
+    "pauses": [
+      {
+        "id": "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b20",
+        "pausedAt": 1798100000000,
+        "pausedOn": "2026-12-24",
+        "resumedAt": 1798400000000,
+        "resumedOn": "2026-12-27"
+      }
+    ],
+    "goalIds": [
+      "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b01"
+    ]
+  },
+  "pausedHabit": {
+    "id": "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b04",
+    "name": "Read",
+    "description": "",
+    "areaId": null,
+    "frequency": "daily",
+    "targetCount": 1,
+    "weekdays": 127,
+    "timezone": "America/New_York",
+    "state": "paused",
+    "pausedAt": 1798500000000,
+    "showStreak": false,
+    "reminderTime": null,
+    "sortOrder": 1,
+    "createdAt": 1798000000000,
+    "updatedAt": 1798000000000,
+    "archivedAt": null,
+    "revision": 1,
+    "today": "2027-01-06",
+    "todayCount": 0,
+    "dueToday": false,
+    "week": [
+      {
+        "date": "2027-01-04",
+        "count": 1,
+        "status": "done"
+      },
+      {
+        "date": "2027-01-05",
+        "count": 0,
+        "status": "paused"
+      },
+      {
+        "date": "2027-01-06",
+        "count": 0,
+        "status": "paused"
+      },
+      {
+        "date": "2027-01-07",
+        "count": 0,
+        "status": "future"
+      },
+      {
+        "date": "2027-01-08",
+        "count": 0,
+        "status": "future"
+      },
+      {
+        "date": "2027-01-09",
+        "count": 0,
+        "status": "future"
+      },
+      {
+        "date": "2027-01-10",
+        "count": 0,
+        "status": "future"
+      }
+    ],
+    "weekCount": 1,
+    "streak": null,
+    "loggedDays": 5,
+    "nextReminderOn": null,
+    "pauses": [
+      {
+        "id": "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b21",
+        "pausedAt": 1798500000000,
+        "pausedOn": "2027-01-05",
+        "resumedAt": null,
+        "resumedOn": null
+      }
+    ],
+    "goalIds": []
+  },
+  "weeklyHabit": {
+    "id": "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b05",
+    "name": "Gym",
+    "description": "",
+    "areaId": null,
+    "frequency": "weekly",
+    "targetCount": 3,
+    "weekdays": 127,
+    "timezone": "America/New_York",
+    "state": "active",
+    "pausedAt": null,
+    "showStreak": false,
+    "reminderTime": null,
+    "sortOrder": 1,
+    "createdAt": 1798000000000,
+    "updatedAt": 1798000000000,
+    "archivedAt": null,
+    "revision": 1,
+    "today": "2027-01-06",
+    "todayCount": 1,
+    "dueToday": true,
+    "week": [
+      {
+        "date": "2027-01-04",
+        "count": 1,
+        "status": "done"
+      },
+      {
+        "date": "2027-01-05",
+        "count": 0,
+        "status": "rest"
+      },
+      {
+        "date": "2027-01-06",
+        "count": 1,
+        "status": "done"
+      },
+      {
+        "date": "2027-01-07",
+        "count": 0,
+        "status": "future"
+      },
+      {
+        "date": "2027-01-08",
+        "count": 0,
+        "status": "future"
+      },
+      {
+        "date": "2027-01-09",
+        "count": 0,
+        "status": "future"
+      },
+      {
+        "date": "2027-01-10",
+        "count": 0,
+        "status": "future"
+      }
+    ],
+    "weekCount": 2,
+    "streak": null,
+    "loggedDays": 5,
+    "nextReminderOn": null,
+    "pauses": [],
+    "goalIds": []
+  },
+  "history": {
+    "habitId": "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b03",
+    "from": "2026-12-28",
+    "to": "2027-01-10",
+    "today": "2027-01-06",
+    "days": [
+      {
+        "date": "2026-12-28",
+        "count": 0,
+        "status": "before"
+      },
+      {
+        "date": "2026-12-29",
+        "count": 0,
+        "status": "before"
+      },
+      {
+        "date": "2026-12-30",
+        "count": 0,
+        "status": "before"
+      },
+      {
+        "date": "2026-12-31",
+        "count": 0,
+        "status": "before"
+      },
+      {
+        "date": "2027-01-01",
+        "count": 0,
+        "status": "before"
+      },
+      {
+        "date": "2027-01-02",
+        "count": 0,
+        "status": "before"
+      },
+      {
+        "date": "2027-01-03",
+        "count": 0,
+        "status": "before"
+      },
+      {
+        "date": "2027-01-04",
+        "count": 1,
+        "status": "done"
+      },
+      {
+        "date": "2027-01-05",
+        "count": 0,
+        "status": "rest"
+      },
+      {
+        "date": "2027-01-06",
+        "count": 0,
+        "status": "open"
+      },
+      {
+        "date": "2027-01-07",
+        "count": 0,
+        "status": "future"
+      },
+      {
+        "date": "2027-01-08",
+        "count": 0,
+        "status": "future"
+      },
+      {
+        "date": "2027-01-09",
+        "count": 0,
+        "status": "future"
+      },
+      {
+        "date": "2027-01-10",
+        "count": 0,
+        "status": "future"
+      }
+    ],
+    "weeks": [
+      {
+        "weekStart": "2026-12-28",
+        "count": 0,
+        "asked": 0,
+        "reached": 0,
+        "pausedDays": 0
+      },
+      {
+        "weekStart": "2027-01-04",
+        "count": 1,
+        "asked": 2,
+        "reached": 1,
+        "pausedDays": 0
+      }
+    ],
+    "loggedDays": 1,
+    "totalCount": 1
+  },
+  "invalidGoals": [
+    {
+      "state": "achieved"
+    },
+    {
+      "progress": {
+        "percent": 120,
+        "done": null,
+        "total": null
+      }
+    },
+    {
+      "category": "hobby"
+    },
+    {
+      "links": [
+        {
+          "targetType": "note",
+          "id": "5a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b09",
+          "title": "x",
+          "done": false,
+          "archived": false
+        }
+      ]
+    },
+    {
+      "title": "  "
+    },
+    {
+      "targetDate": "2027-02-30"
+    }
+  ],
+  "invalidHabits": [
+    {
+      "streak": 3,
+      "showStreak": false
+    },
+    {
+      "week": []
+    },
+    {
+      "weekdays": 0
+    },
+    {
+      "state": "paused"
+    },
+    {
+      "reminderTime": "7:30"
+    },
+    {
+      "week": [
+        {
+          "date": "2027-01-04",
+          "count": 0,
+          "status": "missed"
+        },
+        {
+          "date": "2027-01-05",
+          "count": 0,
+          "status": "rest"
+        },
+        {
+          "date": "2027-01-06",
+          "count": 0,
+          "status": "open"
+        },
+        {
+          "date": "2027-01-07",
+          "count": 0,
+          "status": "future"
+        },
+        {
+          "date": "2027-01-08",
+          "count": 0,
+          "status": "future"
+        },
+        {
+          "date": "2027-01-09",
+          "count": 0,
+          "status": "future"
+        },
+        {
+          "date": "2027-01-10",
+          "count": 0,
+          "status": "future"
+        }
+      ]
+    }
+  ]
+}

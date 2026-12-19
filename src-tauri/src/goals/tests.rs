@@ -1003,3 +1003,77 @@ fn backups_cover_goal_and_habit_tables() {
     assert_eq!(before.habits[0].logged_days, 1);
     assert_eq!(before.habits[0].pauses.len(), 1);
 }
+
+// ---- Wire contract ----
+
+fn key_paths(value: &Value, prefix: &str, out: &mut Vec<String>) {
+    match value {
+        Value::Object(map) => {
+            for (key, inner) in map {
+                let path = format!("{prefix}.{key}");
+                out.push(path.clone());
+                key_paths(inner, &path, out);
+            }
+        }
+        Value::Array(items) => {
+            if let Some(first) = items.first() {
+                key_paths(first, &format!("{prefix}[]"), out);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn same_keys(actual: &Value, fixture: &Value) {
+    let (mut a, mut b) = (Vec::new(), Vec::new());
+    key_paths(actual, "", &mut a);
+    key_paths(fixture, "", &mut b);
+    a.sort();
+    b.sort();
+    assert_eq!(a, b);
+}
+
+#[test]
+fn serialized_records_match_the_shared_fixture() {
+    let fixtures: Value =
+        serde_json::from_str(include_str!("../../../contracts/fixtures/goals.json")).unwrap();
+    let (_temp, _profile, mut db) = open();
+    let project = projects::create(
+        &mut db,
+        req(json!({ "id": id(), "boardId": id(), "name": "Plan" })),
+        monday_noon(),
+    )
+    .unwrap()
+    .0;
+    let goal = goal(&mut db, json!({ "progressMode": "linked" }));
+    let run = habit(
+        &mut db,
+        json!({ "showStreak": true, "reminderTime": "20:00" }),
+    );
+    log(&mut db, &run.id, "2027-01-04", monday_noon());
+    let run = require_habit(&db, &run.id, monday_noon()).unwrap();
+    let run = pause(&mut db, &run, true, monday_noon() + 1);
+    pause(&mut db, &run, false, monday_noon() + 2);
+    for (kind, target) in [("project", &project.project.id), ("habit", &run.id)] {
+        set_goal_link(
+            &mut db,
+            req(json!({ "goalId": goal.id, "targetType": kind, "targetId": target, "linked": true })),
+            monday_noon(),
+        )
+        .unwrap();
+    }
+    let goal = require_goal(&db, &goal.id).unwrap();
+    let run = require_habit(&db, &run.id, monday_noon() + 3).unwrap();
+    same_keys(&serde_json::to_value(&goal).unwrap(), &fixtures["goal"]);
+    same_keys(&serde_json::to_value(&run).unwrap(), &fixtures["habit"]);
+    let history = history(
+        &db,
+        &req(json!({ "habitId": run.id, "from": "2027-01-01", "to": "2027-01-10" })),
+        monday_noon(),
+    )
+    .unwrap();
+    same_keys(
+        &serde_json::to_value(&history).unwrap(),
+        &fixtures["history"],
+    );
+}
