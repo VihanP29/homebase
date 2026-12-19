@@ -1,0 +1,69 @@
+/* Owner: Agent Q (M5). Weekly Reset page, history and compare views, the
+   weekly-objectives widget and the Planner's DailyReviewExtras.
+   Design tokens only (DESIGN_SYSTEM §2); tints are backgrounds, never the
+   only distinction. */
+.reset-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.reset-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.reset-header h1 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.reset-header .reset-week { margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+.reset-glyph {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); font-size: 15px; color: var(--accent);
+}
+.reset-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.reset-actions.center { justify-content: center; margin-top: 12px; }
+.reset-state { background: var(--accent-tint); color: var(--text); border-color: var(--accent); }
+
+.reset-stats { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.reset-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.reset-stat-label { display: block; font-size: 12px; color: var(--text-muted); }
+.reset-stat-value { display: block; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+.reset-columns { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 16px; }
+.reset-card { display: grid; gap: 10px; align-content: start; }
+.reset-card > h2, .reset-section > header h2 { font-size: 15px; margin: 0; }
+.reset-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.reset-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.reset-row { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.reset-row > label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.reset-row-title { overflow-wrap: anywhere; }
+.reset-row.done .reset-row-title { text-decoration: line-through; color: var(--text-muted); }
+.reset-row .button { padding: 2px 8px; }
+.reset-row-tools { display: inline-flex; gap: 4px; margin-left: auto; }
+.reset-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.reset-add input, .reset-add select { flex: 1 1 160px; min-width: 0; }
+.reset-picker { display: grid; gap: 6px; max-height: 260px; overflow: auto; border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px; background: var(--surface-muted); }
+.reset-picker .button { justify-content: flex-start; text-align: left; width: 100%; }
+
+.reset-sections { display: grid; gap: 12px; margin-bottom: 16px; }
+.reset-section > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.reset-section.skipped { background: var(--surface-muted); }
+.reset-section-body { display: grid; gap: 14px; margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.reset-group h3 { font-size: 13px; margin: 0 0 6px; color: var(--text-muted); font-weight: 600; }
+.reset-group .reset-list li { font-size: 13px; }
+.reset-more { font-size: 12px; color: var(--text-muted); }
+
+.reset-reflection textarea { width: 100%; min-height: 120px; resize: vertical; font: inherit; }
+.reset-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+.reset-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+
+.reset-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.reset-history li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.reset-history a { font-weight: 600; }
+.reset-compare { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.reset-compare th, .reset-compare td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.reset-compare td.up { color: var(--accent); }
+
+.w-objectives { display: grid; gap: 8px; }
+.w-objectives ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.w-objectives li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.w-objectives li.done span { text-decoration: line-through; color: var(--text-muted); }
+
+.daily-extras { display: grid; gap: 10px; }
+.daily-extras-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.daily-extras h3 { font-size: 13px; margin: 0 0 4px; }
