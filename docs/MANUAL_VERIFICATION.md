@@ -161,7 +161,17 @@ done
 
 Each copy keeps its data in `~/Library/Application Support/app.homebase.verify-<t>`. Never delete these folders or `app.homebase.verify`. Only one copy can own the ⌘⇧Space shortcut; a shortcut warning in tracks B–D is expected and is not a failure. When a check says quit and relaunch, quit only that track's copy.
 
-## Retest after run 2 (commit after `ffabfbd`)
+## Retest after M4 run 1 (commit after `018ea32`)
+
+Run 1 (`018ea32`): 24 Pass, 2 Fail. Fixed in `1302ebc`. Rerun in a fresh copy (any track bundle id works):
+
+| # | Recheck |
+|---|---|
+| 4.5 | The refused circular prerequisite now says "That link isn’t possible: a topic can’t build on itself or on a topic that builds on it." (the generic "Check the entered values" text was a bug that hid **every** field-specific message in the app). |
+| 4.14 | After converting a capture with **Learning topic…**, the capture says "Turned into a learning topic." with an **Open “…”** link that opens the topic. |
+| 4.15 | An item with no duration (e.g. "Somi Cafe") may still appear for 15–30 min, ranked below items known to fit, and its reason starts "no time estimate yet, so check it fits a 30-minute break". |
+
+ (commit after `ffabfbd`)
 
 Run 2 result: 30 Pass, 4 Fail, 2 Blocked. Retest 1.10, 1.14, 2.13, 2.17 and 2.21. Check 1.2 needs a physical keyboard press of the global shortcut, which app-targeted input cannot send. Check 2.12's banner cannot be seen while the screen is shared (macOS suppresses it); logs confirmed delivery.
 

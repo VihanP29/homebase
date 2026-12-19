@@ -17,7 +17,7 @@
 | M1 Capture/tasks/home | Approved | All M1 slices are in source on `main` (`18f41e0`). 89 frontend and 81 Rust tests pass, including the end-to-end gate test. Native desktop UI verification of the workflows is still pending. |
 | M2 Planner/calendar | Accepted with follow-ups | The user directed M3 to begin on 2026-12-16. Open: 2.17 physical-mouse drag check; 1.14 and 2.21 retests; 1.2 physical shortcut. |
 | M3 Projects/boards | Accepted with follow-ups | User approved 2026-12-17. Open: retest 3.13/3.15/3.23, 3.26–3.32, physical-mouse board drag. |
-| M4 Learning/discovery | Partial | All four slices merged on `main` with lead integration. 239 frontend and 271 Rust tests pass, including `tests/m4_gate.rs`; typecheck, build, fmt and strict Clippy pass. Desktop checks 4.1–4.26 in MANUAL_VERIFICATION are not yet run. ADR-046–049. |
+| M4 Learning/discovery | Partial | All four slices merged on `main` with lead integration. 240 frontend and 271 Rust tests pass, including `tests/m4_gate.rs`; typecheck, build, fmt and strict Clippy pass. Desktop run 1 (2026-12-19): 24/26 passed; the 2 failures are fixed and await retest (4.5, 4.14, 4.15). ADR-046–049. |
 | M5 Reflection/history | Planned | Journal, timeline, review, goals/habits |
 | M6 Everyday life | Planned | Finance, shopping, weather, utilities |
 | M7 Hardening/integrations | Planned | Optional integrations, core acceptance audit |
@@ -337,6 +337,15 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
   - board cards for learning topics, Explore items and collections (Rust views, guards, labels, links, sizes; with tests).
 - Added `tests/m4_gate.rs`, ADR-046–049 and the M4 checks 4.1–4.26 in MANUAL_VERIFICATION.
 - M4 stays **Partial** until those checks pass in the desktop app. ROADMAP boxes stay unticked until the user approves.
+
+### 2026-12-19 · M4 desktop run 1 and fixes · main
+
+- Tester run on `018ea32`: 24 Pass, 2 Fail, 0 Blocked, across four separate app copies (tracks A–D). Parallel testers timed out on desktop control, so the lead tester reran all tracks one after another.
+- Failures and fixes in `1302ebc`:
+  - **4.14:** a capture turned into a learning topic didn't link to it. Added `get_inbox_topic` and `TopicConversionInfo`.
+  - **4.15:** a no-duration item appeared with no explanation. It now says it has no time estimate; it is still offered, ranked below items known to fit (ADR-048: unknowns never exclude).
+  - **4.5 (passed, but vague):** the generic error text was a cross-cutting bug: `commandError` dropped the error `field`, so every field-specific message in the app was hidden. It is fixed and tested.
+- Retest list: MANUAL_VERIFICATION "Retest after M4 run 1". The optional M3 retest is still unscored, because desktop control timed out.
 
 ### Session template
 - Date / agent / branch / commit:
