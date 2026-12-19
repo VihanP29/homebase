@@ -49,8 +49,10 @@ export default function JournalPage() {
     navigate('journal', next)
   }
   const goMonth = (delta: number) => setNav({ param, month: shiftMonth(month, delta) })
-  const dayEntries = route.kind === 'day' && monthQuery.data && monthOf(route.date) === monthQuery.data.month
-    ? monthQuery.data.entries.filter(item => item.localDate === route.date) : null
+  // The open day's own month, even while the sidebar browses another one.
+  const dayMonth = useJournalMonth(route.kind === 'day' ? monthOf(route.date) : month, showArchived)
+  const dayEntries = route.kind === 'day' && dayMonth.data && monthOf(route.date) === dayMonth.data.month
+    ? dayMonth.data.entries.filter(item => item.localDate === route.date) : null
 
   return <div className="journal-page">
     <header className="page-header journal-header">
@@ -109,7 +111,10 @@ export default function JournalPage() {
                     : <p role="status" className="muted">Loading entry…</p>
                 : route.kind === 'day'
                   ? dayEntries === null
-                    ? <p role="status" className="muted">Loading {dayLabel(route.date)}…</p>
+                    ? dayMonth.error
+                      ? <div className="notice"><p role="alert">{journalMessage(dayMonth.error)}</p>
+                        <Button onClick={() => void dayMonth.refetch()}>Retry</Button></div>
+                      : <p role="status" className="muted">Loading {dayLabel(route.date)}…</p>
                     : dayEntries.length === 0
                       ? <JournalEditor key={`new:${route.date}`} entry={null} date={route.date} templates={templates.data ?? []}
                         onClose={() => navigate('journal')} />
