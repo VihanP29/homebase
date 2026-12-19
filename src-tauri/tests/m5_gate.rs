@@ -1,0 +1,173 @@
+//! M5 acceptance gate (ROADMAP), at the library level. Synthetic data only.
+//!
+//! 1. Earlier permitted events appear in the timeline; a kind turned off is
+//!    not recorded.
+//! 2. No private journal text leaks (bodies, and private entries' titles):
+//!    not in global search, the timeline,
+//!    activity metadata, the journal widget status or timeline exports.
+//!
+//! Weekly Reset snapshots, skipped sections and habit pauses (gate 3–5) are
+//! added when those slices merge.
+
+use homebase::{
+    db::Profile,
+    journal, resources, search,
+    settings::{self, SettingsUpdate, Theme},
+    tasks, timeline,
+};
+use rusqlite::Connection;
+use serde_json::json;
+use uuid::Uuid;
+
+const NOW: i64 = 1_800_000_000_000; // 2027-01-15 UTC
+const DAY: &str = "2027-01-15";
+const SECRET: &str = "pelican-midnight-confession";
+
+fn id() -> String {
+    Uuid::new_v4().to_string()
+}
+
+fn decode<T: serde::de::DeserializeOwned>(value: serde_json::Value) -> T {
+    serde_json::from_value(value).unwrap()
+}
+
+fn events(db: &Connection, kind: &str) -> i64 {
+    db.query_row(
+        "SELECT count(*) FROM activity_events WHERE event_type = ?1",
+        [kind],
+        |row| row.get(0),
+    )
+    .unwrap()
+}
+
+fn timeline_json(db: &Connection) -> String {
+    let view = timeline::timeline(
+        db,
+        &decode(json!({ "from": DAY, "to": DAY, "timeZone": "UTC" })),
+    )
+    .unwrap();
+    serde_json::to_string(&view).unwrap()
+}
+
+#[test]
+fn timeline_records_permitted_events_and_journal_text_never_leaks() {
+    let temp = tempfile::tempdir().unwrap();
+    let profile = Profile::lock(temp.path()).unwrap();
+    let mut db = profile.open().unwrap();
+    settings::update(
+        &mut db,
+        SettingsUpdate {
+            theme: Theme::System,
+            record_activity: true,
+            expected_revision: 0,
+        },
+    )
+    .unwrap();
+
+    // 1. Permitted events reach the timeline.
+    let task = tasks::create(
+        &mut db,
+        decode::<tasks::NewTask>(json!({ "id": id(), "title": "Submit lab report" })),
+        NOW,
+    )
+    .unwrap()
+    .0;
+    tasks::set_status(
+        &mut db,
+        decode(json!({ "id": task.id, "status": "completed", "operationId": id() })),
+        NOW + 1,
+    )
+    .unwrap();
+    resources::create(
+        &mut db,
+        decode(
+            json!({ "id": id(), "title": "Raft explained", "url": "https://video.example/raft" }),
+        ),
+        NOW + 2,
+    )
+    .unwrap();
+    assert_eq!(events(&db, "task.completed"), 1);
+    assert_eq!(events(&db, "resource.saved"), 1);
+    let shown = timeline_json(&db);
+    assert!(shown.contains("Submit lab report"), "{shown}");
+    assert!(shown.contains("Raft explained"), "{shown}");
+
+    // A kind the user turns off is not recorded; others still are.
+    let policy = timeline::read_policy(&db).unwrap();
+    timeline::update_policy(
+        &mut db,
+        decode(json!({ "expectedRevision": policy.revision,
+                       "kinds": [{ "eventType": "resource.saved", "recording": false }] })),
+        NOW + 3,
+    )
+    .unwrap();
+    resources::create(
+        &mut db,
+        decode(json!({ "id": id(), "title": "Paxos made simple", "url": "https://paper.example/paxos" })),
+        NOW + 4,
+    )
+    .unwrap();
+    assert_eq!(events(&db, "resource.saved"), 1, "turned-off kind recorded");
+    let second = tasks::create(
+        &mut db,
+        decode::<tasks::NewTask>(json!({ "id": id(), "title": "Email the TA" })),
+        NOW + 5,
+    )
+    .unwrap()
+    .0;
+    tasks::set_status(
+        &mut db,
+        decode(json!({ "id": second.id, "status": "completed", "operationId": id() })),
+        NOW + 6,
+    )
+    .unwrap();
+    assert_eq!(events(&db, "task.completed"), 2);
+
+    // 2. Private and standard journal entries never expose their text.
+    for privacy in ["private", "standard"] {
+        journal::create(
+            &mut db,
+            decode(json!({ "id": id(), "localDate": DAY, "entryType": "reflection",
+                           // A standard entry's title is the user's choice to share (ADR-050).
+                           "title": if privacy == "private" { format!("{SECRET} title") } else { "Shared plans".into() },
+                           "body": format!("{SECRET} body"), "privacy": privacy })),
+            NOW + 10,
+        )
+        .unwrap();
+    }
+    assert_eq!(events(&db, "journal.entry_created"), 2);
+    let metadata: String = db
+        .query_row(
+            "SELECT group_concat(metadata_json, '') FROM activity_events",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert!(!metadata.contains(SECRET));
+    for query in [SECRET, "pelican", "confession", "title"] {
+        let hits = search::search(&db, &decode(json!({ "query": query }))).unwrap();
+        let text = serde_json::to_string(&hits).unwrap();
+        assert!(!text.contains(SECRET), "search {query}: {text}");
+    }
+    let shown = timeline_json(&db);
+    assert!(!shown.contains(SECRET), "{shown}");
+    assert!(shown.contains("Journal entry"));
+    let status = journal::status(&db, &decode(json!({ "date": DAY }))).unwrap();
+    assert!(!serde_json::to_string(&status).unwrap().contains(SECRET));
+    for format in ["json", "csv"] {
+        let exported = timeline::export(
+            &db,
+            &decode(
+                json!({ "from": DAY, "to": DAY, "timeZone": "UTC", "format": format,
+                           "includeHidden": true, "confirmed": true }),
+            ),
+            NOW + 20,
+        )
+        .unwrap();
+        assert!(!exported.text.contains(SECRET), "{format}");
+        assert!(exported.count >= 4, "{format}: {}", exported.text);
+    }
+    // The Journal's own private search still finds it.
+    let own = journal::search(&db, &decode(json!({ "query": "pelican" }))).unwrap();
+    assert_eq!(own.len(), 2);
+}
