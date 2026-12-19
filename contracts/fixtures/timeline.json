@@ -1,0 +1,98 @@
+{
+  "query": {
+    "from": "2027-01-11", "to": "2027-01-17", "timeZone": "America/New_York",
+    "groups": ["tasks", "learning"], "projectId": null, "topicId": null, "areaId": null,
+    "search": "lab", "includeHidden": false, "redact": false
+  },
+  "view": {
+    "from": "2027-01-11",
+    "to": "2027-01-17",
+    "days": [],
+    "total": 2,
+    "truncated": false,
+    "counts": [{ "group": "tasks", "count": 1 }, { "group": "manual", "count": 1 }],
+    "hiddenCount": 0,
+    "options": {
+      "projects": [{ "id": "6a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b01", "name": "Thesis" }],
+      "topics": [],
+      "areas": [{ "id": "00000000-0000-4000-8000-000000000001", "name": "Personal" }]
+    }
+  },
+  "eventItem": {
+    "id": "6a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b02",
+    "source": "event",
+    "eventType": "task.completed",
+    "group": "tasks",
+    "label": "Completed task",
+    "title": "Write lab report",
+    "occurredAt": 1800032400000,
+    "localDate": "2027-01-15",
+    "localTime": "12:00",
+    "entityType": "task",
+    "entityId": "6a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b03",
+    "target": { "type": "task", "id": "6a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b03" },
+    "state": "live",
+    "private": false,
+    "hiddenAt": null,
+    "project": { "id": "6a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b01", "name": "Thesis" },
+    "topic": null,
+    "area": { "id": "00000000-0000-4000-8000-000000000001", "name": "Personal" },
+    "entry": null
+  },
+  "manualItem": {
+    "id": "6a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b04",
+    "source": "manual",
+    "eventType": "timeline.manual",
+    "group": "manual",
+    "label": "Manual entry",
+    "title": "Walked by the river",
+    "occurredAt": null,
+    "localDate": "2027-01-15",
+    "localTime": null,
+    "entityType": null,
+    "entityId": null,
+    "target": null,
+    "state": "live",
+    "private": false,
+    "hiddenAt": null,
+    "project": null,
+    "topic": null,
+    "area": null,
+    "entry": {
+      "id": "6a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b04",
+      "localDate": "2027-01-15",
+      "localTime": null,
+      "title": "Walked by the river",
+      "note": "",
+      "areaId": null,
+      "privacy": "standard",
+      "createdAt": 1800000000000,
+      "updatedAt": 1800000000000,
+      "revision": 0
+    }
+  },
+  "settings": {
+    "recordActivity": true,
+    "kinds": [{ "eventType": "task.completed", "group": "tasks", "label": "Completed task", "recording": true }],
+    "revision": 0
+  },
+  "policyUpdate": { "expectedRevision": 0, "kinds": [{ "eventType": "task.completed", "recording": false }] },
+  "heatmap": { "from": "2027-01-14", "to": "2027-01-15", "days": [{ "date": "2027-01-15", "count": 2 }], "max": 2 },
+  "newEntry": { "id": "6a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b05", "localDate": "2027-01-15", "localTime": "07:30",
+    "title": "Volunteered", "note": "", "areaId": null, "privacy": "private" },
+  "entryEdit": { "id": "6a1b2c3d-4e5f-4a60-8b1c-2d3e4f5a6b05", "expectedRevision": 0, "localDate": "2027-01-15",
+    "localTime": null, "title": "Volunteered", "note": "Two hours", "areaId": null, "privacy": "standard" },
+  "exportRequest": { "from": "2027-01-15", "to": "2027-01-15", "timeZone": "America/New_York", "format": "csv",
+    "groups": [], "includeHidden": false, "confirmed": true },
+  "exportResult": { "text": "date,time,kind\r\n", "format": "csv", "count": 0,
+    "fileName": "homebase-timeline-2027-01-15-to-2027-01-15.csv" },
+  "invalidItems": [
+    { "source": "remote" },
+    { "group": "keystrokes" },
+    { "state": "gone" },
+    { "title": "" },
+    { "localDate": "2027-13-01" },
+    { "occurredAt": 1.5 },
+    { "private": "no" }
+  ]
+}

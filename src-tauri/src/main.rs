@@ -523,6 +523,16 @@ fn main() {
             commands::library::dismiss_duplicate_hint,
             // M5 Agent O (journal)
             // M5 Agent P (timeline)
+            commands::timeline::get_timeline,
+            commands::timeline::get_timeline_heatmap,
+            commands::timeline::get_timeline_settings,
+            commands::timeline::update_timeline_settings,
+            commands::timeline::create_timeline_entry,
+            commands::timeline::edit_timeline_entry,
+            commands::timeline::delete_timeline_entry,
+            commands::timeline::set_timeline_event_hidden,
+            commands::timeline::delete_timeline_event,
+            commands::timeline::export_timeline,
             // M5 Agent Q (reviews)
             // M5 Agent R (goals)
         ])

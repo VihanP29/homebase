@@ -1,7 +1,7 @@
 use rusqlite::{params, Transaction};
 use uuid::Uuid;
 
-use crate::{settings, Result};
+use crate::{settings, timeline, Result};
 
 /// Domain services opt into these typed events as they arrive.
 #[derive(Debug, Clone, Copy)]
@@ -87,6 +87,10 @@ fn insert(
     operation_id: Option<Uuid>,
 ) -> Result<bool> {
     if !settings::read(transaction)?.preferences.record_activity {
+        return Ok(false);
+    }
+    // M5 Agent P: the per-kind recording policy (on unless turned off).
+    if !timeline::records(transaction, event_type)? {
         return Ok(false);
     }
     let inserted = transaction.execute(
