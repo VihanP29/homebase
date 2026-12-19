@@ -315,7 +315,9 @@ pub fn cleanup_orphans(
                AND NOT EXISTS (SELECT 1 FROM projects p WHERE p.cover_attachment_id = a.id)
                AND NOT EXISTS (SELECT 1 FROM board_items b WHERE b.attachment_id = a.id)
                -- M4 (ADR-045): Explore item images.
-               AND NOT EXISTS (SELECT 1 FROM explore_items e WHERE e.image_attachment_id = a.id)",
+               AND NOT EXISTS (SELECT 1 FROM explore_items e WHERE e.image_attachment_id = a.id)
+               -- M5 (Agent O): journal entry attachments.
+               AND NOT EXISTS (SELECT 1 FROM journal_entry_attachments j WHERE j.attachment_id = a.id)",
         )?;
         let rows = statement
             .query_map([cutoff], |row| {

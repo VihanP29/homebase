@@ -8,6 +8,7 @@ import { recentlyAccessedWidget } from '../features/library/widgets'
 import { rediscoveryWidget } from '../features/freetime/widgets'
 import { savedPlacesWidget } from '../features/explore/widgets'
 import { recentActivityWidget } from '../features/timeline/widgets'
+import { journalWidget } from '../features/journal/widgets'
 import { continueLearningWidget, learningQueueWidget } from '../features/learning/widgets'
 import { remindersWidget } from './RemindersWidget'
 import { activeProjectsWidget, milestonesWidget, nextActionsWidget, projectActivityWidget } from '../features/projects/widgets'
@@ -128,6 +129,8 @@ export const widgetTypes: readonly RegisteredWidget[] = [
   register(continueLearningWidget),
   // M5 Agent P: recent activity widget.
   register(recentActivityWidget),
+  // M5 Agent O: journal widget (today's prompt and Write; never entry text).
+  register(journalWidget),
 ]
 
 const byId = new Map(widgetTypes.map(type => [type.id, type]))

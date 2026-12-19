@@ -234,6 +234,21 @@ fn main() {
             "discard_learning_session",
             "edit_learning_settings",
             "convert_inbox_to_topic",
+            // M5 Agent O (journal)
+            "get_journal_month",
+            "get_journal_entry",
+            "get_journal_status",
+            "search_journal",
+            "get_journal_day_activity",
+            "get_journal_link_targets",
+            "get_journal_templates",
+            "create_journal_entry",
+            "edit_journal_entry",
+            "archive_journal_entry",
+            "delete_journal_entry",
+            "create_journal_template",
+            "edit_journal_template",
+            "delete_journal_template",
         ]),
     ))
     .expect("generate Homebase application permissions");

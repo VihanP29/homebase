@@ -230,6 +230,20 @@
     "allow-delete-timeline-entry",
     "allow-set-timeline-event-hidden",
     "allow-delete-timeline-event",
-    "allow-export-timeline"
+    "allow-export-timeline",
+    "allow-get-journal-month",
+    "allow-get-journal-entry",
+    "allow-get-journal-status",
+    "allow-search-journal",
+    "allow-get-journal-day-activity",
+    "allow-get-journal-link-targets",
+    "allow-get-journal-templates",
+    "allow-create-journal-entry",
+    "allow-edit-journal-entry",
+    "allow-archive-journal-entry",
+    "allow-delete-journal-entry",
+    "allow-create-journal-template",
+    "allow-edit-journal-template",
+    "allow-delete-journal-template"
   ]
 }

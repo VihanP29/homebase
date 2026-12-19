@@ -1,0 +1,82 @@
+{
+  "newEntry": {
+    "id": "9b2c4d6e-8f0a-4b1c-9d2e-3f4a5b6c7d01", "localDate": "2026-12-15", "entryType": "reflection",
+    "title": "Reflections on the quarter", "body": "Feeling good about progress this week.",
+    "mood": 4, "energy": 4, "privacy": "private", "allowRediscovery": false, "tags": ["Quarter"]
+  },
+  "invalidNewEntries": [
+    { "entryType": "dream" },
+    { "privacy": "public" },
+    { "mood": 300 },
+    { "allowRediscovery": "yes" },
+    { "links": [{ "targetType": "note", "targetId": "9b2c4d6e-8f0a-4b1c-9d2e-3f4a5b6c7d09" }] },
+    { "unknown": true }
+  ],
+  "entry": {
+    "id": "9b2c4d6e-8f0a-4b1c-9d2e-3f4a5b6c7d01", "localDate": "2026-12-15", "entryType": "reflection",
+    "title": "Reflections on the quarter",
+    "body": "Feeling good about progress on Homebase this week.\n\n**Next week:**\n- Finish the remaining CRUD",
+    "mood": 4, "energy": 4, "privacy": "private", "allowRediscovery": false,
+    "tags": [{ "id": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f61", "name": "Quarter" }],
+    "attachments": [{
+      "id": "8c3f6c1e-2b6f-4a51-9d2e-7d9b1f0c4a41", "name": "mountain.png", "mimeType": "image/png",
+      "byteSize": 20480, "createdAt": 1800000000000
+    }],
+    "links": [{
+      "id": "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c01", "targetType": "goal",
+      "targetId": "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c02", "title": "Ship Homebase", "archived": false, "context": null
+    }, {
+      "id": "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c03", "targetType": "milestone",
+      "targetId": "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c04", "title": "Beta", "archived": true,
+      "context": "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c05"
+    }],
+    "createdAt": 1800000000000, "updatedAt": 1800000100000, "archivedAt": null, "revision": 2
+  },
+  "month": {
+    "month": "2026-12",
+    "days": [{ "date": "2026-12-15", "count": 1 }],
+    "entries": [{
+      "id": "9b2c4d6e-8f0a-4b1c-9d2e-3f4a5b6c7d01", "localDate": "2026-12-15", "entryType": "reflection",
+      "title": "Reflections on the quarter", "excerpt": "Feeling good about progress on Homebase this week.",
+      "mood": 4, "energy": 4, "privacy": "private", "allowRediscovery": false,
+      "tags": [{ "id": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f61", "name": "Quarter" }],
+      "attachmentCount": 1, "linkCount": 2,
+      "createdAt": 1800000000000, "updatedAt": 1800000100000, "archivedAt": null, "revision": 2
+    }],
+    "tags": [{ "id": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f61", "name": "Quarter" }]
+  },
+  "status": { "date": "2026-12-15", "todayCount": 1, "lastEntryDate": "2026-12-15", "totalCount": 4 },
+  "searchHit": {
+    "entry": {
+      "id": "9b2c4d6e-8f0a-4b1c-9d2e-3f4a5b6c7d01", "localDate": "2026-12-15", "entryType": "reflection",
+      "title": "Reflections on the quarter", "excerpt": "Feeling good about progress on Homebase this week.",
+      "mood": 4, "energy": 4, "privacy": "private", "allowRediscovery": false, "tags": [],
+      "attachmentCount": 0, "linkCount": 0,
+      "createdAt": 1800000000000, "updatedAt": 1800000100000, "archivedAt": null, "revision": 2
+    },
+    "matched": ["title", "body"],
+    "snippet": "…good about progress on Homebase…"
+  },
+  "newTemplate": {
+    "id": "4f5a6b7c-8d9e-4f0a-9b1c-2d3e4f5a6b01", "name": "Evening reflection", "entryType": "reflection",
+    "body": "## What went well?\n\n## What did I learn?"
+  },
+  "template": {
+    "id": "4f5a6b7c-8d9e-4f0a-9b1c-2d3e4f5a6b01", "name": "Evening reflection", "entryType": "reflection",
+    "body": "## What went well?\n\n## What did I learn?", "createdAt": 1800000000000,
+    "updatedAt": 1800000000000, "revision": 0
+  },
+  "linkTarget": {
+    "targetType": "calendar_event", "targetId": "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c06",
+    "title": "Quarter review", "context": "2026-12-15"
+  },
+  "dayActivity": {
+    "date": "2026-12-15",
+    "lines": [
+      { "eventType": "task.completed", "occurredAt": 1797345000000, "time": "09:30", "text": "Completed task: Draft the report" },
+      { "eventType": "journal.entry_created", "occurredAt": 1797348600000, "time": "10:30", "text": "Wrote a journal entry" }
+    ],
+    "markdown": "### Activity on 2026-12-15\n- 09:30 Completed task: Draft the report\n- 10:30 Wrote a journal entry\n"
+  },
+  "status_note": "The status payload is the Home widget's only data: counts and dates, never entry text."
+}
