@@ -317,7 +317,16 @@ pub(crate) fn free_time<'a>(
             builder.because(20, ReasonCode::Duration, format!("room for {session}"));
         }
         Some(_) => return None,
-        None => builder.add(5),
+        // Unknown length: still offered (unknowns never exclude), ranked
+        // below items known to fit, and said so plainly.
+        None => builder.because(
+            5,
+            ReasonCode::Duration,
+            format!(
+                "no time estimate yet, so check it fits {}",
+                context.window.phrase()
+            ),
+        ),
     }
 
     if let Some(activity) = context.activity {

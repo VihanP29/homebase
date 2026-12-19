@@ -196,6 +196,7 @@
     "allow-get-learning",
     "allow-get-learning-topic",
     "allow-get-project-topics",
+    "allow-get-inbox-topic",
     "allow-create-learning-topic",
     "allow-edit-learning-topic",
     "allow-set-learning-topic-state",

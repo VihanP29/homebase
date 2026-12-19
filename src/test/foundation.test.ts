@@ -17,6 +17,12 @@ describe('settings wire contract', () => {
     expect(commandError('private error details')).toEqual({ code: 'unexpected', retryable: false })
     expect(commandError({ code: 'permission', retryable: false, message: 'secret' }))
       .toEqual({ code: 'permission', retryable: false })
+    // The refused field survives, so views can name the problem; anything odd is dropped.
+    expect(commandError({ code: 'validation', field: 'otherId', retryable: false }))
+      .toEqual({ code: 'validation', field: 'otherId', retryable: false })
+    expect(commandError({ code: 'validation', field: 42, retryable: false })).toEqual({ code: 'validation', retryable: false })
+    expect(commandError({ code: 'validation', field: 'x'.repeat(65), retryable: false }))
+      .toEqual({ code: 'validation', retryable: false })
   })
 })
 

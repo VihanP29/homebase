@@ -1,6 +1,6 @@
 // Owner: Agent B. Detail inspector for one capture: preview, tags, privacy,
 // conversion to task or note, archive and restore.
-import { ConvertToTopicButton } from '../learning/wiring'
+import { ConvertToTopicButton, TopicConversionInfo } from '../learning/wiring'
 import { ConvertToExploreButton, ExploreConversionInfo } from '../explore/InboxConversion'
 import { useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui'
@@ -138,6 +138,7 @@ export function InboxInspector({ item, lists, onClose }: { item: InboxItem; list
     <ConversionInfo item={item} />
     {item.state !== 'inbox' && item.conversion === null && <ResourceConversionInfo itemId={item.id} />}
     {item.state !== 'inbox' && item.conversion === null && <ExploreConversionInfo itemId={item.id} />}
+    {item.state !== 'inbox' && item.conversion === null && <TopicConversionInfo itemId={item.id} />}
     {item.state === 'inbox' && <ConvertSection item={item} lists={lists} />}
     <div className="form-actions">
       <Button disabled={archive.isPending}

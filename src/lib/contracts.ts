@@ -34,7 +34,10 @@ export function isSettingsUpdate(value: unknown): value is SettingsUpdate {
 export function commandError(value: unknown): CommandError {
   if (object(value) && typeof value.retryable === 'boolean') {
     const code = errorCodes.find(code => code === value.code)
-    if (code) return { code, retryable: value.retryable }
+    // Keep the field so views can say which input was refused (e.g. a cycle).
+    if (code) return typeof value.field === 'string' && value.field.length > 0 && value.field.length <= 64
+      ? { code, field: value.field, retryable: value.retryable }
+      : { code, retryable: value.retryable }
   }
   return { code: 'unexpected', retryable: false }
 }

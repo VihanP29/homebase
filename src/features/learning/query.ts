@@ -33,6 +33,11 @@ export const useProjectTopics = (projectId: string) => useQuery<TopicRef[], Comm
   enabled: projectId !== '',
 })
 
+/** The topic an Inbox capture was turned into (null when it was not). */
+export const useInboxTopic = (itemId: string) => useQuery<string | null, CommandError>({
+  ...localReadOptions, queryKey: [...learningKey, 'inbox', itemId], queryFn: () => learningClient.inboxTopic(itemId),
+})
+
 export const refreshLearning = (client: QueryClient) => client.invalidateQueries({ queryKey: learningKey })
 
 /** Other workspaces a learning write can change. */

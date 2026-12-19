@@ -198,6 +198,7 @@ fn main() {
             "get_learning",
             "get_learning_topic",
             "get_project_topics",
+            "get_inbox_topic",
             "create_learning_topic",
             "edit_learning_topic",
             "set_learning_topic_state",

@@ -1,3 +1,4 @@
+import { isId } from '../../lib/contracts'
 import { command } from '../../lib/native'
 import {
   isFlag, isInboxTopicConversion, isLearningItem, isLearningOverview, isLearningSettings, isPathSummary, isQueue,
@@ -9,11 +10,14 @@ import {
   type StateChange, type TopicArchive, type TopicDetail, type TopicEdit, type TopicLink, type TopicRef, type TopicSummary,
 } from './contracts'
 
+const isTopicIdOrNull = (value: unknown): value is string | null => value === null || isId(value)
+
 /** Learning commands (owner: Agent K). Every reply is checked by its guard. */
 export const learningClient = {
   overview: () => command<LearningOverview>('get_learning', undefined, isLearningOverview),
   detail: (id: string) => command<TopicDetail>('get_learning_topic', { id }, isTopicDetail),
   projectTopics: (projectId: string) => command<TopicRef[]>('get_project_topics', { projectId }, isTopicRefs),
+  inboxTopic: (itemId: string) => command<string | null>('get_inbox_topic', { itemId }, isTopicIdOrNull),
   create: (topic: NewTopic) => command<TopicSummary>('create_learning_topic', { topic }, isTopicSummary),
   edit: (edit: TopicEdit) => command<TopicSummary>('edit_learning_topic', { edit }, isTopicSummary),
   setState: (change: StateChange) => command<TopicSummary>('set_learning_topic_state', { change }, isTopicSummary),

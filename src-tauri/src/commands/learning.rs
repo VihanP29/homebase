@@ -72,6 +72,18 @@ pub async fn get_learning_topic(
         .await
 }
 
+/// The topic an Inbox capture became, if it was converted into one.
+#[tauri::command]
+pub async fn get_inbox_topic(
+    window: WebviewWindow,
+    db: tauri::State<'_, DatabaseWorker>,
+    item_id: String,
+) -> Result<Option<String>> {
+    authorize(window.label(), MAIN)?;
+    db.call(move |connection| learning::topic_for_item(connection, &item_id))
+        .await
+}
+
 #[tauri::command]
 pub async fn get_project_topics(
     window: WebviewWindow,

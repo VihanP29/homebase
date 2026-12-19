@@ -450,6 +450,7 @@ fn main() {
             commands::learning::get_learning,
             commands::learning::get_learning_topic,
             commands::learning::get_project_topics,
+            commands::learning::get_inbox_topic,
             commands::learning::create_learning_topic,
             commands::learning::edit_learning_topic,
             commands::learning::set_learning_topic_state,

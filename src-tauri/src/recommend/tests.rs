@@ -231,6 +231,19 @@ fn duration_must_fit_the_window() {
     assert!(!fits.contains(&"Long film".into()));
     // In-window beats shorter beats unknown.
     assert_eq!(fits[..3], ["Short video", "Tiny clip", "Unknown length"]);
+    // An unknown length is offered with a plain time reason, never silently.
+    let unknown = suggest(&db, &query(context(TimeWindow::Short)), NOW)
+        .unwrap()
+        .others
+        .into_iter()
+        .find(|item| item.title == "Unknown length")
+        .expect("offered");
+    assert!(unknown.minutes.is_none());
+    assert!(
+        unknown.why.starts_with("no time estimate yet"),
+        "{}",
+        unknown.why
+    );
     assert!(all_matches(&db, context(TimeWindow::Long)).contains(&"Long film".into()));
 }
 

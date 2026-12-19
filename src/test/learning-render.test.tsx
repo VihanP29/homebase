@@ -2,11 +2,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { learningOverviewKey, projectTopicsKey, topicKey } from '../features/learning/query'
+import { learningKey, learningOverviewKey, projectTopicsKey, topicKey } from '../features/learning/query'
 import LearningPage, { LearningOverviewPage } from '../features/learning/LearningPage'
 import { TopicView } from '../features/learning/TopicView'
 import { continueLearningWidget, learningQueueWidget } from '../features/learning/widgets'
-import { ConvertToTopicButton, ProjectTopics } from '../features/learning/wiring'
+import { ConvertToTopicButton, ProjectTopics, TopicConversionInfo } from '../features/learning/wiring'
 import type { InboxItem } from '../features/capture/contracts'
 import { at, detail, id, overview, session } from './learning-fixtures'
 
@@ -85,6 +85,19 @@ describe('learning surfaces render', () => {
     // Another topic's page offers a way back instead of a second session.
     expect(render(<LearningPage />, seeded({ openSession: { ...open, topicId: id(2), topicTitle: 'Vector databases' } })))
       .toContain('Open session')
+  })
+
+  it('links a converted capture to the topic it became', () => {
+    const capture = id(70)
+    const linked = render(<TopicConversionInfo itemId={capture} />, client => {
+      seeded()(client)
+      client.setQueryData([...learningKey, 'inbox', capture], id(2))
+    })
+    expect(linked).toContain('Turned into a learning topic.')
+    expect(linked).toContain(`href="#learning/${id(2)}"`)
+    expect(linked).toContain('Open “Vector databases”')
+    const other = render(<TopicConversionInfo itemId={capture} />, client => client.setQueryData([...learningKey, 'inbox', capture], null))
+    expect(other).toBe('')
   })
 
   it('renders the Home widgets and wiring components', () => {

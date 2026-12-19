@@ -13,7 +13,7 @@ import { Dialog } from '../home/Dialog'
 import { learningClient } from './client'
 import { limits, topicStates, type InboxTopicConversion, type TopicState } from './contracts'
 import { Failed, StateChip, WriteError } from './parts'
-import { useLearning, useLearningWrite, useProjectTopics } from './query'
+import { useInboxTopic, useLearning, useLearningWrite, useProjectTopics } from './query'
 import { stateLabels } from './rules'
 import './learning.css'
 
@@ -105,4 +105,16 @@ export function ProjectTopics({ projectId, archived = false }: { projectId: stri
     </form>}
     <WriteError error={link.error} />
   </section>
+}
+
+/** On a converted capture: which learning topic it became, with a link. */
+export function TopicConversionInfo({ itemId }: { itemId: string }) {
+  const topicId = useInboxTopic(itemId).data
+  const learning = useLearning()
+  if (!topicId) return null
+  const topic = learning.data?.topics.find(entry => entry.id === topicId)
+  return <p className="conversion-info">
+    Turned into a learning topic.{' '}
+    <a href={href('learning', topicId)}>{topic ? `Open “${topic.title}”` : 'Open the topic'}</a>
+  </p>
 }
