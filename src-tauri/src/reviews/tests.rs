@@ -1008,3 +1008,28 @@ fn schema_checks_reject_a_missing_guard() {
         ErrorCode::Unavailable
     );
 }
+
+#[test]
+fn zz_dump_fixture() {
+    let (_temp, _profile, mut db) = open();
+    let fx = fixture(&db);
+    let review = begin(&mut db);
+    let (review, _) = change(
+        &mut db,
+        &review,
+        json!({ "reflection": "Synthetic reflection",
+                "priorities": [{ "id": id(), "targetType": "task", "targetId": fx.unfinished, "note": "Monday" }],
+                "highlights": [{ "id": id(), "text": "Kept up with gym" }] }),
+    )
+    .unwrap();
+    let draft = view(&db, &query(&review), NOW).unwrap();
+    let done = finish(&mut db, &review, true);
+    let completed = view(&db, &query(&done), NOW).unwrap();
+    let out = json!({
+        "draft": draft, "completed": completed,
+        "overview": overview(&db, &req(json!({ "timeZone": ZONE })), NOW).unwrap(),
+        "objectives": objectives(&db, &req(json!({ "timeZone": ZONE })), NOW).unwrap(),
+        "daily": daily_extras(&db, &req(json!({ "date": "2027-01-14", "timeZone": ZONE }))).unwrap(),
+    });
+    std::fs::write("/tmp/q_fixture.json", serde_json::to_string_pretty(&out).unwrap()).unwrap();
+}
