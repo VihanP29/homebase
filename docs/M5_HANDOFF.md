@@ -17,7 +17,7 @@ Each agent keeps `docs/handoff/M5_<O|P|Q|R>_STATUS.md` on its branch. Worktrees 
 
 ## Status 2026-12-19 (usage limit; resets 4:30pm America/New_York)
 - **P Timeline:** merged into main. Lead added `resource.saved` and `resource.consumed` events (with a test) and mounted the Settings card.
-- **O Journal:** finished on `m5/journal` (`e569c92`), all checks passed; merging next. Lead must add `AND NOT EXISTS (SELECT 1 FROM journal_entry_attachments j WHERE j.attachment_id = a.id)` to `cleanup_orphans`.
+- **O Journal:** merged into main, with the attachment-cleanup line added. On main: 276 Vitest, 297 Rust, typecheck, build, fmt and clippy all pass.
 - **Q Weekly Reset:** stopped at the limit. Lead WIP checkpoint `2be065c` (6 agent commits before it). Unreviewed.
 - **R Goals:** stopped at the limit. Lead WIP checkpoint `4a6b4ce` (3 agent commits before it). Unreviewed.
 - After the reset: resume Q and R from their checkpoints and status files.
