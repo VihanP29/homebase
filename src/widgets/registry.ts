@@ -29,7 +29,7 @@ export type WidgetSize = {
 }
 
 /** Workspace a widget can open ("Open in …"). Matches `routes.ts` ids. */
-export type WidgetWorkspace = 'tasks' | 'inbox' | 'notes' | 'settings' | 'planner' | 'calendar' | 'projects' | 'boards' | 'library' | 'learning' | 'explore' | 'free-time'
+export type WidgetWorkspace = 'tasks' | 'inbox' | 'notes' | 'settings' | 'planner' | 'calendar' | 'projects' | 'boards' | 'library' | 'learning' | 'explore' | 'free-time' | 'journal' | 'timeline' | 'weekly-reset' | 'goals'
 
 export type WidgetViewProps<C> = {
   config: C

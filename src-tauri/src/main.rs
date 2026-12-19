@@ -284,6 +284,10 @@ fn main() {
             commands::explore::setup(app)?;
             commands::recommendations::setup(app)?;
             commands::library::setup(app)?;
+            commands::journal::setup(app)?;
+            commands::timeline::setup(app)?;
+            commands::reviews::setup(app)?;
+            commands::goals::setup(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -517,6 +521,10 @@ fn main() {
             commands::library::link_resource_note,
             commands::library::unlink_resource_note,
             commands::library::dismiss_duplicate_hint,
+            // M5 Agent O (journal)
+            // M5 Agent P (timeline)
+            // M5 Agent Q (reviews)
+            // M5 Agent R (goals)
         ])
         .build(tauri::generate_context!())
         .expect("start Homebase");

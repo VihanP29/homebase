@@ -20,6 +20,10 @@ export const entityRoutes: Readonly<Record<string, { route: RouteId; label: stri
   learning_topic: { route: 'learning', label: 'Topic' },
   explore_item: { route: 'explore', label: 'Explore' },
   collection: { route: 'library', label: 'Collection', param: id => `collection/${id}` },
+  journal_entry: { route: 'journal', label: 'Journal' },
+  goal: { route: 'goals', label: 'Goal' },
+  habit: { route: 'goals', label: 'Habit', param: id => `habit/${id}` },
+  weekly_review: { route: 'weekly-reset', label: 'Weekly Reset' },
 }
 
 export type PaletteCommand =

@@ -32,6 +32,10 @@ const LibraryPage = lazy(() => import('../features/resources/LibraryPage'))
 const LearningPage = lazy(() => import('../features/learning/LearningPage'))
 const ExplorePage = lazy(() => import('../features/explore/ExplorePage'))
 const FreeTimePage = lazy(() => import('../features/freetime/FreeTimePage'))
+const JournalPage = lazy(() => import('../features/journal/JournalPage'))
+const TimelinePage = lazy(() => import('../features/timeline/TimelinePage'))
+const WeeklyResetPage = lazy(() => import('../features/reviews/WeeklyResetPage'))
+const GoalsPage = lazy(() => import('../features/goals/GoalsPage'))
 const Gallery = import.meta.env.DEV ? lazy(() => import('../dev/Gallery')) : null
 
 function Workspace({ route }: { route: RouteId }) {
@@ -46,6 +50,10 @@ function Workspace({ route }: { route: RouteId }) {
     case 'learning': return <LearningPage />
     case 'explore': return <ExplorePage />
     case 'free-time': return <FreeTimePage />
+    case 'journal': return <JournalPage />
+    case 'timeline': return <TimelinePage />
+    case 'weekly-reset': return <WeeklyResetPage />
+    case 'goals': return <GoalsPage />
     case 'notes': return <NotesPage />
     case 'settings': return <SettingsPage />
     case 'gallery': return Gallery
@@ -75,6 +83,7 @@ export default function App() {
   useRecommendationEvents()
   useExploreEvents()
   useLearningEvents()
+  // M5 owners mount their change listeners here: journal (O), timeline (P), reviews (Q), goals (R).
   useOpenCaptureEvents()
 
   useEffect(() => {

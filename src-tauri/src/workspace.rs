@@ -323,6 +323,45 @@ pub fn validate_m4_schema(connection: &Connection) -> Result<()> {
     crate::search::validate_triggers(connection, M4_SEARCH_TRIGGERS)
 }
 
+pub const M5_SEARCH_TRIGGERS: &[&str] = &[
+    "search_journal_entries_after_insert",
+    "search_journal_entries_after_update",
+    "search_journal_entries_after_delete",
+    "search_goals_after_insert",
+    "search_goals_after_update",
+    "search_goals_after_delete",
+    "search_habits_after_insert",
+    "search_habits_after_update",
+    "search_habits_after_delete",
+    "search_weekly_reviews_after_insert",
+    "search_weekly_reviews_after_update",
+    "search_weekly_reviews_after_delete",
+];
+
+/// M5 core rows (migration 022, ADR-050).
+pub fn validate_m5_schema(connection: &Connection) -> Result<()> {
+    connection.prepare(
+        "SELECT id, local_date, entry_type, title, body, mood, energy, privacy, allow_rediscovery,
+                created_at, updated_at, archived_at, revision FROM journal_entries LIMIT 0",
+    )?;
+    connection.prepare(
+        "SELECT id, title, description, category, area_id, target_date, state, progress_mode,
+                manual_progress, target_value, current_value, unit, achieved_at, sort_order,
+                created_at, updated_at, archived_at, revision FROM goals LIMIT 0",
+    )?;
+    connection.prepare(
+        "SELECT id, name, description, area_id, frequency, target_count, weekdays_mask, timezone,
+                state, paused_at, show_streak, sort_order, created_at, updated_at, archived_at,
+                revision FROM habits LIMIT 0",
+    )?;
+    connection.prepare(
+        "SELECT id, week_start, timezone, state, skipped_sections, snapshot_json, reflection,
+                journal_entry_id, started_at, completed_at, updated_at, revision
+         FROM weekly_reviews LIMIT 0",
+    )?;
+    crate::search::validate_triggers(connection, M5_SEARCH_TRIGGERS)
+}
+
 /// Search triggers added by migration 013 (checked from version 13 on).
 pub const SEARCH_TRIGGERS: &[&str] = &[
     "search_projects_after_insert",

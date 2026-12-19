@@ -10,7 +10,7 @@ use tauri::WebviewWindow;
 use crate::{authorize, decode, emit_changed, DatabaseWorker, MAIN};
 
 /// Every scope, so all windows drop caches built from the replaced profile.
-const ALL_SCOPES: [&str; 15] = [
+const ALL_SCOPES: [&str; 19] = [
     "settings",
     "tasks",
     "capture",
@@ -26,6 +26,10 @@ const ALL_SCOPES: [&str; 15] = [
     "learning",
     "explore",
     "recommendations",
+    "journal",
+    "timeline",
+    "reviews",
+    "goals",
 ];
 
 #[tauri::command]

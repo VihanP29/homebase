@@ -30,8 +30,13 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/019_explore.sql"),
     include_str!("../migrations/020_recommendations.sql"),
     include_str!("../migrations/021_library.sql"),
+    include_str!("../migrations/022_m5_core.sql"),
+    include_str!("../migrations/023_journal.sql"),
+    include_str!("../migrations/024_timeline.sql"),
+    include_str!("../migrations/025_reviews.sql"),
+    include_str!("../migrations/026_goals.sql"),
 ];
-pub const SCHEMA_VERSION: u32 = 21;
+pub const SCHEMA_VERSION: u32 = 26;
 pub const DATABASE_NAME: &str = "homebase.sqlite3";
 const APPLICATION_ID: i64 = 0x484F4D45;
 
@@ -220,6 +225,11 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     if expected_version >= 21 {
         crate::library::validate_schema(connection)?;
     }
+    if expected_version >= 22 {
+        crate::workspace::validate_m5_schema(connection)?;
+    }
+    // M5 owners add their checks here, in version order: 23 journal (O),
+    // 24 timeline (P), 25 reviews (Q), 26 goals (R).
     validate_integrity(connection)
 }
 
@@ -288,6 +298,78 @@ mod tests {
                 .unwrap_or_else(|error| panic!("upgrade from version {version} failed: {error:?}"));
             assert_eq!(schema_version(&upgraded).unwrap(), SCHEMA_VERSION);
         }
+    }
+
+    #[test]
+    fn m5_core_keeps_journal_text_out_of_search_and_freezes_completed_reviews() {
+        let temporary = tempfile::tempdir().unwrap();
+        let profile = Profile::lock(temporary.path()).unwrap();
+        let connection = profile.open().unwrap();
+        let id = |n: u8| format!("00000000-0000-4000-8000-0000000000{n:02}");
+        connection
+            .execute_batch(&format!(
+                "INSERT INTO journal_entries (id, local_date, title, body, created_at, updated_at)
+                     VALUES ('{}', '2026-12-14', 'Hard week', 'zanzibar feelings', 1, 1);
+                 INSERT INTO journal_entries (id, local_date, title, body, privacy, created_at, updated_at)
+                     VALUES ('{}', '2026-12-15', 'Shared plans', 'quokka notes', 'standard', 1, 1);
+                 INSERT INTO goals (id, title, description, created_at, updated_at)
+                     VALUES ('{}', 'Run a half marathon', 'Build up slowly', 1, 1);",
+                id(1),
+                id(2),
+                id(3)
+            ))
+            .unwrap();
+        let find = |text: &str| {
+            crate::search::search(
+                &connection,
+                &crate::search::SearchRequest {
+                    query: text.into(),
+                    limit: None,
+                },
+            )
+            .unwrap()
+        };
+        // Journal bodies never match, and a private entry's title is hidden.
+        assert!(find("zanzibar").is_empty());
+        assert!(find("quokka").is_empty());
+        assert!(find("Hard").is_empty());
+        let by_date = find("Journal");
+        assert_eq!(
+            by_date.len(),
+            1,
+            "only the private entry has the generic title"
+        );
+        assert_eq!(by_date[0].title, "Journal entry · 2026-12-14");
+        assert!(by_date[0].snippet.is_none());
+        let shared = find("Shared");
+        assert_eq!(shared.len(), 1);
+        assert!(shared[0].snippet.is_none());
+        assert_eq!(find("marathon")[0].entity_type, "goal");
+
+        // A completed review needs its snapshot; drafts are not searchable.
+        let review = |state: &str, snapshot: &str| {
+            connection.execute(
+                &format!(
+                    "INSERT INTO weekly_reviews (id, week_start, timezone, state, snapshot_json,
+                         started_at, completed_at, updated_at)
+                     VALUES ('{}', '2026-12-14', 'UTC', '{state}', {snapshot}, 1, {}, 1)",
+                    id(4),
+                    if state == "completed" { "2" } else { "NULL" }
+                ),
+                [],
+            )
+        };
+        assert!(review("completed", "NULL").is_err());
+        review("draft", "NULL").unwrap();
+        assert!(find("Weekly").is_empty());
+        connection
+            .execute(
+                "UPDATE weekly_reviews SET state = 'completed', snapshot_json = '{}',
+                     completed_at = 2, updated_at = 2",
+                [],
+            )
+            .unwrap();
+        assert_eq!(find("Weekly")[0].title, "Weekly Reset · week of 2026-12-14");
     }
 
     #[test]

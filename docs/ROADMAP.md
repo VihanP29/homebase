@@ -77,17 +77,17 @@ Gate: create project and nested board, place existing task twice, complete in on
 
 Depends on M1 and M3 boards; M2 optional scheduling link.
 
-- [ ] Unified resource library with links/files, metadata retrieval optional/nonblocking, collections, tags, annotations, consumption state, resume when supported, favorites, broken links, conservative dedup and associations. Support note references, board collections and recently accessed widgets.
-- [ ] Learning topics/states, queue and widget, notes, questions, project and board topic links, prerequisites, paths, exercises, optional milestones, knowledge boards, resource links.
-- [ ] Learning session start/finish, notes/insights/next step, Continue Learning widget, search/activity integration; preserve informal curiosity without deadlines.
-- [ ] Explore collections for media, places, activities, hobbies, ideas; estimated duration/context/cost optional; experienced/archive and intentional conversion.
-- [ ] Free-Time Mode filters (time, energy, activity, indoor/outdoor, digital/physical, budget, optional location), explainable deterministic ranking, start/another/save for later/experienced/snooze/hide controls and saved places widget.
-- [ ] Forgotten-item resurfacing with cooldown, global disable, adjustable frequency, history reset, archive, no longer relevant, category exclusions, random and related discovery, persistent dismissal shared across surfaces; home and weekly-review hook.
-- [ ] Inbox conversion targets and quick capture for learning/resource/explore/project items; global search update.
+- [x] Unified resource library with links/files, metadata retrieval optional/nonblocking, collections, tags, annotations, consumption state, resume when supported, favorites, broken links, conservative dedup and associations. Support note references, board collections and recently accessed widgets.
+- [x] Learning topics/states, queue and widget, notes, questions, project and board topic links, prerequisites, paths, exercises, optional milestones, knowledge boards, resource links.
+- [x] Learning session start/finish, notes/insights/next step, Continue Learning widget, search/activity integration; preserve informal curiosity without deadlines.
+- [x] Explore collections for media, places, activities, hobbies, ideas; estimated duration/context/cost optional; experienced/archive and intentional conversion.
+- [x] Free-Time Mode filters (time, energy, activity, indoor/outdoor, digital/physical, budget, optional location), explainable deterministic ranking, start/another/save for later/experienced/snooze/hide controls and saved places widget.
+- [x] Forgotten-item resurfacing with cooldown, global disable, adjustable frequency, history reset, archive, no longer relevant, category exclusions, random and related discovery, persistent dismissal shared across surfaces; home and weekly-review hook.
+- [x] Inbox conversion targets and quick capture for learning/resource/explore/project items; global search update.
 
 Gate: save one video, link to project and topic without duplicates, record learning session and resume; 30-minute free-time recommendation respects duration and dismissal across restart; no obligation/deadline imposed on Explore.
 
-Status 2026-12-18: all slices built and merged; the automated gate (`tests/m4_gate.rs`) passes. Boxes stay unticked until desktop checks 4.1–4.26 pass and the user approves.
+Status 2026-12-18: all slices built and merged; the automated gate (`tests/m4_gate.rs`) passes. Desktop run 1: 24/26 passed; the 2 failures are fixed. The user approved M4 on 2026-12-19, with the retest of 4.5, 4.14 and 4.15 to follow.
 
 ## M5 — Journal, timeline, Weekly Reset, goals and habits
 

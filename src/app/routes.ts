@@ -9,6 +9,8 @@ import { useEffect, useState } from 'react'
  * (project board, sub-board or custom space) and `#library/<resourceId>` a resource.
  * `#learning/<topicId>` opens a topic, `#explore/<itemId>` an Explore item and
  * `#free-time` the Free-Time Mode chooser.
+ * M5: `#journal/<entryId>` (or `#journal/day/<YYYY-MM-DD>`), `#timeline`, `#weekly-reset/<reviewId>`,
+ * `#goals/<goalId>` and `#goals/habit/<habitId>`.
  */
 export const routes = [
   { id: 'home', label: 'Home', glyph: '⌂' },
@@ -22,6 +24,10 @@ export const routes = [
   { id: 'learning', label: 'Learning', glyph: '◎' },
   { id: 'explore', label: 'Explore', glyph: '✦' },
   { id: 'free-time', label: 'Free Time', glyph: '☼' },
+  { id: 'journal', label: 'Journal', glyph: '✍' },
+  { id: 'timeline', label: 'Timeline', glyph: '⋮' },
+  { id: 'weekly-reset', label: 'Weekly Reset', glyph: '↻' },
+  { id: 'goals', label: 'Goals', glyph: '◉' },
   { id: 'notes', label: 'Notes', glyph: '✎' },
   { id: 'settings', label: 'Settings', glyph: '⚙' },
 ] as const

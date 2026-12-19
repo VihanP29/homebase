@@ -41,6 +41,10 @@ pub const NAVIGATION_KEYS: &[&str] = &[
     "learning",
     "explore",
     "free-time",
+    "journal",
+    "timeline",
+    "weekly-reset",
+    "goals",
     "notes",
     "settings",
 ];
@@ -927,7 +931,7 @@ mod tests {
         assert_eq!(saved, order);
         assert!(!save_navigation(&mut db, order.clone(), NOW).unwrap().1);
         for bad in [
-            vec![item("journal", false)],
+            vec![item("not-a-route", false)],
             vec![item("gallery", false)],
             vec![item("tasks", false), item("tasks", true)],
             vec![item("home", true)],
