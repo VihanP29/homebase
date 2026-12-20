@@ -1,0 +1,141 @@
+{
+  "ids": {
+    "item": "00000000-0000-4000-8000-000000000001",
+    "purchase": "00000000-0000-4000-8000-000000000002",
+    "expense": "00000000-0000-4000-8000-000000000003",
+    "wishlist": "00000000-0000-4000-8000-000000000004",
+    "category": "00000000-0000-4000-8000-000000000005"
+  },
+  "overview": {
+    "items": [
+      {
+        "unit": "packs",
+        "estimatedPriceMinor": 450,
+        "currency": "JPY",
+        "url": "https://products.example/filters",
+        "category": "Pantry",
+        "priority": 2,
+        "store": "Market",
+        "status": "purchased",
+        "notes": "Size 02",
+        "purchasedAt": 1800000000001,
+        "purchasedDate": "2027-01-15",
+        "expenseTransactionId": "00000000-0000-4000-8000-000000000003",
+        "sortOrder": 1,
+        "archivedAt": null,
+        "revision": 2,
+        "purchase": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "itemId": "00000000-0000-4000-8000-000000000001",
+          "name": "Coffee filters",
+          "collection": "groceries",
+          "purchasedAt": 1800000000001,
+          "purchasedDate": "2027-01-15",
+          "quantity": 2,
+          "actualPriceMinor": 405,
+          "currency": "JPY",
+          "expenseTransactionId": "00000000-0000-4000-8000-000000000003"
+        },
+        "purchaseCount": 1,
+        "inboxItemId": null,
+        "id": "00000000-0000-4000-8000-000000000001",
+        "collection": "groceries",
+        "name": "Coffee filters",
+        "quantity": 2,
+        "createdAt": 1800000000000,
+        "updatedAt": 1800000000002
+      },
+      {
+        "unit": "",
+        "estimatedPriceMinor": null,
+        "currency": null,
+        "url": null,
+        "category": "",
+        "priority": null,
+        "store": "",
+        "status": "needed",
+        "notes": "",
+        "purchasedAt": null,
+        "purchasedDate": null,
+        "expenseTransactionId": null,
+        "sortOrder": 1,
+        "archivedAt": null,
+        "revision": 0,
+        "purchase": null,
+        "purchaseCount": 0,
+        "inboxItemId": null,
+        "id": "00000000-0000-4000-8000-000000000004",
+        "collection": "wishlist",
+        "name": "Desk lamp",
+        "quantity": 1,
+        "createdAt": 1796544000000,
+        "updatedAt": 1796544000000
+      }
+    ],
+    "counts": [
+      {
+        "collection": "groceries",
+        "needed": 0,
+        "purchased": 1
+      },
+      {
+        "collection": "household",
+        "needed": 0,
+        "purchased": 0
+      },
+      {
+        "collection": "clothing",
+        "needed": 0,
+        "purchased": 0
+      },
+      {
+        "collection": "technology",
+        "needed": 0,
+        "purchased": 0
+      },
+      {
+        "collection": "gifts",
+        "needed": 0,
+        "purchased": 0
+      },
+      {
+        "collection": "wishlist",
+        "needed": 1,
+        "purchased": 0
+      },
+      {
+        "collection": "future",
+        "needed": 0,
+        "purchased": 0
+      }
+    ],
+    "history": [
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "itemId": "00000000-0000-4000-8000-000000000001",
+        "name": "Coffee filters",
+        "collection": "groceries",
+        "purchasedAt": 1800000000001,
+        "purchasedDate": "2027-01-15",
+        "quantity": 2,
+        "actualPriceMinor": 405,
+        "currency": "JPY",
+        "expenseTransactionId": "00000000-0000-4000-8000-000000000003"
+      }
+    ],
+    "rediscovery": [
+      {
+        "itemId": "00000000-0000-4000-8000-000000000004",
+        "savedDaysAgo": 40,
+        "lastSurfacedAt": null
+      }
+    ],
+    "defaultCurrency": "USD",
+    "expenseCategories": [
+      {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "name": "Groceries"
+      }
+    ]
+  }
+}

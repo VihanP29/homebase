@@ -2,14 +2,13 @@
 //! to the surface now and then, so a saved idea is reconsidered rather than
 //! forgotten. Keep hides an item for [`INTERVAL_DAYS`], snooze for a chosen
 //! number of days, and dismiss for good (the item stays in its collection).
-//! The state is its own row, so these actions never touch the item's
-//! revision and never conflict with an open edit form.
+//! Changes check and advance the item's revision to guard concurrent actions.
 
 use rusqlite::{params, Connection, TransactionBehavior};
 use serde::Serialize;
 
-use super::{require_item, Item, RediscoveryAction, RediscoveryChange};
-use crate::{tasks::uuid, AppError, ErrorCode, Result};
+use super::{require_item, Item, RediscoveryAction, RediscoveryChange, Status};
+use crate::{capture::bump_guard, tasks::uuid, AppError, ErrorCode, Result};
 
 const DAY_MS: i64 = 86_400_000;
 /// An item must be this old, and unsurfaced for this long, to come back.
@@ -35,25 +34,27 @@ pub fn rediscovery(connection: &Connection, now_ms: i64) -> Result<Vec<Rediscove
          WHERE i.collection IN ('wishlist', 'future') AND i.status = 'needed'
            AND i.archived_at IS NULL AND i.created_at <= ?1
            AND r.dismissed_at IS NULL
-           AND (r.snoozed_until IS NULL OR r.snoozed_until <= ?2)
-           AND (r.last_surfaced_at IS NULL OR r.last_surfaced_at <= ?1)
+           AND coalesce(r.snoozed_until, r.last_surfaced_at + ?3, 0) <= ?2
          ORDER BY coalesce(r.last_surfaced_at, 0), i.created_at, i.id
-         LIMIT ?3",
+         LIMIT ?4",
     )?;
     let rows = statement
-        .query_map(params![cutoff, now_ms, LIMIT], |row| {
-            let created: i64 = row.get(1)?;
-            Ok(RediscoveryEntry {
-                item_id: row.get(0)?,
-                saved_days_ago: (now_ms - created).max(0) / DAY_MS,
-                last_surfaced_at: row.get(2)?,
-            })
-        })?
+        .query_map(
+            params![cutoff, now_ms, INTERVAL_DAYS * DAY_MS, LIMIT],
+            |row| {
+                let created: i64 = row.get(1)?;
+                Ok(RediscoveryEntry {
+                    item_id: row.get(0)?,
+                    saved_days_ago: (now_ms - created).max(0) / DAY_MS,
+                    last_surfaced_at: row.get(2)?,
+                })
+            },
+        )?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(rows)
 }
 
-/// Keep, snooze, dismiss or reset. Idempotent per action and day.
+/// Keep, snooze, dismiss or reset.
 pub fn set_rediscovery(
     connection: &mut Connection,
     change: RediscoveryChange,
@@ -70,9 +71,14 @@ pub fn set_rediscovery(
     };
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let item = require_item(&transaction, &change.item_id)?;
-    if !item.collection.discretionary() || item.archived_at.is_some() {
+    if item.revision != change.expected_revision
+        || !item.collection.discretionary()
+        || item.status != Status::Needed
+        || item.archived_at.is_some()
+    {
         return Err(AppError::new(ErrorCode::Conflict));
     }
+    bump_guard(item.revision)?;
     let changed = match change.action {
         RediscoveryAction::Reset => transaction.execute(
             "DELETE FROM shopping_rediscovery WHERE item_id = ?1",
@@ -96,6 +102,14 @@ pub fn set_rediscovery(
             )?
         }
     };
+    if changed == 0 {
+        return Ok((item, false));
+    }
+    transaction.execute(
+        "UPDATE shopping_items SET updated_at = ?2, revision = revision + 1 WHERE id = ?1",
+        params![item.id, now_ms],
+    )?;
+    let item = require_item(&transaction, &item.id)?;
     transaction.commit()?;
-    Ok((item, changed > 0))
+    Ok((item, true))
 }

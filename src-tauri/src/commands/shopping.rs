@@ -144,8 +144,8 @@ pub async fn confirm_shopping_expense(
     let result = db
         .call(move |connection| shopping::confirm_expense(connection, confirmation, now_ms()))
         .await?;
+    changed(&window, result.changed);
     if result.created {
-        emit_changed(&window, "shopping");
         emit_changed(&window, "finance");
     }
     Ok(result)

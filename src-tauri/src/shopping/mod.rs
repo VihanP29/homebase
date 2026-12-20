@@ -13,8 +13,7 @@
 //!   id, so a retried confirmation, with the same or a new client id, never
 //!   creates a second expense.
 //! - Marking an item needed again keeps its confirmed expense: the expense is
-//!   the user's financial record and lives in Finances (see the status file
-//!   and proposed ADR).
+//!   the user's financial record and lives in Finances.
 
 mod inbox;
 mod rediscover;
@@ -249,12 +248,15 @@ pub struct MoveChange {
     pub collection: Collection,
 }
 
-/// The full new order of a collection's items (or a prefix of it).
+/// The full new order of a collection, a prefix, or a permutation of selected positions.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ReorderRequest {
     pub collection: Collection,
     pub ids: Vec<String>,
+    pub expected_revisions: HashMap<String, i64>,
+    #[serde(default)]
+    pub preserve_unlisted_positions: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -337,6 +339,7 @@ pub enum RediscoveryAction {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RediscoveryChange {
     pub item_id: String,
+    pub expected_revision: i64,
     pub action: RediscoveryAction,
     /// Snooze only: 1–365 days.
     #[serde(default)]
@@ -347,6 +350,7 @@ pub struct RediscoveryChange {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct InboxToShopping {
     pub item_id: String,
+    pub expected_revision: i64,
     /// Client-generated: a retry returns the same shopping item.
     pub operation_id: String,
     /// Client id for the new shopping item.
@@ -404,13 +408,16 @@ pub(crate) fn price(
             Err(AppError::validation(field))
         }
         (Some(_), None) => Err(AppError::validation("currency")),
-        (Some(minor), Some(code)) => Ok((Some(minor), Some(crate::money::currency(code, "currency")?))),
+        (Some(minor), Some(code)) => {
+            Ok((Some(minor), Some(crate::money::currency(code, "currency")?)))
+        }
     }
 }
 
 // ---- Reads ----
 
-const ITEM_COLUMNS: &str = "i.id, i.collection, i.name, i.quantity, i.unit, i.estimated_price_minor,
+const ITEM_COLUMNS: &str =
+    "i.id, i.collection, i.name, i.quantity, i.unit, i.estimated_price_minor,
     i.currency, i.url, i.category, i.priority, i.store, i.status, i.notes, i.purchased_at,
     i.purchased_date, i.expense_transaction_id, i.sort_order, i.created_at, i.updated_at,
     i.archived_at, i.revision,
@@ -473,7 +480,7 @@ pub(crate) fn current_purchase(connection: &Connection, item: &str) -> Result<Op
                 "SELECT {PURCHASE_COLUMNS} FROM shopping_purchases p
                  JOIN shopping_items i ON i.id = p.item_id
                  WHERE p.item_id = ?1 AND p.undone_at IS NULL
-                 ORDER BY p.purchased_at DESC, p.rowid DESC LIMIT 1"
+                 ORDER BY p.rowid DESC LIMIT 1"
             ),
             [item],
             purchase_row,
@@ -486,7 +493,7 @@ fn current_purchases(connection: &Connection) -> Result<HashMap<String, Purchase
         "SELECT {PURCHASE_COLUMNS} FROM shopping_purchases p
          JOIN shopping_items i ON i.id = p.item_id
          WHERE i.status = 'purchased' AND p.undone_at IS NULL
-         ORDER BY p.purchased_at, p.rowid"
+         ORDER BY p.rowid"
     ))?;
     let rows = statement.query_map([], purchase_row)?;
     let mut map = HashMap::new();

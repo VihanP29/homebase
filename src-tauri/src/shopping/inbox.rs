@@ -10,7 +10,7 @@ use serde::Serialize;
 use super::{require_item, write, InboxToShopping, Item, MAX_NAME_CHARS, MAX_NOTES_CHARS};
 use crate::{
     activity::{self, Activity, ActivityKind},
-    capture::{self, truncate, Privacy},
+    capture::{self, bump_guard, truncate, Privacy},
     tasks::uuid,
     AppError, ErrorCode, Result,
 };
@@ -94,10 +94,14 @@ pub fn convert_inbox_item_in(
         return conversion(transaction, &request.operation_id, false);
     }
     let capture = capture::inbox::require(transaction, &request.item_id)?;
-    if capture.state != capture::inbox::State::Inbox || capture.conversion.is_some() {
+    if capture.revision != request.expected_revision
+        || capture.state != capture::inbox::State::Inbox
+        || capture.conversion.is_some()
+    {
         // Already converted (to anything) or archived.
         return Err(AppError::new(ErrorCode::Conflict));
     }
+    bump_guard(capture.revision)?;
     // Private capture text never leaves the capture: items are searchable.
     let text = capture
         .text
@@ -105,12 +109,9 @@ pub fn convert_inbox_item_in(
         .filter(|_| capture.privacy == Privacy::Standard)
         .map(str::trim)
         .filter(|text| !text.is_empty());
-    let first_line = text.and_then(|text| {
-        text.lines()
-            .map(str::trim)
-            .find(|line| !line.is_empty())
-            .map(|line| truncate(line, MAX_NAME_CHARS))
-    });
+    let first_line = text
+        .and_then(|text| text.lines().next())
+        .map(|line| truncate(line.trim(), MAX_NAME_CHARS));
     let url = capture.url.clone();
     let chosen = request
         .name
@@ -118,7 +119,7 @@ pub fn convert_inbox_item_in(
         .map(str::trim)
         .filter(|name| !name.is_empty())
         .map(str::to_owned)
-        .or(first_line.clone())
+        .or(first_line)
         .or_else(|| {
             url.as_deref()
                 .filter(|_| capture.privacy == Privacy::Standard)

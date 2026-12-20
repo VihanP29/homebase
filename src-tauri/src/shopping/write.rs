@@ -35,6 +35,8 @@ pub struct ExpenseResult {
     pub transaction_id: String,
     /// Whether this call created the expense (false for any retry).
     pub created: bool,
+    #[serde(skip)]
+    pub changed: bool,
 }
 
 /// Validated editable fields shared by create and edit.
@@ -274,63 +276,84 @@ pub fn move_item(
     reload_commit(transaction, &change.id)
 }
 
-/// Sets the order of a collection's items. Order is not an edited field, so
-/// it bumps no revision and never conflicts with an open edit form. Ids not
-/// listed keep their relative order after the listed ones.
+/// Sets the order of a collection's items against the client's revisions.
+/// Ids not listed keep their relative order after the listed ones.
 pub fn reorder_items(
     connection: &mut Connection,
     request: ReorderRequest,
-    _now_ms: i64,
+    now_ms: i64,
 ) -> Result<(Vec<Item>, bool)> {
-    if request.ids.is_empty() || request.ids.len() > MAX_REORDER {
+    if request.ids.is_empty()
+        || request.ids.len() > MAX_REORDER
+        || request.ids.len() != request.expected_revisions.len()
+    {
         return Err(AppError::validation("ids"));
     }
     let mut seen = std::collections::HashSet::new();
     for id in &request.ids {
         uuid(id, "ids")?;
-        if !seen.insert(id.as_str()) {
+        if !seen.insert(id.as_str()) || !request.expected_revisions.contains_key(id) {
             return Err(AppError::validation("ids"));
         }
     }
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let mut statement = transaction.prepare(
-        "SELECT id, sort_order FROM shopping_items WHERE collection = ?1 AND archived_at IS NULL
+        "SELECT id, sort_order, revision FROM shopping_items WHERE collection = ?1 AND archived_at IS NULL
          ORDER BY sort_order, created_at, id",
     )?;
     let existing = statement
         .query_map([request.collection.as_str()], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+            Ok((
+                row.get::<_, String>(0)?,
+                (row.get::<_, i64>(1)?, row.get::<_, i64>(2)?),
+            ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     drop(statement);
-    if request
-        .ids
+    let positions: std::collections::HashMap<_, _> = existing
         .iter()
-        .any(|id| !existing.iter().any(|(e, _)| e == id))
-    {
-        return Err(AppError::validation("ids"));
-    }
-    let order: Vec<&String> = request
-        .ids
-        .iter()
-        .chain(
-            existing
-                .iter()
-                .map(|(id, _)| id)
-                .filter(|id| !seen.contains(id.as_str())),
-        )
+        .map(|(id, state)| (id.as_str(), *state))
         .collect();
+    for id in &request.ids {
+        let (_, revision) = positions
+            .get(id.as_str())
+            .ok_or(AppError::validation("ids"))?;
+        if request.expected_revisions[id] != *revision {
+            return Err(AppError::new(ErrorCode::Conflict));
+        }
+    }
+    let existing_ids = existing.iter().map(|(id, _)| id);
+    let order: Vec<&String> = if request.preserve_unlisted_positions {
+        let mut reordered = request.ids.iter();
+        existing_ids
+            .map(|id| {
+                if seen.contains(id.as_str()) {
+                    reordered
+                        .next()
+                        .expect("every requested item has a position")
+                } else {
+                    id
+                }
+            })
+            .collect()
+    } else {
+        request
+            .ids
+            .iter()
+            .chain(existing_ids.filter(|id| !seen.contains(id.as_str())))
+            .collect()
+    };
     let mut changed = false;
     for (position, id) in order.iter().enumerate() {
-        let position = i64::try_from(position).unwrap_or(i64::MAX) + 1;
-        let before = existing
-            .iter()
-            .find(|(e, _)| e == *id)
-            .map(|(_, o)| *o);
-        if before != Some(position) {
+        let position =
+            i64::try_from(position + 1).map_err(|_| AppError::new(ErrorCode::Unexpected))?;
+        let (before, revision) = positions[id.as_str()];
+        if before != position {
+            bump_guard(revision)?;
             transaction.execute(
-                "UPDATE shopping_items SET sort_order = ?2 WHERE id = ?1",
-                params![id, position],
+                "UPDATE shopping_items SET sort_order = ?2, updated_at = ?3, revision = revision + 1
+                 WHERE id = ?1",
+                params![id, position, now_ms],
             )?;
             changed = true;
         }
@@ -487,6 +510,7 @@ pub fn confirm_expense(
             item,
             transaction_id: id,
             created: false,
+            changed: false,
         });
     }
     // An expense recorded earlier whose link was lost (cannot normally
@@ -578,5 +602,6 @@ pub fn confirm_expense(
         item,
         transaction_id: id,
         created,
+        changed: true,
     })
 }
