@@ -38,6 +38,8 @@ pub enum ActivityKind {
     GoalReached,
     /// M5 Agent Q (reviews): a Weekly Reset review was completed (no text).
     WeeklyResetCompleted,
+    /// M6 Agent T (shopping): an item was marked purchased (no text, no amounts).
+    ShoppingPurchased,
     #[cfg(test)]
     FixtureCompleted,
 }
@@ -77,6 +79,7 @@ pub fn record(transaction: &Transaction<'_>, event: Activity) -> Result<bool> {
         ActivityKind::JournalEntryCreated => ("journal.entry_created", "journal_entry"),
         ActivityKind::GoalReached => ("goal.reached", "goal"),
         ActivityKind::WeeklyResetCompleted => ("weekly_reset.completed", "weekly_review"),
+        ActivityKind::ShoppingPurchased => ("shopping.purchased", "shopping_item"),
         #[cfg(test)]
         ActivityKind::FixtureCompleted => ("fixture.completed", "fixture"),
     };

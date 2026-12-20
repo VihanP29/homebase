@@ -272,6 +272,17 @@
     "allow-compare-weekly-reviews",
     "allow-update-weekly-review-settings",
     "allow-get-weekly-objectives",
-    "allow-get-daily-review-extras"
+    "allow-get-daily-review-extras",
+    "allow-get-shopping",
+    "allow-create-shopping-item",
+    "allow-edit-shopping-item",
+    "allow-move-shopping-item",
+    "allow-reorder-shopping-items",
+    "allow-archive-shopping-item",
+    "allow-mark-shopping-purchased",
+    "allow-set-shopping-status",
+    "allow-confirm-shopping-expense",
+    "allow-set-shopping-rediscovery",
+    "allow-convert-inbox-to-shopping"
   ]
 }
