@@ -144,6 +144,23 @@ Typed context links for project, topic and area filters arrive with their module
 
 Use currency-aware totals, explicit budget periods, and separate forecasts from realized spend. Never treat a wishlist estimate as an expense. CSV import previews mapping and duplicate detection before committing.
 
+### As built in M6
+
+The following SQLite tables supersede the planning names above. Migrations 027–031 are additive to M5. Migration 032 finalizes the placeholder checkpoints as described in ADR-056. The normal upgrade backup and staged restore both cover those profiles.
+
+| Migration | Tables and ownership | Persistence rules |
+|---|---|---|
+| 027 | `finance_settings`, `finance_categories`, `transactions`, `budgets`, `bills`, `shopping_items` | One preference row. Expense and income names are unique per kind while active. Each amount carries a currency. Budgets are unique per month, category or whole month, and currency. Recurring bills include subscriptions. Shopping has seven collection keys and an optional confirmed transaction FK. A partial unique index limits shopping transactions to one per source item. |
+| 028 | `finance_state`, `bill_anchors`, `bill_payments`, `savings_goals`, `savings_contributions`, `purchase_plans`, `finance_import_batches`, `finance_import_rows` | Seed categories once. Bill payment, advancement and expense commit together. Signed contributions determine savings. A plan may reference a shopping item by ID. CSV batches hold counts and row links, with fingerprints on transactions. |
+| 029 | `shopping_purchases`, `shopping_inbox_conversions`, `shopping_rediscovery` | Purchase history holds optional actual prices and undo timestamps. Confirmation links the purchase and item to the same expense. Conversion is single-use and retryable by operation ID. Rediscovery records keep, snooze and dismissal independently of history. |
+| 030 | `weather_settings`, `weather_cache` | Default disabled. One selected place, coordinates, unit preference and revision. One metric JSON cache with coordinates, source, fetch and attempt times, and a bounded error code. A failed refresh preserves data. |
+| 031 | `countdowns`, `utility_photos`, `quick_links` | Events, travel and birthdays retain local date, optional wall time and IANA zone. Ordered photos reference managed attachments with ON DELETE RESTRICT and orphan protection. Links are ordered HTTP(S) destinations. |
+| 032 | Checkpoint compatibility and shopping needs index | Install wholly missing reserved slots transactionally. Validate present slices and require the entire schema after upgrade. |
+
+Search projects transaction descriptions only, bill names and notes, and shopping names, stores, categories and notes. No amount columns are indexed. The two new activity kinds carry IDs only. Weekly Reset shows the selected week's spending, balances for intersecting months, bills overdue or due within seven days, and unarchived needed items. Skipped sections contribute no snapshot data.
+
+Layout instances keep configurations and references. Shared quick links use version 2 with a legacy list until explicit import. Other M6 widgets use version 1. Photos never embed files into layout JSON.
+
 ## 6. Dashboard, settings and search
 
 | Table | Core fields | Relationships / invariants |

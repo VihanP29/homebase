@@ -166,7 +166,7 @@ Use made-up text only. For privacy checks, use the made-up phrase **pelican-midn
 | 5.21 | Habit: **Pause**, look at the week and **History** heatmap, try to check off today, then **Resume**. | Paused days show as paused, never as missed. Check-off is unavailable while paused. After Resume, earlier check-offs are all still there and **Pauses** lists the pause. |
 | 5.22 | Create "Gym" with **On these days** Mon/Wed/Fri, and "Read" with a weekly target of 3; turn **Show streak** on for one only. | Rest days aren't asked for. Only the opted-in habit shows a streak; no failure wording anywhere. |
 | 5.23 | Home → Customize: add **Goals** and **Habits today**. Check off a habit from Home. | The Goals page updates at once. |
-| 5.24 | Open **Weekly Reset**. Look at the stat cards and each section (responsibilities, projects, learning, personal life, Inbox). | The draft shows this week's real data. Finances and Shopping say they arrive in M6. A private capture shows only "Private capture". |
+| 5.24 | Open **Weekly Reset**. Look at the stat cards and each section (responsibilities, projects, learning, personal life, Inbox). | The draft shows this week's real data. M6 also shows spending, budgets, bills and shopping needs. A private capture shows only "Private capture". |
 | 5.25 | Click **Skip** on Learning and Inbox, then **Include** on Inbox again. | Skipped sections collapse; included ones return. |
 | 5.26 | **Find a priority**: add an unfinished task and a project as priorities; **Add a highlight** "Kept up with gym". In a section, plan a task for next Monday and **Archive** an Inbox capture. | Priorities and the highlight are listed. The task's planned date changes in Tasks; the capture leaves the Inbox. |
 | 5.27 | Write a **Reflection** with **pelican-midnight**, leave it out of the review, and save it to the Journal. Then **Save Review**. | The review becomes read-only. The Journal has a private "Weekly reflection" entry; ⌘K for "pelican" finds nothing. |
@@ -174,6 +174,36 @@ Use made-up text only. For privacy checks, use the made-up phrase **pelican-midn
 | 5.29 | ⌘K: search **Weekly Reset**. | The completed review is found and opens. Drafts are not. |
 | 5.30 | Complete a review for last week too (**Review last week instead**), then **Compare selected** in History. | The comparison shows the change in each stat and the priorities carried over. |
 | 5.31 | Planner → end-of-day review. Home → Customize: add **Weekly objectives**. Quit and relaunch. | The review shows **Today at a glance** (completed tasks, focus planned vs actual, journal count only). The widget lists this week's priorities and lets you check them off. Everything survives the relaunch. |
+
+## M6 — Everyday life and utilities
+
+Use an isolated Verify bundle and synthetic records only. Leave permission prompts untouched. All automated weather cases use fixtures. Keep network access off during verification. Leave live provider verification for a separate opt-in session.
+
+| Check | Action | Expected |
+|---|---|---|
+| 6.1 | Open Finance in Settings. Choose USD and enable Hide amounts on Home. Restart. | Both preferences persist. Weather starts off in a new profile. |
+| 6.2 | Set a whole-month USD budget of 200.00. Add expenses 0.10 and 0.20, income 50.00, and an expense of JPY 1500. | Weekly and monthly views separate currencies. USD spending is 0.30, net 49.70, budget left 199.70. JPY rejects fractional yen. |
+| 6.3 | Add an expense category and a category budget. Edit a transaction to use it, then archive and restore it. | The category and whole-month balances follow the same transaction. Duplicate budgets are refused. |
+| 6.4 | Create a monthly bill due Jan 31 and a yearly subscription of USD 120. Mark the bill paid. | One expense and payment appear. The due day returns to 31 after February. The subscription shows 10.00 monthly. |
+| 6.5 | Create a savings goal, contribute up to the target, edit a contribution and add a planned purchase linked to Shopping. | Savings reflect history. The plan retains its link. Timeline uses a generic savings label when recording is enabled. |
+| 6.6 | Preview a synthetic CSV with remapped headers, a duplicate, a quoted description and an invalid date. Cancel, then confirm and preview again. | Cancel writes nothing. Only valid new rows import. The next preview flags earlier rows. |
+| 6.7 | Select an export range, cancel, then confirm. Inspect the CSV text and download. | Explicit confirmation is required. Dates are bounded, quotes and newlines survive and formula-like text is escaped. |
+| 6.8 | Add all six finance widgets. Reveal one, then hide it. Change a transaction. | Each starts masked. Only the selected widget reveals values. The figures follow Finance. |
+| 6.9 | In Shopping, quick-add an item and edit quantity, unit, estimate, URL, category, store, priority and notes. Move, reorder, skip, archive and restore. | Each field and collection survives restart. Invalid URLs and quantities are refused. |
+| 6.10 | Mark an item purchased with an actual price. Close the expense prompt. Check Finance, then return and select Record expense. | No automatic expense. Confirmation adds one linked expense, visible in the budget. Reopening or retrying cannot duplicate it. |
+| 6.11 | Restock the item and purchase it again. Undo a purchase. Inspect Purchases and check off a different item from the Home widget. | History distinguishes purchases and preserves the confirmed expense. A widget check creates no expense. |
+| 6.12 | Add wishlist and future items. With aged synthetic examples, exercise keep, snooze and dismiss. | Only eligible items resurface. Dismissal leaves the saved item intact. |
+| 6.13 | Convert Inbox text to Shopping. Repeat with a private capture and supply a public name. Archive and restore the converted capture. | The link opens the item. Private source text stays out of Shopping and search. Restore returns it to Converted. |
+| 6.14 | Search for transaction descriptions, bill names, shopping stores and a unique numeric amount. Open the matching results. | Links open the correct records. Amounts alone yield no match. Activity and timeline exports omit amounts. |
+| 6.15 | Inspect Weekly Reset with needs, bills, budgets and expenses. Skip and restore sections. Complete the review, then edit current items. | Needs and money follow live data while drafting. Completed reviews stay frozen. Older reviews remain readable. |
+| 6.16 | Add Weather with the preference off. Inspect Settings and the disclosure. | No forecast request, search or system location prompt. The widget links to Settings. |
+| 6.17 | With a synthetic cached weather fixture, inspect current, hourly and weekly readings in both units. Simulate an offline refresh with the fake provider. | Attribution and update time remain visible. Offline data stays available with a stale marker. No real HTTP is used. |
+| 6.18 | In the fake-provider tests, change the place or disable the preference during a refresh. | A moved location clears the cache. Late results are discarded. Disabled weather has no scheduled fetch. |
+| 6.19 | Customize World clocks with UTC and Asia/Tokyo. Add an event, trip and Feb 29 birthday with chosen zones. | Times use each zone. Birthdays show the next 60 days and use Feb 28 in common years. |
+| 6.20 | Add two synthetic images, change captions and order, switch grid and rotation, and run attachment cleanup. | Images remain managed and readable. Order and captions persist. |
+| 6.21 | Create, edit and reorder quick links using example.invalid. Try a file URL. Inspect an existing v1 widget and import its links. | Only HTTP(S) is accepted. Existing links remain readable before import. Do not navigate externally during offline checks. |
+| 6.22 | Select a private note, reveal and edit it, then reopen Home. Filter Custom list by area, list, tag, due window and priority. Add a board shortcut. | The private note is masked again. Changes appear in Notes and Tasks. Shortcuts open the chosen boards. |
+| 6.23 | Save and reopen a dashboard with M6 widgets at both widths. Backup, edit and restore a synthetic profile. | Layout, links, managed images, hidden amounts and weekly history survive. Settings and visible views reconcile after restore. |
 
 ## M4 parallel tracks (for an orchestrating tester)
 

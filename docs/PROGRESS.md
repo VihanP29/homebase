@@ -1,8 +1,12 @@
 # Homebase — Development progress
 
-**2026-12-19 · M4 approved with follow-ups; M5 in progress.** [M4 plan](M4_PLAN.md) · M3 approved · **2026-12-16 · M2 accepted with follow-ups.** [M2 plan](M2_PLAN.md) · M1 approved. [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
+**2026-12-20 · M6 integrated, partial pending approval.** [M6 plan](M6_PLAN.md) · M5 accepted with follow-ups · M4 approved with follow-ups. [M4 plan](M4_PLAN.md) · M3 approved · **2026-12-16 · M2 accepted with follow-ups.** [M2 plan](M2_PLAN.md) · M1 approved. [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
 
 ## Current checkpoint
+
+M6 integration is on `main` at `004079c`. The automated gate and targeted desktop smoke run passed. See [manual checks 6.1–6.23](MANUAL_VERIFICATION.md) for remaining verification. Stop here pending user approval.
+
+### Original foundation checkpoint
 
 - Baseline `369eb10`. The application shell, settings workflow, two SQL migrations, native command boundary, serialized worker, privacy-aware activity writer, recovery harness and development widget and interaction trials are implemented in source.
 - SQL probes and all twelve frontend tests passed. The latter include a shared Query cache test with two widget observers and simulated IPC responses.
@@ -19,7 +23,7 @@
 | M3 Projects/boards | Accepted with follow-ups | User approved 2026-12-17. Open: retest 3.13/3.15/3.23, 3.26–3.32, physical-mouse board drag. |
 | M4 Learning/discovery | Approved with follow-ups | All four slices merged on `main` with lead integration. 240 frontend and 271 Rust tests pass, including `tests/m4_gate.rs`; typecheck, build, fmt and strict Clippy pass. Desktop run 1 (2026-12-19): 24/26 passed; the 2 failures are fixed and await retest (4.5, 4.14, 4.15). ADR-046–049. |
 | M5 Reflection/history | Accepted with follow-ups (user directed M6, 2026-12-19) | All four slices merged on `main` with lead integration. 311 frontend and 323 Rust tests pass, including `tests/m5_gate.rs` (all five gate items); typecheck, build, fmt and strict Clippy pass. Not yet run in the desktop app (checks 5.1–5.31). Open: journal entries are not yet offered by rediscovery (the per-entry consent flag is stored and enforced as off). ADR-050–054. |
-| M6 Everyday life | In progress | Plan: [M6_PLAN](M6_PLAN.md), resume: [M6_HANDOFF](M6_HANDOFF.md), agents S finance, T shopping, U weather, V utilities. Weather via Open-Meteo, opt-in (user-approved). |
+| M6 Everyday life | Partial pending user approval | All slices merged. Combined gate and desktop smoke passed. See [M6 handoff](M6_HANDOFF.md) and the integration log below. |
 | M7 Hardening/integrations | Planned | Optional integrations, core acceptance audit |
 
 Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A milestone is Verified only if acceptance gate and evidence exist. Keep individual slice checkboxes in ROADMAP.md current; do not maintain conflicting duplicate checklists here.
@@ -28,6 +32,8 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 
 | Check | Result | Evidence |
 |---|---|---|
+| M6 integrated suite (2026-12-20) | Passed | 341 frontend tests and 363 Rust tests, typecheck, production build, rustfmt and strict offline Clippy. Both cases in `tests/m6_gate.rs` passed. |
+| M6 desktop (2026-12-20) | Partial | Packaged synthetic-profile smoke passed for spending, Inbox conversion, Weekly Reset, hidden amounts, Home and relaunch. Full manual checklist pending. |
 | M4 integrated suite (2026-12-18) | Passed | On `main` after merging K, L, M and N plus lead wiring: `npm run typecheck`, `npm run test -- --run` (239 passed), `npm run build`, `cargo fmt --check`, strict Clippy, `cargo test --all-features` (271 passed, including the M1–M4 gates). |
 | M4 gate scenario (automated) | Passed | `tests/m4_gate.rs`: one video saved twice and from Explore stays one resource, linked once to a project and a topic; a learning session finishes and the next resumes from its next step; a 15–30 min window offers only items that fit, and a hidden item stays hidden after restart; Explore has no deadline columns and a task made from an item has no due or planned date. |
 | M1 integrated suite (2026-12-16) | Passed | On `main` after merging all four branches: `npm run typecheck`, `npm run test -- --run` (89 passed), `npm run build`, `cargo fmt --check`, strict Clippy, `cargo test --all-features` (81 passed: 67 lib, 3 bin, 10 foundation, 1 M1 gate) |
@@ -374,6 +380,23 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 ### 2026-12-19 · M6 paused for usage limit · main
 - The user stopped all agents. Each agent's unfinished work is committed as an unreviewed lead checkpoint and pushed: `m6/finance` `2499c67`, `m6/shopping` `c1443bb`, `m6/weather` `6303b91`, `m6/utilities` `0773a5f`. Nothing is merged into main.
 - Per-branch state and exact resume steps: [M6_HANDOFF](M6_HANDOFF.md).
+
+### 2026-12-20 · M6 integration · main
+
+- All four isolated branches passed typecheck, Vitest, production build, rustfmt, offline Clippy with warnings denied, and offline all-feature Rust tests. Each merge and corresponding branch tip was pushed separately.
+
+| Slice | Branch tip | Merge | Vitest | Rust |
+|---|---|---|---:|---:|
+| Weather | `503142e` | `97c5389` | 316 | 343 |
+| Finance | `4aaf839` | `acf90ec` | 318 | 329 |
+| Shopping | `eb2782f` | `d2dc532` | 323 | 331 |
+| Utilities | `f407966` | `0d15bfb` | 321 | 330 |
+
+- Lead integration `004079c` connects the Settings cards, Inbox conversion and restore, search, Timeline, Weekly Reset, attachment cleanup and weather scheduler after restore. All 59 M6 handlers have matching build permissions and main-window capabilities. See ADR-056–062 and [DATA_MODEL](DATA_MODEL.md).
+- Schema 032 fills wholly absent checkpoint migrations. Synthetic reopen and restore tests cover both empty slots and a partially implemented branch, and reject a damaged slice.
+- Final combined checks passed with 341 Vitest tests and 363 Rust tests. The new native gate verifies exact USD/JPY totals, explicit confirmation and retry with a different ID, private capture conversion, review updates, search and activity privacy, stale offline weather and layout persistence. The frontend integration tests exercise the 16 widget configurations, route links and invalidation scopes.
+- The offline build produced an ad hoc signed Homebase Verify M6 bundle, identifier `app.homebase.verify-m6-dec20`. In its fresh synthetic profile a USD 200.00 budget stayed untouched after declining a USD 12.34 expense. Confirming later showed USD 187.66 remaining in Finance and Weekly Reset. The purchase link opened the transaction. Inbox conversion added a needed item to Shopping and the draft. The widget picker showed all 16 types. Saved Budget remaining, Weather and World clocks persisted after relaunch. Mask, reveal and re-hide worked. Weather stayed disabled. The app was closed and its profile retained.
+- **Partial pending approval.** The desktop smoke run covered parts of checks 6.1–6.23. The full manual matrix, including CSV download, the remaining widget interactions and backup restore in the packaged UI, remains open. Weather verification used synthetic fixture responses only. No macOS permissions were approved. No M7 work started.
 
 ### Session template
 - Date / agent / branch / commit:

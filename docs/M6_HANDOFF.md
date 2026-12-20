@@ -1,5 +1,11 @@
 # M6 handoff: everyday life and utility widgets
 
+**2026-12-20 · Integrated on main at `004079c`, partial pending user approval.** All four branch merges were pushed. The automated gate and targeted desktop checks passed. The current verification record is in [PROGRESS](PROGRESS.md). Continue only with outstanding [6.x verification](MANUAL_VERIFICATION.md) or M6 corrections. Keep ROADMAP boxes open until approved.
+
+## Historical checkpoint and resume instructions
+
+The instructions below describe the original pause. The branch work, merges and lead wiring are already integrated.
+
 **Paused 2026-12-19 for a usage limit.** All work is committed and pushed. Nothing is uncommitted anywhere, and **no M6 branch is merged into `main` yet**.
 
 Read first: `AGENTS.md`, then [M6_PLAN](M6_PLAN.md) (the contract: ownership, privacy rules, gate), [DECISIONS](DECISIONS.md) ADR-055, `src-tauri/migrations/027_m6_core.sql`, `src-tauri/src/money.rs` and `src/lib/money.ts`.
