@@ -15,6 +15,7 @@ import { useResourceEvents } from '../features/resources/query'
 import { useExploreEvents } from '../features/explore/query'
 import { useJournalEvents } from '../features/journal/query'
 import { useGoalEvents } from '../features/goals/query'
+import { useWeatherEvents } from '../features/weather/client'
 import { useReviewEvents } from '../features/reviews/query'
 import { useBoardEvents } from '../features/boards/query'
 import { useLibraryEvents } from '../features/library/query'
@@ -97,6 +98,7 @@ export default function App() {
   useGoalEvents()
   useReviewEvents()
   // M6 owners mount their change listeners here: finance (S), shopping (T), weather (U), utilities (V).
+  useWeatherEvents()
   useOpenCaptureEvents()
 
   useEffect(() => {

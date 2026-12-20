@@ -272,6 +272,11 @@
     "allow-compare-weekly-reviews",
     "allow-update-weekly-review-settings",
     "allow-get-weekly-objectives",
-    "allow-get-daily-review-extras"
+    "allow-get-daily-review-extras",
+    "allow-get-weather-settings",
+    "allow-update-weather-settings",
+    "allow-get-weather",
+    "allow-refresh-weather",
+    "allow-search-weather-places"
   ]
 }

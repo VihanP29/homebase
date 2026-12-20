@@ -279,6 +279,11 @@ fn main() {
             "update_weekly_review_settings",
             "get_weekly_objectives",
             "get_daily_review_extras",
+            "get_weather_settings",
+            "update_weather_settings",
+            "get_weather",
+            "refresh_weather",
+            "search_weather_places",
         ]),
     ))
     .expect("generate Homebase application permissions");
