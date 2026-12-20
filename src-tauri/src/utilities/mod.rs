@@ -61,6 +61,34 @@ pub fn overview(connection: &Connection, now_ms: i64) -> Result<Overview> {
     })
 }
 
+/// Active boards available to the shortcut picker, including nested boards.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardShortcut {
+    pub id: String,
+    pub title: String,
+    pub parent_title: Option<String>,
+}
+
+pub fn shortcut_boards(connection: &Connection) -> Result<Vec<BoardShortcut>> {
+    let mut statement = connection.prepare(
+        "SELECT b.id, b.title, parent.title FROM boards b
+         LEFT JOIN boards parent ON parent.id = b.parent_board_id
+         WHERE b.archived_at IS NULL
+         ORDER BY b.title COLLATE NOCASE, parent.title COLLATE NOCASE, b.id",
+    )?;
+    let boards = statement
+        .query_map([], |row| {
+            Ok(BoardShortcut {
+                id: row.get(0)?,
+                title: row.get(1)?,
+                parent_title: row.get(2)?,
+            })
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(boards)
+}
+
 /// An item plus the revision the caller last saw.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -77,11 +105,12 @@ pub struct ArchiveChange {
     pub archived: bool,
 }
 
-/// The complete set of photo or link ids in their new order.
+/// Complete photo or link order and the order the caller last saw.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Reorder {
     pub ids: Vec<String>,
+    pub expected_ids: Vec<String>,
 }
 
 /// Trimmed, non-empty text of at most `max` characters.

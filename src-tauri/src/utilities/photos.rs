@@ -8,8 +8,8 @@ use rusqlite::{params, Connection, OptionalExtension, Row, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 
 use super::{
-    attachment_of, check_revision, optional_text, same_set, Reorder, Revisioned,
-    MAX_CAPTION_CHARS, MAX_PHOTOS,
+    attachment_of, check_revision, optional_text, same_set, Reorder, Revisioned, MAX_CAPTION_CHARS,
+    MAX_PHOTOS,
 };
 use crate::{capture::attachments::Attachment, tasks::uuid, AppError, ErrorCode, Result};
 
@@ -116,13 +116,17 @@ pub(super) fn list(connection: &Connection) -> Result<Vec<Photo>> {
 /// Adds an uploaded image at the end. A retried create returns the original
 /// (`false`). The attachment must exist, be an image and not already be a
 /// photo (field `attachmentId`).
-pub fn create_photo(connection: &mut Connection, new: NewPhoto, now_ms: i64) -> Result<(Photo, bool)> {
+pub fn create_photo(
+    connection: &mut Connection,
+    new: NewPhoto,
+    now_ms: i64,
+) -> Result<(Photo, bool)> {
     uuid(&new.id, "id")?;
     uuid(&new.attachment_id, "attachmentId")?;
     let caption = optional_text(&new.caption, MAX_CAPTION_CHARS, "caption")?;
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     if let Some(existing) = get(&transaction, &new.id)? {
-        return if existing.attachment.id == new.attachment_id {
+        return if existing.attachment.id == new.attachment_id && existing.caption == caption {
             Ok((existing, false))
         } else {
             Err(AppError::new(ErrorCode::Conflict))
@@ -146,7 +150,8 @@ pub fn create_photo(connection: &mut Connection, new: NewPhoto, now_ms: i64) -> 
     if used > 0 {
         return Err(AppError::validation("attachmentId"));
     }
-    let count: i64 = transaction.query_row("SELECT count(*) FROM utility_photos", [], |row| row.get(0))?;
+    let count: i64 =
+        transaction.query_row("SELECT count(*) FROM utility_photos", [], |row| row.get(0))?;
     if count >= MAX_PHOTOS {
         return Err(AppError::validation("limit"));
     }
@@ -160,12 +165,19 @@ pub fn create_photo(connection: &mut Connection, new: NewPhoto, now_ms: i64) -> 
     Ok((created, true))
 }
 
-pub fn edit_photo(connection: &mut Connection, edit: PhotoEdit, now_ms: i64) -> Result<(Photo, bool)> {
+pub fn edit_photo(
+    connection: &mut Connection,
+    edit: PhotoEdit,
+    now_ms: i64,
+) -> Result<(Photo, bool)> {
     uuid(&edit.id, "id")?;
     let caption = optional_text(&edit.caption, MAX_CAPTION_CHARS, "caption")?;
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let current = get(&transaction, &edit.id)?;
-    check_revision(current.as_ref().map(|photo| photo.revision), edit.expected_revision)?;
+    check_revision(
+        current.as_ref().map(|photo| photo.revision),
+        edit.expected_revision,
+    )?;
     let current = current.ok_or(AppError::new(ErrorCode::NotFound))?;
     if current.caption == caption {
         return Ok((current, false));
@@ -207,13 +219,16 @@ pub fn delete_photo(connection: &mut Connection, request: Revisioned) -> Result<
 pub fn reorder_photos(connection: &mut Connection, order: Reorder) -> Result<bool> {
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let ids: Vec<String> = {
-        let mut statement =
-            transaction.prepare("SELECT id FROM utility_photos ORDER BY sort_order, created_at, id")?;
+        let mut statement = transaction
+            .prepare("SELECT id FROM utility_photos ORDER BY sort_order, created_at, id")?;
         let rows = statement
             .query_map([], |row| row.get::<_, String>(0))?
             .collect::<rusqlite::Result<Vec<_>>>()?;
         rows
     };
+    if order.expected_ids != ids {
+        return Err(AppError::new(ErrorCode::Conflict));
+    }
     same_set(&order.ids, &ids)?;
     if order.ids == ids {
         return Ok(false);

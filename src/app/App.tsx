@@ -20,6 +20,7 @@ import { useBoardEvents } from '../features/boards/query'
 import { useLibraryEvents } from '../features/library/query'
 import { useRecommendationEvents } from '../features/freetime/query'
 import { useTimelineEvents } from '../features/timeline/query'
+import { useUtilityEvents } from '../features/utilities/query'
 import { appEvents, routeLabel, useLocation, type RouteId } from './routes'
 import { Sidebar } from './Sidebar'
 
@@ -97,6 +98,7 @@ export default function App() {
   useGoalEvents()
   useReviewEvents()
   // M6 owners mount their change listeners here: finance (S), shopping (T), weather (U), utilities (V).
+  useUtilityEvents()
   useOpenCaptureEvents()
 
   useEffect(() => {

@@ -272,6 +272,21 @@
     "allow-compare-weekly-reviews",
     "allow-update-weekly-review-settings",
     "allow-get-weekly-objectives",
-    "allow-get-daily-review-extras"
+    "allow-get-daily-review-extras",
+    "allow-get-utilities",
+    "allow-get-utility-boards",
+    "allow-create-utility-countdown",
+    "allow-edit-utility-countdown",
+    "allow-archive-utility-countdown",
+    "allow-delete-utility-countdown",
+    "allow-create-utility-photo",
+    "allow-edit-utility-photo",
+    "allow-delete-utility-photo",
+    "allow-reorder-utility-photos",
+    "allow-create-utility-link",
+    "allow-edit-utility-link",
+    "allow-delete-utility-link",
+    "allow-reorder-utility-links",
+    "allow-import-utility-links"
   ]
 }

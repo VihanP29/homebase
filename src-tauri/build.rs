@@ -279,6 +279,22 @@ fn main() {
             "update_weekly_review_settings",
             "get_weekly_objectives",
             "get_daily_review_extras",
+            // M6 Agent V (utilities)
+            "get_utilities",
+            "get_utility_boards",
+            "create_utility_countdown",
+            "edit_utility_countdown",
+            "archive_utility_countdown",
+            "delete_utility_countdown",
+            "create_utility_photo",
+            "edit_utility_photo",
+            "delete_utility_photo",
+            "reorder_utility_photos",
+            "create_utility_link",
+            "edit_utility_link",
+            "delete_utility_link",
+            "reorder_utility_links",
+            "import_utility_links",
         ]),
     ))
     .expect("generate Homebase application permissions");

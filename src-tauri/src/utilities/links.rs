@@ -98,8 +98,15 @@ pub(super) fn list(connection: &Connection) -> Result<Vec<QuickLink>> {
     Ok(rows)
 }
 
-fn insert(transaction: &Transaction<'_>, id: &str, title: &str, url: &str, now_ms: i64) -> Result<()> {
-    let count: i64 = transaction.query_row("SELECT count(*) FROM quick_links", [], |row| row.get(0))?;
+fn insert(
+    transaction: &Transaction<'_>,
+    id: &str,
+    title: &str,
+    url: &str,
+    now_ms: i64,
+) -> Result<()> {
+    let count: i64 =
+        transaction.query_row("SELECT count(*) FROM quick_links", [], |row| row.get(0))?;
     if count >= MAX_LINKS {
         return Err(AppError::validation("limit"));
     }
@@ -112,7 +119,11 @@ fn insert(transaction: &Transaction<'_>, id: &str, title: &str, url: &str, now_m
 }
 
 /// Adds a link at the end. A retried create returns the original (`false`).
-pub fn create_link(connection: &mut Connection, new: NewLink, now_ms: i64) -> Result<(QuickLink, bool)> {
+pub fn create_link(
+    connection: &mut Connection,
+    new: NewLink,
+    now_ms: i64,
+) -> Result<(QuickLink, bool)> {
     uuid(&new.id, "id")?;
     let title = required_text(&new.title, MAX_LINK_TITLE_CHARS, "title")?;
     let (address, _) = web_url(&new.url)?;
@@ -130,13 +141,20 @@ pub fn create_link(connection: &mut Connection, new: NewLink, now_ms: i64) -> Re
     Ok((created, true))
 }
 
-pub fn edit_link(connection: &mut Connection, edit: LinkEdit, now_ms: i64) -> Result<(QuickLink, bool)> {
+pub fn edit_link(
+    connection: &mut Connection,
+    edit: LinkEdit,
+    now_ms: i64,
+) -> Result<(QuickLink, bool)> {
     uuid(&edit.id, "id")?;
     let title = required_text(&edit.title, MAX_LINK_TITLE_CHARS, "title")?;
     let (address, _) = web_url(&edit.url)?;
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let current = get(&transaction, &edit.id)?;
-    check_revision(current.as_ref().map(|link| link.revision), edit.expected_revision)?;
+    check_revision(
+        current.as_ref().map(|link| link.revision),
+        edit.expected_revision,
+    )?;
     let current = current.ok_or(AppError::new(ErrorCode::NotFound))?;
     if current.title == title && current.url == address {
         return Ok((current, false));
@@ -172,6 +190,9 @@ pub fn reorder_links(connection: &mut Connection, order: Reorder) -> Result<bool
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let current = list(&transaction)?;
     let ids: Vec<String> = current.iter().map(|link| link.id.clone()).collect();
+    if order.expected_ids != ids {
+        return Err(AppError::new(ErrorCode::Conflict));
+    }
     same_set(&order.ids, &ids)?;
     if order.ids == ids {
         return Ok(false);
@@ -209,7 +230,11 @@ pub fn import_links(
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let mut known: Vec<(String, String)> = list(&transaction)?
         .into_iter()
-        .filter_map(|link| web_url(&link.url).ok().map(|(_, normalized)| (link.id, normalized)))
+        .filter_map(|link| {
+            web_url(&link.url)
+                .ok()
+                .map(|(_, normalized)| (link.id, normalized))
+        })
         .collect();
     let mut resolved = Vec::with_capacity(valid.len());
     let mut inserted = false;

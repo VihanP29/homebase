@@ -12,7 +12,7 @@
     "updatedAt": 1798000000000,
     "archivedAt": null,
     "revision": 1,
-    "next": { "date": "2027-03-14", "at": 1804930200000, "daysAway": 69, "passed": false, "years": null }
+    "next": { "date": "2027-03-14", "at": 1805016600000, "daysAway": 81, "passed": false, "years": null }
   },
   "birthday": {
     "id": "6b1c2d3e-4f5a-4b60-8c1d-2e3f4a5b6c02",
@@ -27,7 +27,7 @@
     "updatedAt": 1798000000000,
     "archivedAt": null,
     "revision": 1,
-    "next": { "date": "2027-02-28", "at": 1803772800000, "daysAway": 56, "passed": false, "years": 31 }
+    "next": { "date": "2027-02-28", "at": 1803772800000, "daysAway": 67, "passed": false, "years": 31 }
   },
   "photo": {
     "id": "6b1c2d3e-4f5a-4b60-8c1d-2e3f4a5b6c03",

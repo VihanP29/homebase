@@ -151,7 +151,9 @@ fn fields(
     time::zone(timezone, "timezone")?;
     let notes = optional_text(notes, MAX_NOTES_CHARS, "notes")?;
     match kind {
-        CountdownKind::Birthday if time_value.is_some() => return Err(AppError::validation("time")),
+        CountdownKind::Birthday if time_value.is_some() => {
+            return Err(AppError::validation("time"))
+        }
         CountdownKind::Birthday if !repeats_yearly => {
             return Err(AppError::validation("repeatsYearly"))
         }
@@ -289,9 +291,11 @@ pub(super) fn list(connection: &Connection, now_ms: i64) -> Result<Vec<Countdown
 
 fn revision_of(connection: &Connection, id: &str) -> Result<Option<i64>> {
     Ok(connection
-        .query_row("SELECT revision FROM countdowns WHERE id = ?1", [id], |row| {
-            row.get(0)
-        })
+        .query_row(
+            "SELECT revision FROM countdowns WHERE id = ?1",
+            [id],
+            |row| row.get(0),
+        )
         .optional()?)
 }
 
@@ -317,6 +321,10 @@ pub fn create_countdown(
         return if existing.title == valid.title
             && existing.kind == valid.kind
             && existing.date == valid.date
+            && existing.time == valid.time
+            && existing.timezone == valid.timezone
+            && existing.repeats_yearly == valid.repeats_yearly
+            && existing.notes == valid.notes
         {
             Ok((existing, false))
         } else {
@@ -369,10 +377,7 @@ pub fn edit_countdown(
         &edit.notes,
     )?;
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    check_revision(
-        revision_of(&transaction, &edit.id)?,
-        edit.expected_revision,
-    )?;
+    check_revision(revision_of(&transaction, &edit.id)?, edit.expected_revision)?;
     let current = require(&transaction, &edit.id, now_ms)?;
     if current.archived_at.is_some() {
         return Err(AppError::validation("archived"));
