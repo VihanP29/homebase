@@ -1,0 +1,54 @@
+{
+  "month": "2027-01",
+  "today": "2027-01-15",
+  "settings": {
+    "defaultCurrency": "USD",
+    "hideAmountsOnHome": true,
+    "revision": 1
+  },
+  "expense": {
+    "id": "3f2610ad-34b0-473a-895c-861aeb71f498",
+    "kind": "expense",
+    "amountMinor": 10,
+    "currency": "USD",
+    "localDate": "2027-01-15",
+    "categoryId": null,
+    "description": "Synthetic bakery",
+    "notes": "Synthetic memo",
+    "source": "manual",
+    "archivedAt": null,
+    "revision": 0
+  },
+  "monthSummary": {
+    "from": "2027-01-01",
+    "to": "2027-01-31",
+    "totals": [
+      { "currency": "JPY", "spendingMinor": "1500", "incomeMinor": "0", "netMinor": "-1500" },
+      { "currency": "USD", "spendingMinor": "30", "incomeMinor": "20000", "netMinor": "19970" }
+    ],
+    "categories": [
+      { "currency": "JPY", "categoryId": null, "amountMinor": "1500" },
+      { "currency": "USD", "categoryId": null, "amountMinor": "30" }
+    ],
+    "dailySpending": [
+      { "date": "2027-01-15", "currency": "JPY", "amountMinor": "1500" },
+      { "date": "2027-01-15", "currency": "USD", "amountMinor": "30" }
+    ],
+    "budgets": [
+      {
+        "budgetId": "61f9444f-874d-46c7-bd0f-7e57ccfe6db5",
+        "month": "2027-01",
+        "currency": "USD",
+        "categoryId": null,
+        "amountMinor": 25000,
+        "spentMinor": "30",
+        "remainingMinor": "24970"
+      }
+    ]
+  },
+  "csv": {
+    "text": "\ufeffday,value,payee,code,notes\r\n2027-01-15,1.50,\"Tea, hot\",USD,\"A \"\"quote\"\"\nsecond line\"\r\n2027-01-15,1.50,\" TEA,  HOT \",USD,\r\n2027-01-15,1500,Metro,JPY,\r\n2027-01-15,1.50,Invalid yen,JPY,",
+    "mapping": { "date": 0, "amount": 1, "description": 2, "currency": 3, "kind": null, "notes": 4 },
+    "counts": { "rowCount": 4, "importedCount": 2, "duplicateCount": 1, "invalidCount": 1, "changed": false }
+  }
+}
