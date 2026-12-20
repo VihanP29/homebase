@@ -11,6 +11,7 @@ import { recentActivityWidget } from '../features/timeline/widgets'
 import { journalWidget } from '../features/journal/widgets'
 import { goalsWidget, habitsTodayWidget } from '../features/goals/widgets'
 import { weeklyObjectivesWidget } from '../features/reviews/widgets'
+import { financeWidgets } from '../features/finance/widgets'
 import { continueLearningWidget, learningQueueWidget } from '../features/learning/widgets'
 import { remindersWidget } from './RemindersWidget'
 import { activeProjectsWidget, milestonesWidget, nextActionsWidget, projectActivityWidget } from '../features/projects/widgets'
@@ -138,6 +139,8 @@ export const widgetTypes: readonly RegisteredWidget[] = [
   register(goalsWidget),
   // M5 Agent Q: weekly objectives widget.
   register(weeklyObjectivesWidget),
+  // M6 Agent S (finance)
+  ...financeWidgets.map(widget => register(widget)),
 ]
 
 const byId = new Map(widgetTypes.map(type => [type.id, type]))

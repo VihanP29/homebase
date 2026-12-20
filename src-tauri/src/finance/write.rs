@@ -1,7 +1,9 @@
 //! Settings, categories, transactions and budgets. Creates take a client id
 //! (a retried create returns the stored record); edits check a revision.
 
-use rusqlite::{params, Connection, OptionalExtension, Transaction as SqlTransaction, TransactionBehavior};
+use rusqlite::{
+    params, Connection, OptionalExtension, Transaction as SqlTransaction, TransactionBehavior,
+};
 use serde::{Deserialize, Serialize};
 
 use super::{
@@ -117,7 +119,12 @@ pub fn ensure_default_categories(connection: &mut Connection, now_ms: i64) -> Re
     Ok(true)
 }
 
-fn name_taken(connection: &Connection, kind: Kind, value: &str, except: Option<&str>) -> Result<bool> {
+fn name_taken(
+    connection: &Connection,
+    kind: Kind,
+    value: &str,
+    except: Option<&str>,
+) -> Result<bool> {
     Ok(connection.query_row(
         "SELECT EXISTS (SELECT 1 FROM finance_categories WHERE kind = ?1
              AND lower(trim(name)) = lower(trim(?2)) AND archived_at IS NULL
@@ -228,7 +235,8 @@ pub fn archive_category(
     if current.archived_at.is_some() == change.archived {
         return Ok((current, false));
     }
-    if !change.archived && name_taken(&transaction, current.kind, &current.name, Some(&change.id))? {
+    if !change.archived && name_taken(&transaction, current.kind, &current.name, Some(&change.id))?
+    {
         return Err(AppError::validation("name"));
     }
     transaction.execute(
@@ -509,7 +517,11 @@ fn budget_exists(
 }
 
 /// One budget per month, category (or the whole month) and currency.
-pub fn create_budget(connection: &mut Connection, new: NewBudget, now_ms: i64) -> Result<(Budget, bool)> {
+pub fn create_budget(
+    connection: &mut Connection,
+    new: NewBudget,
+    now_ms: i64,
+) -> Result<(Budget, bool)> {
     uuid(&new.id, "id")?;
     let month = month(&new.month, "month")?;
     let amount_minor = amount(new.amount_minor, "amountMinor")?;
@@ -525,7 +537,12 @@ pub fn create_budget(connection: &mut Connection, new: NewBudget, now_ms: i64) -
             Err(AppError::new(ErrorCode::Conflict))
         };
     }
-    require_category(&transaction, new.category_id.as_deref(), Kind::Expense, false)?;
+    require_category(
+        &transaction,
+        new.category_id.as_deref(),
+        Kind::Expense,
+        false,
+    )?;
     if budget_exists(&transaction, &month, new.category_id.as_deref(), &currency)? {
         return Err(AppError::validation("categoryId"));
     }
@@ -539,7 +556,11 @@ pub fn create_budget(connection: &mut Connection, new: NewBudget, now_ms: i64) -
     Ok((budget, true))
 }
 
-pub fn edit_budget(connection: &mut Connection, edit: BudgetEdit, now_ms: i64) -> Result<(Budget, bool)> {
+pub fn edit_budget(
+    connection: &mut Connection,
+    edit: BudgetEdit,
+    now_ms: i64,
+) -> Result<(Budget, bool)> {
     uuid(&edit.id, "id")?;
     let amount_minor = amount(edit.amount_minor, "amountMinor")?;
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -573,7 +594,11 @@ pub fn delete_budget(connection: &mut Connection, request: RevisionedId) -> Resu
 
 /// Copies one month's budgets into another, skipping any already set there
 /// and any whose category was archived. Idempotent.
-pub fn copy_budgets(connection: &mut Connection, copy: BudgetCopy, now_ms: i64) -> Result<(CopyResult, bool)> {
+pub fn copy_budgets(
+    connection: &mut Connection,
+    copy: BudgetCopy,
+    now_ms: i64,
+) -> Result<(CopyResult, bool)> {
     let from = month(&copy.from_month, "fromMonth")?;
     let to = month(&copy.to_month, "toMonth")?;
     if from == to {
@@ -594,7 +619,12 @@ pub fn copy_budgets(connection: &mut Connection, copy: BudgetCopy, now_ms: i64) 
                 continue;
             }
         }
-        if budget_exists(&transaction, &to, budget.category_id.as_deref(), &budget.currency)? {
+        if budget_exists(
+            &transaction,
+            &to,
+            budget.category_id.as_deref(),
+            &budget.currency,
+        )? {
             continue;
         }
         transaction.execute(

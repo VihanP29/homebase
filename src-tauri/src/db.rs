@@ -252,6 +252,10 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     }
     // M6 owners add their checks here, in version order: 28 finance (S),
     // 29 shopping (T), 30 weather (U), 31 utilities (V).
+    if expected_version >= 28 {
+        crate::finance::validate_schema(connection)?;
+    }
+
     validate_integrity(connection)
 }
 

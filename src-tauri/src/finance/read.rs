@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use super::{
     bills::{self, Upcoming},
     month_range, savings,
-    summary::{self, Summary, SubscriptionTotal},
+    summary::{self, SubscriptionTotal, Summary},
     Bill, Budget, Category, FinanceSettings, Kind, PurchasePlan, SavingsGoal, Transaction,
     TransactionSource, MAX_MONTH_TRANSACTIONS,
 };
@@ -135,7 +135,11 @@ pub fn transactions(
     ))?;
     let mut rows = statement
         .query_map(
-            rusqlite::params![from, to, i64::try_from(limit).unwrap_or(i64::MAX) + 1],
+            rusqlite::params![
+                from,
+                to,
+                i64::try_from(limit).unwrap_or(i64::MAX).saturating_add(1)
+            ],
             transaction_row,
         )?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -183,19 +187,38 @@ pub struct Overview {
     pub subscriptions: Vec<SubscriptionTotal>,
     pub savings: Vec<SavingsGoal>,
     pub plans: Vec<PurchasePlan>,
+    pub shopping_choices: Vec<ShoppingChoice>,
     /// The whole month, with budgets.
     pub month_summary: Summary,
     /// Monday to Sunday of the week containing `today`.
     pub week_summary: Summary,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ShoppingChoice {
+    pub id: String,
+    pub name: String,
+}
+
+fn shopping_choices(connection: &Connection) -> Result<Vec<ShoppingChoice>> {
+    let mut statement = connection.prepare(
+        "SELECT id, name FROM shopping_items WHERE archived_at IS NULL ORDER BY name, id",
+    )?;
+    let rows = statement
+        .query_map([], |row| {
+            Ok(ShoppingChoice {
+                id: row.get(0)?,
+                name: row.get(1)?,
+            })
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows)
+}
+
 pub fn overview(connection: &Connection, request: &OverviewRequest) -> Result<Overview> {
     let (from, to) = month_range(&request.month, "month")?;
     let today = time::date(&request.today, "today")?;
-    let monday = time::add_days(
-        today,
-        -i64::from(today.weekday().to_monday_zero_offset()),
-    )?;
+    let monday = time::add_days(today, -i64::from(today.weekday().to_monday_zero_offset()))?;
     let sunday = time::add_days(monday, 6)?;
     let settings = super::read_settings(connection)?;
     let (transactions, transactions_truncated) =
@@ -216,6 +239,7 @@ pub fn overview(connection: &Connection, request: &OverviewRequest) -> Result<Ov
         subscriptions,
         savings: savings::goals(connection)?,
         plans: savings::plans(connection)?,
+        shopping_choices: shopping_choices(connection)?,
         month_summary: summary::summary(connection, &from, &to)?,
         week_summary: summary::summary(
             connection,

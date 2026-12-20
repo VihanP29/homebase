@@ -18,7 +18,7 @@ pub mod savings;
 pub mod summary;
 #[cfg(test)]
 mod tests;
-mod write;
+pub mod write;
 
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
@@ -29,10 +29,11 @@ pub use bills::{
     archive_bill, create_bill, edit_bill, mark_bill_paid, monthly_equivalent, next_due, PaidResult,
 };
 pub use csv::{export_csv, import_csv, preview_import, ExportResult, ImportPreview, ImportResult};
-pub use read::{overview, Overview, OverviewRequest};
+pub use read::{get_transaction, overview, Overview, OverviewRequest};
+
 pub use savings::{
-    add_contribution, archive_plan, archive_savings_goal, create_plan, create_savings_goal,
-    delete_contribution, edit_plan, edit_savings_goal, ContributionResult,
+    archive_plan, archive_savings_goal, delete_contribution, save_contribution, save_goal,
+    save_plan, ContributionResult,
 };
 pub use summary::{summary, Summary};
 pub use write::{
@@ -80,7 +81,6 @@ macro_rules! text_enum {
         }
     };
 }
-pub(crate) use text_enum;
 
 text_enum!(Kind {
     Expense => "expense",
@@ -229,7 +229,8 @@ pub struct SavingsGoal {
     pub target_date: Option<String>,
     pub notes: String,
     /// The sum of contributions (never below zero).
-    pub saved_minor: i64,
+    #[serde(serialize_with = "summary::minor_string")]
+    pub saved_minor: i128,
     /// 0–100 (floor), 100 once the target is reached.
     pub percent: u8,
     pub reached_at: Option<i64>,
@@ -415,7 +416,9 @@ pub(crate) fn require_category(
         )
         .optional()?;
     match row {
-        Some((stored, archived)) if stored == kind.as_str() && (unchanged || archived.is_none()) => {
+        Some((stored, archived))
+            if stored == kind.as_str() && (unchanged || archived.is_none()) =>
+        {
             Ok(())
         }
         _ => Err(AppError::validation("categoryId")),

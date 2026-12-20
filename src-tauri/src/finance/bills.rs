@@ -12,8 +12,8 @@ use rusqlite::{params, Connection, OptionalExtension, Row, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 
 use super::{
-    amount, check_revision, line, local_date, long_text, name, not_found, require_category,
-    url, ArchiveChange, Bill, BillKind, BillPayment, Cadence, Kind, MAX_BILL_NAME_CHARS,
+    amount, check_revision, line, local_date, long_text, name, not_found, require_category, url,
+    ArchiveChange, Bill, BillKind, BillPayment, Cadence, Kind, MAX_BILL_NAME_CHARS,
     MAX_NOTES_CHARS,
 };
 use crate::{
@@ -68,7 +68,10 @@ pub fn monthly_equivalent(amount_minor: i64, cadence: Cadence) -> i64 {
     i64::try_from((numerator * 2 + denominator) / (denominator * 2)).unwrap_or(i64::MAX)
 }
 
-fn payments(connection: &Connection, bill: Option<&str>) -> Result<HashMap<String, Vec<BillPayment>>> {
+fn payments(
+    connection: &Connection,
+    bill: Option<&str>,
+) -> Result<HashMap<String, Vec<BillPayment>>> {
     let mut statement = connection.prepare(
         "SELECT bill_id, id, due_date, paid_on, transaction_id FROM bill_payments
          WHERE ?1 IS NULL OR bill_id = ?1 ORDER BY bill_id, due_date DESC, created_at DESC",
@@ -146,13 +149,27 @@ fn set_anchor(connection: &Connection, bill: &str, due: Date) -> Result<()> {
 /// The due date after `due`. Month-based cadences keep the anchor day where
 /// the month has it (31 Jan → 28 Feb → 31 Mar), so dates never drift.
 pub fn next_due(due: Date, cadence: Cadence, anchor_day: Option<i8>) -> Result<Date> {
-    let months = match cadence {
-        Cadence::Weekly => return time::add_days(due, 7),
+    advance_due(due, cadence, anchor_day, 1)
+}
+
+fn month_index(date: Date) -> i32 {
+    i32::from(date.year()) * 12 + i32::from(date.month()) - 1
+}
+
+fn months_per_period(cadence: Cadence) -> i32 {
+    match cadence {
+        Cadence::Weekly => 0,
         Cadence::Monthly => 1,
         Cadence::Quarterly => 3,
         Cadence::Yearly => 12,
-    };
-    let index = i32::from(due.year()) * 12 + i32::from(due.month()) - 1 + months;
+    }
+}
+
+fn advance_due(due: Date, cadence: Cadence, anchor_day: Option<i8>, count: i32) -> Result<Date> {
+    if cadence == Cadence::Weekly {
+        return time::add_days(due, i64::from(count) * 7);
+    }
+    let index = month_index(due) + months_per_period(cadence) * count;
     let year = i16::try_from(index / 12).map_err(|_| AppError::validation("nextDueDate"))?;
     let month = i8::try_from(index % 12 + 1).map_err(|_| AppError::validation("nextDueDate"))?;
     let first = Date::new(year, month, 1).map_err(|_| AppError::validation("nextDueDate"))?;
@@ -202,6 +219,7 @@ pub struct BillEdit {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MarkPaid {
     pub bill_id: String,
+    pub expected_revision: i64,
     /// The due date being paid: the bill's current `nextDueDate`.
     pub due_date: String,
     /// Client-generated id of the expense this payment records.
@@ -263,7 +281,12 @@ pub fn create_bill(connection: &mut Connection, new: NewBill, now_ms: i64) -> Re
             Err(AppError::new(ErrorCode::Conflict))
         };
     }
-    require_category(&transaction, new.category_id.as_deref(), Kind::Expense, false)?;
+    require_category(
+        &transaction,
+        new.category_id.as_deref(),
+        Kind::Expense,
+        false,
+    )?;
     transaction.execute(
         "INSERT INTO bills (id, name, kind, amount_minor, currency, cadence, next_due_date,
              category_id, url, notes, created_at, updated_at)
@@ -352,7 +375,11 @@ pub fn edit_bill(connection: &mut Connection, edit: BillEdit, now_ms: i64) -> Re
 }
 
 /// Archived bills keep their payments and transactions.
-pub fn archive_bill(connection: &mut Connection, change: ArchiveChange, now_ms: i64) -> Result<(Bill, bool)> {
+pub fn archive_bill(
+    connection: &mut Connection,
+    change: ArchiveChange,
+    now_ms: i64,
+) -> Result<(Bill, bool)> {
     uuid(&change.id, "id")?;
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let current = require_bill(&transaction, &change.id)?;
@@ -389,7 +416,11 @@ fn payment_for(connection: &Connection, bill: &str, due: &str) -> Result<Option<
 
 /// Pays the bill's current due date. Retry-safe: the same due date paid
 /// again returns the first payment, its transaction and the rolled date.
-pub fn mark_bill_paid(connection: &mut Connection, request: MarkPaid, now_ms: i64) -> Result<PaidResult> {
+pub fn mark_bill_paid(
+    connection: &mut Connection,
+    request: MarkPaid,
+    now_ms: i64,
+) -> Result<PaidResult> {
     uuid(&request.bill_id, "billId")?;
     uuid(&request.transaction_id, "transactionId")?;
     let due = local_date(&request.due_date, "dueDate")?;
@@ -407,10 +438,14 @@ pub fn mark_bill_paid(connection: &mut Connection, request: MarkPaid, now_ms: i6
         // A stale view: the bill moved on, was paused or was archived.
         return Err(AppError::new(ErrorCode::Conflict));
     }
-    crate::capture::bump_guard(bill.revision)?;
+    check_revision(bill.revision, request.expected_revision)?;
     let source_id = format!("{}:{due}", bill.id);
-    let description = line(&bill.name, super::MAX_DESCRIPTION_CHARS, "name")
-        .unwrap_or_else(|_| bill.name.chars().take(super::MAX_DESCRIPTION_CHARS).collect());
+    let description = line(&bill.name, super::MAX_DESCRIPTION_CHARS, "name").unwrap_or_else(|_| {
+        bill.name
+            .chars()
+            .take(super::MAX_DESCRIPTION_CHARS)
+            .collect()
+    });
     // A category archived since stays on the bill and on its payment.
     let (_, created) = money::insert_transaction(
         &transaction,
@@ -437,7 +472,14 @@ pub fn mark_bill_paid(connection: &mut Connection, request: MarkPaid, now_ms: i6
     transaction.execute(
         "INSERT INTO bill_payments (id, bill_id, due_date, paid_on, transaction_id, created_at)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-        params![payment_id, bill.id, due, paid_on, request.transaction_id, now_ms],
+        params![
+            payment_id,
+            bill.id,
+            due,
+            paid_on,
+            request.transaction_id,
+            now_ms
+        ],
     )?;
     let next = next_due(
         time::date(&due, "dueDate")?,
@@ -479,7 +521,8 @@ pub struct UpcomingBill {
 #[serde(rename_all = "camelCase")]
 pub struct CurrencyAmount {
     pub currency: String,
-    pub amount_minor: i64,
+    #[serde(serialize_with = "super::summary::minor_string")]
+    pub amount_minor: i128,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -503,8 +546,10 @@ pub fn upcoming(bills: &[Bill], today: Date, days: i64) -> Result<Upcoming> {
         .filter(|bill| bill.active && bill.archived_at.is_none())
     {
         let mut due = time::date(&bill.next_due_date, "nextDueDate")?;
-        let mut first = true;
-        while due <= end && items.len() < 10_000 {
+        for occurrence in 0..MAX_OCCURRENCES {
+            if due > end {
+                break;
+            }
             items.push(UpcomingBill {
                 bill_id: bill.id.clone(),
                 name: bill.name.clone(),
@@ -517,13 +562,31 @@ pub fn upcoming(bills: &[Bill], today: Date, days: i64) -> Result<Upcoming> {
                     .map_err(|_| AppError::validation("today"))?
                     .get_days()
                     .into(),
-                payable: first,
+                payable: occurrence == 0,
             });
-            first = false;
-            if items.iter().filter(|item| item.bill_id == bill.id).count() >= MAX_OCCURRENCES {
+            if occurrence + 1 == MAX_OCCURRENCES {
                 break;
             }
-            due = next_due(due, bill.cadence, bill.anchor_day)?;
+            if due < today {
+                // Keep the actual overdue bill and project only future occurrences.
+                let periods = if bill.cadence == Cadence::Weekly {
+                    today
+                        .since(due)
+                        .map_err(|_| AppError::validation("today"))?
+                        .get_days()
+                        / 7
+                } else {
+                    (month_index(today) - month_index(due)) / months_per_period(bill.cadence)
+                };
+                let projected = advance_due(due, bill.cadence, bill.anchor_day, periods)?;
+                due = if projected < today {
+                    advance_due(due, bill.cadence, bill.anchor_day, periods + 1)?
+                } else {
+                    projected
+                };
+            } else {
+                due = next_due(due, bill.cadence, bill.anchor_day)?;
+            }
         }
     }
     items.sort_by(|a, b| {
@@ -544,7 +607,7 @@ pub fn upcoming(bills: &[Bill], today: Date, days: i64) -> Result<Upcoming> {
             .into_iter()
             .map(|(currency, sum)| CurrencyAmount {
                 currency,
-                amount_minor: i64::try_from(sum).unwrap_or(i64::MAX),
+                amount_minor: sum,
             })
             .collect(),
     })
