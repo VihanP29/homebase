@@ -61,7 +61,7 @@ export const taskClient = {
 
 /** Matches the Rust `emit_changed` scopes. Events reach every Homebase window. */
 /** M2: `schedule` (lead), `calendar` (E), `planner` (F), `reminders` (G). */
-export type ChangeScope = 'settings' | 'tasks' | 'capture' | 'layout' | 'search' | 'schedule' | 'calendar' | 'planner' | 'reminders' | 'projects' | 'boards' | 'resources' | 'learning' | 'explore' | 'recommendations' | 'journal' | 'timeline' | 'reviews' | 'goals'
+export type ChangeScope = 'settings' | 'tasks' | 'capture' | 'layout' | 'search' | 'schedule' | 'calendar' | 'planner' | 'reminders' | 'projects' | 'boards' | 'resources' | 'learning' | 'explore' | 'recommendations' | 'journal' | 'timeline' | 'reviews' | 'goals' | 'finance' | 'shopping' | 'weather' | 'utilities'
 
 export async function listenForChange(scope: ChangeScope, callback: () => void): Promise<() => void> {
   if (!isTauri()) return () => {}

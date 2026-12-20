@@ -45,6 +45,8 @@ pub const NAVIGATION_KEYS: &[&str] = &[
     "timeline",
     "weekly-reset",
     "goals",
+    "finances",
+    "shopping",
     "notes",
     "settings",
 ];

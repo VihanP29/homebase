@@ -33,6 +33,8 @@ tauri-plugin-global-shortcut = { version = "2", optional = true }
 tauri-plugin-notification = { version = "2", optional = true }
 # Bundled IANA database: identical time-zone rules in tests and on every Mac.
 jiff = { version = "1.1", default-features = false, features = ["std", "serde", "tzdb-bundle-always"] }
+# M6 weather (user-approved 2026-12-19): Open-Meteo, opt-in. The system TLS stack (Security.framework on macOS), no bundled crypto.
+ureq = { version = "3", default-features = false, features = ["native-tls", "json"] }
 
 [[bin]]
 name = "homebase"

@@ -24,6 +24,9 @@ export const entityRoutes: Readonly<Record<string, { route: RouteId; label: stri
   goal: { route: 'goals', label: 'Goal' },
   habit: { route: 'goals', label: 'Habit', param: id => `habit/${id}` },
   weekly_review: { route: 'weekly-reset', label: 'Weekly Reset' },
+  transaction: { route: 'finances', label: 'Transaction', param: id => `transaction/${id}` },
+  bill: { route: 'finances', label: 'Bill', param: id => `bill/${id}` },
+  shopping_item: { route: 'shopping', label: 'Shopping', param: id => `item/${id}` },
 }
 
 export type PaletteCommand =

@@ -288,6 +288,10 @@ fn main() {
             commands::timeline::setup(app)?;
             commands::reviews::setup(app)?;
             commands::goals::setup(app)?;
+            commands::finance::setup(app)?;
+            commands::shopping::setup(app)?;
+            commands::weather::setup(app)?;
+            commands::utilities::setup(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -577,6 +581,10 @@ fn main() {
             commands::goals::log_habit_day,
             commands::goals::unlog_habit_day,
             commands::goals::get_habit_history,
+            // M6 Agent S (finance)
+            // M6 Agent T (shopping)
+            // M6 Agent U (weather)
+            // M6 Agent V (utilities)
         ])
         .build(tauri::generate_context!())
         .expect("start Homebase");

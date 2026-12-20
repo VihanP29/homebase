@@ -362,6 +362,51 @@ pub fn validate_m5_schema(connection: &Connection) -> Result<()> {
     crate::search::validate_triggers(connection, M5_SEARCH_TRIGGERS)
 }
 
+/// Search triggers added by migration 027 (M6 core).
+pub const M6_SEARCH_TRIGGERS: &[&str] = &[
+    "search_transactions_after_insert",
+    "search_transactions_after_update",
+    "search_transactions_after_delete",
+    "search_bills_after_insert",
+    "search_bills_after_update",
+    "search_bills_after_delete",
+    "search_shopping_items_after_insert",
+    "search_shopping_items_after_update",
+    "search_shopping_items_after_delete",
+];
+
+/// M6 core rows (ADR-055), checked from version 27 on.
+pub fn validate_m6_schema(connection: &Connection) -> Result<()> {
+    connection.prepare(
+        "SELECT id, default_currency, hide_amounts_on_home, updated_at, revision
+         FROM finance_settings LIMIT 0",
+    )?;
+    connection.prepare(
+        "SELECT id, name, kind, color, sort_order, created_at, updated_at, archived_at, revision
+         FROM finance_categories LIMIT 0",
+    )?;
+    connection.prepare(
+        "SELECT id, kind, amount_minor, currency, local_date, category_id, description, notes,
+                source, source_id, import_fingerprint, created_at, updated_at, archived_at, revision
+         FROM transactions LIMIT 0",
+    )?;
+    connection.prepare(
+        "SELECT id, month, category_id, amount_minor, currency, created_at, updated_at, revision
+         FROM budgets LIMIT 0",
+    )?;
+    connection.prepare(
+        "SELECT id, name, kind, amount_minor, currency, cadence, next_due_date, category_id, url,
+                notes, active, created_at, updated_at, archived_at, revision FROM bills LIMIT 0",
+    )?;
+    connection.prepare(
+        "SELECT id, collection, name, quantity, unit, estimated_price_minor, currency, url,
+                category, priority, store, status, notes, purchased_at, purchased_date,
+                expense_transaction_id, sort_order, created_at, updated_at, archived_at, revision
+         FROM shopping_items LIMIT 0",
+    )?;
+    crate::search::validate_triggers(connection, M6_SEARCH_TRIGGERS)
+}
+
 /// Search triggers added by migration 013 (checked from version 13 on).
 pub const SEARCH_TRIGGERS: &[&str] = &[
     "search_projects_after_insert",

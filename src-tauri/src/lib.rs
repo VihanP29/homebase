@@ -9,6 +9,7 @@ pub mod journal;
 pub mod layout;
 pub mod learning;
 pub mod library;
+pub mod money;
 pub mod planner;
 pub mod projects;
 pub mod recommend;

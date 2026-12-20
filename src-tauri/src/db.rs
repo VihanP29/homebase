@@ -35,8 +35,13 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/024_timeline.sql"),
     include_str!("../migrations/025_reviews.sql"),
     include_str!("../migrations/026_goals.sql"),
+    include_str!("../migrations/027_m6_core.sql"),
+    include_str!("../migrations/028_finance.sql"),
+    include_str!("../migrations/029_shopping.sql"),
+    include_str!("../migrations/030_weather.sql"),
+    include_str!("../migrations/031_utilities.sql"),
 ];
-pub const SCHEMA_VERSION: u32 = 26;
+pub const SCHEMA_VERSION: u32 = 31;
 pub const DATABASE_NAME: &str = "homebase.sqlite3";
 const APPLICATION_ID: i64 = 0x484F4D45;
 
@@ -242,6 +247,11 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     if expected_version >= 26 {
         crate::goals::validate_schema(connection)?;
     }
+    if expected_version >= 27 {
+        crate::workspace::validate_m6_schema(connection)?;
+    }
+    // M6 owners add their checks here, in version order: 28 finance (S),
+    // 29 shopping (T), 30 weather (U), 31 utilities (V).
     validate_integrity(connection)
 }
 

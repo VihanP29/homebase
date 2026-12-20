@@ -11,6 +11,8 @@ import { useEffect, useState } from 'react'
  * `#free-time` the Free-Time Mode chooser.
  * M5: `#journal/<entryId>` (or `#journal/day/<YYYY-MM-DD>`), `#timeline`, `#weekly-reset/<reviewId>`,
  * `#goals/<goalId>` and `#goals/habit/<habitId>`.
+ * M6: `#finances` (`#finances/<tab>`, `#finances/transaction/<id>`, `#finances/bill/<id>`) and
+ * `#shopping` (`#shopping/<collection>`, `#shopping/item/<id>`).
  */
 export const routes = [
   { id: 'home', label: 'Home', glyph: '⌂' },
@@ -28,6 +30,8 @@ export const routes = [
   { id: 'timeline', label: 'Timeline', glyph: '⋮' },
   { id: 'weekly-reset', label: 'Weekly Reset', glyph: '↻' },
   { id: 'goals', label: 'Goals', glyph: '◉' },
+  { id: 'finances', label: 'Finances', glyph: '¤' },
+  { id: 'shopping', label: 'Shopping', glyph: '⊞' },
   { id: 'notes', label: 'Notes', glyph: '✎' },
   { id: 'settings', label: 'Settings', glyph: '⚙' },
 ] as const

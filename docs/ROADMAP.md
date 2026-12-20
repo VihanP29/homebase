@@ -101,7 +101,7 @@ Depends on meaningful events from earlier milestones; M4 rediscovery. Weekly fin
 
 Gate: earlier permitted events appear in timeline; no private journal text leaks; complete weekly review and see stable historical snapshot after later changes; skip sections; pause habit without losing history.
 
-Status 2026-12-19: all slices built and merged; `tests/m5_gate.rs` passes. Boxes stay unticked until desktop verification and user approval. Follow-up: rediscovery does not offer journal entries yet (consent flag stored).
+Status 2026-12-19: all slices built and merged; `tests/m5_gate.rs` passes. User directed M6 to begin; recorded as accepted with follow-ups (desktop checks 5.1–5.31 not yet run). Boxes stay unticked until desktop verification. Follow-up: rediscovery does not offer journal entries yet (consent flag stored).
 
 ## M6 — Everyday life and utility widgets
 
