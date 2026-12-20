@@ -194,8 +194,8 @@ pub struct PersonalSection {
     pub saved_explore: Listed<ExploreLine>,
     pub reminders: Listed<ReminderLine>,
     pub upcoming_events: Listed<EventLine>,
-    /// Shopping needs arrive with the M6 shopping module.
-    pub shopping_available: bool,
+    // Pre-M6 snapshots contain no shopping list.
+    pub shopping: Option<Listed<ShoppingLine>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -232,9 +232,49 @@ pub struct InboxSection {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FinancesSection {
-    /// False until the M6 finances module exists.
     pub available: bool,
-    pub arrives_in: String,
+    #[serde(default)]
+    pub spending: Vec<SpendingLine>,
+    #[serde(default)]
+    pub budgets: Vec<BudgetLine>,
+    pub bills: Option<Listed<BillLine>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShoppingLine {
+    pub id: String,
+    pub name: String,
+    pub quantity: i64,
+    pub unit: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SpendingLine {
+    pub currency: String,
+    // Aggregate minor units can exceed JS's safe integer range.
+    pub amount_minor: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BudgetLine {
+    pub month: String,
+    pub category: Option<String>,
+    pub currency: String,
+    pub amount_minor: i64,
+    pub remaining_minor: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BillLine {
+    pub id: String,
+    pub name: String,
+    pub due: String,
+    pub currency: String,
+    pub amount_minor: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -579,7 +619,75 @@ fn personal(
         saved_explore: Listed::of(saved),
         reminders: Listed::of(reminders),
         upcoming_events: Listed::of(events),
-        shopping_available: false,
+        shopping: Some(Listed::of(
+            connection
+                .prepare(
+                    "SELECT id, name, quantity, unit FROM shopping_items
+             WHERE status='needed' AND archived_at IS NULL
+             ORDER BY priority IS NULL, priority, collection, sort_order, id",
+                )?
+                .query_map([], |row| {
+                    Ok(ShoppingLine {
+                        id: row.get(0)?,
+                        name: row.get(1)?,
+                        quantity: row.get(2)?,
+                        unit: row.get(3)?,
+                    })
+                })?
+                .collect::<rusqlite::Result<Vec<_>>>()?,
+        )),
+    })
+}
+
+fn finances(connection: &Connection, range: &Range) -> Result<FinancesSection> {
+    // Use the same exact totals and full-month balances as Finances, including
+    // both months when a Monday–Sunday period crosses a month boundary.
+    let summary = crate::finance::summary(connection, &range.week_start, &range.week_end)?;
+    let spending = summary
+        .totals
+        .into_iter()
+        .map(|total| SpendingLine {
+            currency: total.currency,
+            amount_minor: total.spending_minor.to_string(),
+        })
+        .collect();
+    let mut category_name =
+        connection.prepare_cached("SELECT name FROM finance_categories WHERE id=?1")?;
+    let mut budgets = Vec::new();
+    for budget in summary.budgets {
+        let category = budget
+            .category_id
+            .map(|id| category_name.query_row([id], |row| row.get(0)))
+            .transpose()?;
+        budgets.push(BudgetLine {
+            month: budget.month,
+            category,
+            currency: budget.currency,
+            amount_minor: budget.amount_minor,
+            remaining_minor: budget.remaining_minor.to_string(),
+        });
+    }
+    let bills = connection
+        .prepare(
+            "SELECT id, name, next_due_date, currency, amount_minor FROM bills
+         WHERE active = 1 AND archived_at IS NULL AND next_due_date < ?1
+         ORDER BY next_due_date, id",
+        )?
+        .query_map([&range.upcoming_end], |row| {
+            Ok(BillLine {
+                id: row.get(0)?,
+                name: row.get(1)?,
+                due: row.get(2)?,
+                currency: row.get(3)?,
+                amount_minor: row.get(4)?,
+            })
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(FinancesSection {
+        available: true,
+        spending,
+        budgets,
+        bills: Some(Listed::of(bills)),
     })
 }
 
@@ -794,10 +902,9 @@ pub fn compute(
         inbox: on(Section::Inbox)
             .then(|| inbox(connection, now_ms))
             .transpose()?,
-        finances: on(Section::Finances).then(|| FinancesSection {
-            available: false,
-            arrives_in: "M6".into(),
-        }),
+        finances: on(Section::Finances)
+            .then(|| finances(connection, &range))
+            .transpose()?,
         suggested_highlights: Vec::new(),
     };
     week.suggested_highlights = suggestions(&week);

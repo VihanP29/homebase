@@ -18,6 +18,11 @@ enum Wake {
 }
 struct Scheduler(SyncSender<Wake>);
 
+pub(super) fn settings_changed(window: &WebviewWindow) {
+    // A full queue already guarantees a settings recheck.
+    let _ = window.state::<Scheduler>().0.try_send(Wake::Settings);
+}
+
 pub fn setup(app: &mut tauri::App) -> std::result::Result<(), Box<dyn std::error::Error>> {
     let (sender, receiver) = mpsc::sync_channel(2);
     app.manage(Scheduler(sender));
@@ -111,8 +116,7 @@ pub async fn update_weather_settings(
         .await?;
     if changed {
         emit_changed(&window, "weather");
-        // A full queue already guarantees a settings recheck.
-        let _ = window.state::<Scheduler>().0.try_send(Wake::Settings);
+        settings_changed(&window);
     }
     Ok(saved)
 }

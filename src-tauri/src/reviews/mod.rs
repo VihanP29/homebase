@@ -11,7 +11,7 @@
 //!   user explicitly includes it, and never in activity metadata, search or
 //!   widgets. It can be saved as a private `weekly` journal entry.
 //! - Skipped sections are omitted from the live data and from the snapshot.
-//!   Finances and shopping arrive in M6 and are shown as such.
+//!   Older snapshots remain readable without retroactively adding financial data.
 
 pub mod daily;
 #[cfg(test)]

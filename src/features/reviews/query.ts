@@ -124,7 +124,7 @@ export function useUpdateReviewSettings() {
 /** Scopes whose data appears in a draft's live sections. */
 export const reviewScopes = [
   'reviews', 'tasks', 'projects', 'learning', 'capture', 'explore', 'calendar', 'reminders', 'recommendations',
-  'journal', 'planner',
+  'journal', 'planner', 'shopping', 'finance',
 ] as const satisfies readonly ChangeScope[]
 
 /**

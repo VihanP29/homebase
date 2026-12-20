@@ -9,7 +9,7 @@ import { boundedQuery, defaultLimit, hasTerms, searchClient, type SearchResult }
 export const searchKey = ['search'] as const
 export const searchDebounceMs = 120
 /** Scopes whose commits can change indexed content. */
-export const searchScopes: readonly ChangeScope[] = ['tasks', 'capture', 'search']
+export const searchScopes: readonly ChangeScope[] = ['tasks', 'capture', 'search', 'finance', 'shopping']
 
 export function searchReadOptions(text: string) {
   const query = boundedQuery(text)

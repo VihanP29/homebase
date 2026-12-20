@@ -37,7 +37,7 @@ describe('weekly reset surfaces render', () => {
     for (const text of ['Weekly Reset', 'Jan 11 – Jan 17', 'Draft', 'Tasks completed', 'Projects worked on',
       'Learning sessions', '1.5 h', 'Journal entries', 'Highlights', 'Kept up with gym', 'Next week priorities',
       'Write design doc', '+ Add', 'Responsibilities', 'Projects', 'Learning', 'Personal life', 'Inbox',
-      'Finances arrive in M6', 'Shopping lists arrive in M6', 'Private capture', 'Plan Jan 18', 'Archive',
+      'Weekly spending', 'Monthly budgets', 'Studio rental', 'Shopping needs', 'Pears', 'Private capture', 'Plan Jan 18', 'Archive',
       'Skip', 'Reflection', 'Private', 'Save Review', 'Save to Journal']) {
       expect(html, text).toContain(text)
     }
@@ -63,7 +63,7 @@ describe('weekly reset surfaces render', () => {
     const html = render(<ReviewScreen view={skipped} thisYear={2027} />)
     expect(html).toContain('Skipped this week.')
     expect(html).toContain('Include')
-    expect(html).not.toContain('Finances arrive in M6')
+    expect(html).not.toContain('Studio rental')
   })
 
   it('offers to start a week and shows loading, history and empty states', () => {

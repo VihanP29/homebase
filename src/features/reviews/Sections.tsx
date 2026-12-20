@@ -3,6 +3,7 @@
 // capture or an Explore item) and lets the user skip or include sections; a
 // completed review shows its frozen snapshot read-only.
 import type { ReactNode } from 'react'
+import { financeMoney } from '../finance/format'
 import { href } from '../../app/routes'
 import { Button, Card } from '../../components/ui'
 import type { Listed, Review, Section, TaskLine, WeekData } from './contracts'
@@ -114,8 +115,11 @@ function Body({ section, week, review, actions }: { section: Section; week: Week
         <Group title="Upcoming appointments" list={data.upcomingEvents} empty="No events in the next seven days."
           render={line => <li key={`${line.eventId}:${line.startDate}`}>{line.title}
             <span className="muted"> · {shortDate(line.startDate)}{line.startTime && !line.allDay ? ` ${line.startTime}` : ''}</span></li>} />
-        <div className="reset-group"><h3>Shopping needs</h3>
-          <p className="muted small">Shopping lists arrive in M6.</p></div>
+        {data.shopping && <Group title="Shopping needs" list={data.shopping} empty="Nothing on the list."
+          render={item => <li key={item.id} className="reset-row">
+            <a className="reset-row-title" href={href('shopping', 'item/' + item.id)}>{item.name}</a>
+            <span>{item.quantity} {item.unit}</span>
+          </li>} />}
       </>
     }
     case 'inbox': {
@@ -132,11 +136,24 @@ function Body({ section, week, review, actions }: { section: Section; week: Week
             {line.why && <span className="muted"> · {line.why}</span>}</li>} />
       </>
     }
-    case 'finances':
-      return <div className="reset-group">
-        <h3>Weekly spending, bills and budget</h3>
-        <p className="muted small">Finances arrive in {week.finances!.arrivesIn}. This section has nothing to review yet.</p>
-      </div>
+    case 'finances': {
+      const data = week.finances!
+      if (!data.available) return <p className="muted">This review predates finance tracking.</p>
+      return <>
+        <Group title="Weekly spending" list={data.spending} empty="No expenses recorded this week."
+          render={s => <li key={s.currency}>{financeMoney(s.amountMinor, s.currency)}</li>} />
+        <Group title="Monthly budgets" list={data.budgets} empty="No budget set for this period."
+          render={b => <li key={[b.month, b.currency, b.category].join('/')}>
+            {b.month} · {b.category ?? 'All expenses'} · {financeMoney(b.remainingMinor, b.currency)} left of {financeMoney(b.amountMinor, b.currency)}
+          </li>} />
+        {data.bills && <Group title="Bills due or overdue" list={data.bills} empty="No bills due in the next seven days."
+          render={bill => <li key={bill.id} className="reset-row">
+            <a className="reset-row-title" href={href('finances', 'bill/' + bill.id)}>{bill.name}</a>
+            <span>{shortDate(bill.due)} · {financeMoney(bill.amountMinor, bill.currency)}</span>
+          </li>} />}
+        <a href={href('finances', 'budgets')}>Open budgets</a>
+      </>
+    }
   }
 }
 

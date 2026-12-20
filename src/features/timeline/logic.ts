@@ -96,6 +96,7 @@ export function summaryLines(counts: GroupCount[]): string[] {
 
 const targetRoutes: Readonly<Record<string, { route: RouteId; param?: (id: string) => string }>> = {
   ...entityRoutes,
+  savings_goal: { route: 'finances', param: () => 'savings' },
   planner_day: { route: 'planner' },
 }
 

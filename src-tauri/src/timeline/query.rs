@@ -190,6 +190,17 @@ struct Resolved {
 /// project id, topic id, area id, target type and target id for the ids in
 /// the JSON array `?1`. Only user text that is not private is selected.
 const RESOLVERS: &[(&str, &str)] = &[
+    // Labels stay generic even in exports and Home activity previews.
+    (
+        "savings_goal",
+        "SELECT id, 'Savings goal', archived_at IS NOT NULL, 0, NULL, NULL, NULL, 'savings_goal', id
+         FROM savings_goals WHERE id IN (SELECT value FROM json_each(?1))",
+    ),
+    (
+        "shopping_item",
+        "SELECT id, 'Shopping item', archived_at IS NOT NULL, 0, NULL, NULL, NULL, 'shopping_item', id
+         FROM shopping_items WHERE id IN (SELECT value FROM json_each(?1))",
+    ),
     (
         "task",
         "SELECT t.id, t.title, t.archived_at IS NOT NULL, 0, t.project_id, NULL, l.area_id, 'task', t.id

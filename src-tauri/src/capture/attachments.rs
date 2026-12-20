@@ -317,7 +317,8 @@ pub fn cleanup_orphans(
                -- M4 (ADR-045): Explore item images.
                AND NOT EXISTS (SELECT 1 FROM explore_items e WHERE e.image_attachment_id = a.id)
                -- M5 (Agent O): journal entry attachments.
-               AND NOT EXISTS (SELECT 1 FROM journal_entry_attachments j WHERE j.attachment_id = a.id)",
+               AND NOT EXISTS (SELECT 1 FROM journal_entry_attachments j WHERE j.attachment_id = a.id)
+               AND NOT EXISTS (SELECT 1 FROM utility_photos p WHERE p.attachment_id = a.id)",
         )?;
         let rows = statement
             .query_map([cutoff], |row| {
@@ -578,8 +579,21 @@ mod tests {
             params![id(), image, old],
         )
         .unwrap();
+        let photo = id();
+        store(
+            &mut db,
+            &photo,
+            "home.png",
+            b"\x89PNG\r\n\x1a\nsynthetic",
+            old,
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO utility_photos (id,attachment_id,sort_order,created_at,updated_at) VALUES (?1,?2,0,?3,?3)",
+            params![id(), photo, old],
+        ).unwrap();
         let report = cleanup_orphans(&mut db, now, ORPHAN_SAFETY_MS).unwrap();
         assert_eq!(report.removed_rows, 0);
-        assert_eq!(managed_files(&db).unwrap().len(), 4);
+        assert_eq!(managed_files(&db).unwrap().len(), 5);
     }
 }

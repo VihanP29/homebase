@@ -471,6 +471,11 @@ pub fn set_archived(
         let state = match (request.archived, &current.conversion) {
             (true, _) => "archived",
             (false, Some(_)) => "converted",
+            // Shopping provenance lives outside the task/note conversion row.
+            (false, None) if transaction.query_row(
+                "SELECT EXISTS(SELECT 1 FROM shopping_inbox_conversions WHERE inbox_item_id=?1)",
+                [&item.id], |row| row.get::<_, bool>(0),
+            )? => "converted",
             (false, None) => "inbox",
         };
         transaction.execute(

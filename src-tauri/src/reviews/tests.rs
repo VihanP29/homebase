@@ -316,7 +316,7 @@ fn live_sections_gather_every_module_without_private_text() {
     let personal = week.personal.as_ref().unwrap();
     assert_eq!(personal.saved_explore.items[0].id, fx.explore);
     assert_eq!(personal.reminders.items[0].title, "Call the dentist");
-    assert!(!personal.shopping_available);
+    assert_eq!(personal.shopping.as_ref().unwrap().total, 0);
 
     let inbox = week.inbox.as_ref().unwrap();
     assert_eq!(inbox.open.total, 2);
@@ -331,10 +331,8 @@ fn live_sections_gather_every_module_without_private_text() {
     assert!(inbox.open.items.iter().any(|item| item.id == fx.capture));
 
     let finances = week.finances.as_ref().unwrap();
-    assert_eq!(
-        (finances.available, finances.arrives_in.as_str()),
-        (false, "M6")
-    );
+    assert!(finances.available && finances.budgets.is_empty() && finances.spending.is_empty());
+    assert_eq!(finances.bills.as_ref().unwrap().total, 0);
     assert!(week
         .suggested_highlights
         .iter()
@@ -1087,4 +1085,20 @@ fn wire_shapes_match_the_shared_fixture() {
     .unwrap();
     assert_eq!(keys(&daily), keys(&fixtures["daily"]));
     assert_eq!(keys(&daily["focus"]), keys(&fixtures["daily"]["focus"]));
+}
+
+#[test]
+fn m5_snapshots_do_not_gain_financial_or_shopping_history() {
+    let mut old =
+        serde_json::from_str::<Value>(include_str!("../../../contracts/fixtures/reviews.json"))
+            .unwrap()["completed"]["snapshot"]
+            .clone();
+    let week = &mut old["week"];
+    week["finances"] = json!({"available":false,"arrivesIn":"M6"});
+    let personal = week["personal"].as_object_mut().unwrap();
+    personal.remove("shopping");
+    personal.insert("shoppingAvailable".into(), json!(false));
+    let frozen: Snapshot = serde_json::from_value(old).unwrap();
+    assert!(!frozen.week.finances.unwrap().available);
+    assert!(frozen.week.personal.unwrap().shopping.is_none());
 }

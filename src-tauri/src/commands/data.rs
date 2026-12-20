@@ -93,6 +93,7 @@ pub async fn restore_backup(
             restored
         })
         .await;
+    super::weather::settings_changed(&window);
     for scope in ALL_SCOPES {
         emit_changed(&window, scope);
     }

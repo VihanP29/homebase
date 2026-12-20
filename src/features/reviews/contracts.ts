@@ -44,12 +44,18 @@ export type ReminderLine = { id: string; title: string; dueAt: number }
 export type EventLine = { eventId: string; title: string; startDate: string; startTime: string | null; allDay: boolean }
 export type PersonalSection = {
   savedExplore: Listed<ExploreLine>; reminders: Listed<ReminderLine>; upcomingEvents: Listed<EventLine>
-  shoppingAvailable: boolean
+  shopping: Listed<ShoppingLine> | null
 }
 export type CaptureLine = { id: string; title: string; private: boolean; capturedAt: number; forgotten: boolean; revision: number }
 export type CandidateLine = { entityType: string; entityId: string; title: string; why: string; revision: number }
 export type InboxSection = { open: Listed<CaptureLine>; rediscover: CandidateLine[] }
-export type FinancesSection = { available: boolean; arrivesIn: string }
+type ShoppingLine = { id: string; name: string; quantity: number; unit: string }
+type SpendingLine = { currency: string; amountMinor: string }
+type BudgetLine = { month: string; category: string | null; currency: string; amountMinor: number; remainingMinor: string }
+type BillLine = { id: string; name: string; due: string; currency: string; amountMinor: number }
+export type FinancesSection = {
+  available: boolean; spending: SpendingLine[]; budgets: BudgetLine[]; bills: Listed<BillLine> | null
+}
 export type SuggestedHighlight = { key: string; text: string }
 export type WeekData = {
   weekStart: string; weekEnd: string; referenceDate: string; stats: Stats
@@ -175,8 +181,9 @@ const isExploreLine = shape<ExploreLine>(4, value => isId(value.id) && isText(va
 const isReminder = shape<ReminderLine>(3, value => isId(value.id) && isText(value.title) && isInstant(value.dueAt))
 const isEvent = shape<EventLine>(5, value => isId(value.eventId) && isString(value.title)
   && isLocalDate(value.startDate) && nullable(isString)(value.startTime) && isBool(value.allDay))
+const isShopping = shape<ShoppingLine>(4, v => isId(v.id) && isText(v.name) && isCount(v.quantity) && isString(v.unit))
 const isPersonal = shape<PersonalSection>(4, value => listed(isExploreLine)(value.savedExplore)
-  && listed(isReminder)(value.reminders) && listed(isEvent)(value.upcomingEvents) && isBool(value.shoppingAvailable))
+  && listed(isReminder)(value.reminders) && listed(isEvent)(value.upcomingEvents) && nullable(listed(isShopping))(value.shopping))
 const isCapture = shape<CaptureLine>(6, value => isId(value.id) && isText(value.title) && isBool(value.private)
   && isInstant(value.capturedAt) && isBool(value.forgotten) && isRevision(value.revision)
   // A private capture never carries its text.
@@ -185,7 +192,15 @@ const isCandidateLine = shape<CandidateLine>(5, value => isString(value.entityTy
   && isString(value.title) && isString(value.why) && isRevision(value.revision))
 const isInbox = shape<InboxSection>(2, value => listed(isCapture)(value.open)
   && arrayOf(isCandidateLine)(value.rediscover))
-const isFinances = shape<FinancesSection>(2, value => isBool(value.available) && isString(value.arrivesIn))
+const currency = (v: unknown) => isString(v) && /^[A-Z]{3}$/.test(v)
+const minor = (v: unknown) => isString(v) && /^-?[0-9]+$/.test(v)
+const isSpending = shape<SpendingLine>(2, v => currency(v.currency) && minor(v.amountMinor))
+const isBudget = shape<BudgetLine>(5, v => isText(v.month) && nullable(isText)(v.category)
+  && currency(v.currency) && isCount(v.amountMinor) && minor(v.remainingMinor))
+const isBill = shape<BillLine>(5, v => isId(v.id) && isText(v.name) && isLocalDate(v.due)
+  && currency(v.currency) && isCount(v.amountMinor))
+const isFinances = shape<FinancesSection>(4, v => isBool(v.available) && arrayOf(isSpending)(v.spending)
+  && arrayOf(isBudget)(v.budgets) && nullable(listed(isBill))(v.bills))
 const isSuggested = shape<SuggestedHighlight>(2, value => isText(value.key) && isText(value.text))
 
 export const isWeekData = shape<WeekData>(11, value => isLocalDate(value.weekStart) && isLocalDate(value.weekEnd)

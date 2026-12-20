@@ -40,8 +40,9 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/029_shopping.sql"),
     include_str!("../migrations/030_weather.sql"),
     include_str!("../migrations/031_utilities.sql"),
+    include_str!("../migrations/032_m6_finalize.sql"),
 ];
-pub const SCHEMA_VERSION: u32 = 31;
+pub const SCHEMA_VERSION: u32 = 32;
 pub const DATABASE_NAME: &str = "homebase.sqlite3";
 const APPLICATION_ID: i64 = 0x484F4D45;
 
@@ -250,18 +251,17 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     if expected_version >= 27 {
         crate::workspace::validate_m6_schema(connection)?;
     }
-    // M6 owners add their checks here, in version order: 28 finance (S),
-    // 29 shopping (T), 30 weather (U), 31 utilities (V).
-    if expected_version >= 28 {
+    // ADR-056: before finalization, a checkpoint may have empty slots.
+    if expected_version >= 28 && (expected_version >= 32 || slot_present(connection, 28)?) {
         crate::finance::validate_schema(connection)?;
     }
-    if expected_version >= 29 {
+    if expected_version >= 29 && (expected_version >= 32 || slot_present(connection, 29)?) {
         crate::shopping::validate_schema(connection)?;
     }
-    if expected_version >= 30 {
+    if expected_version >= 30 && (expected_version >= 32 || slot_present(connection, 30)?) {
         crate::weather::validate_schema(connection)?;
     }
-    if expected_version >= 31 {
+    if expected_version >= 31 && (expected_version >= 32 || slot_present(connection, 31)?) {
         crate::utilities::validate_schema(connection)?;
     }
     validate_integrity(connection)
@@ -277,6 +277,35 @@ pub(crate) fn validate_integrity(connection: &Connection) -> Result<()> {
     Ok(())
 }
 
+// Each checkpoint applied either a whole additive slice or SELECT 1. Even
+// one table means the slice is present and must pass its full schema guard.
+fn slot_present(connection: &Connection, slot: u32) -> Result<bool> {
+    let names: &[&str] = match slot {
+        28 => &[
+            "finance_state",
+            "bill_anchors",
+            "bill_payments",
+            "savings_goals",
+            "savings_contributions",
+            "purchase_plans",
+            "finance_import_batches",
+            "finance_import_rows",
+        ],
+        29 => &[
+            "shopping_purchases",
+            "shopping_rediscovery",
+            "shopping_inbox_conversions",
+        ],
+        30 => &["weather_settings", "weather_cache"],
+        31 => &["countdowns", "utility_photos", "quick_links"],
+        _ => return Err(AppError::new(ErrorCode::Unexpected)),
+    };
+    Ok(connection.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name IN (SELECT value FROM json_each(?1)))",
+        [serde_json::to_string(names)?], |row| row.get(0),
+    )?)
+}
+
 pub(crate) fn apply_migrations(connection: &mut Connection, from: u32) -> Result<()> {
     migrate(connection, from, MIGRATIONS)
 }
@@ -284,6 +313,15 @@ pub(crate) fn apply_migrations(connection: &mut Connection, from: u32) -> Result
 fn migrate(connection: &mut Connection, from: u32, scripts: &[&str]) -> Result<()> {
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let target = u32::try_from(scripts.len()).map_err(|_| AppError::new(ErrorCode::Unexpected))?;
+    // Finalize placeholders in the same transaction as the ordinary
+    // migration chain. Applies equally to opening and staged backup restore.
+    if target >= 32 && (28..=31).contains(&from) {
+        for slot in 28..=from {
+            if !slot_present(&transaction, slot)? {
+                transaction.execute_batch(scripts[slot as usize - 1])?;
+            }
+        }
+    }
     for script in scripts.iter().skip(from as usize) {
         transaction.execute_batch(script)?;
     }
@@ -297,6 +335,56 @@ fn migrate(connection: &mut Connection, from: u32, scripts: &[&str]) -> Result<(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn m6_placeholder_checkpoints_upgrade_and_restore_without_resetting_data() {
+        for weather_present in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let profile = Profile::lock(dir.path()).unwrap();
+            let mut db = open_connection(&profile.database_path(), OpenFlags::default()).unwrap();
+            let mut checkpoint = MIGRATIONS[..31].to_vec();
+            checkpoint[27..].fill("SELECT 1;");
+            if weather_present {
+                checkpoint[29] = MIGRATIONS[29];
+            }
+            migrate(&mut db, 0, &checkpoint).unwrap();
+            db.execute("UPDATE finance_settings SET default_currency='JPY'", [])
+                .unwrap();
+            if weather_present {
+                db.execute("UPDATE weather_settings SET units='imperial'", [])
+                    .unwrap();
+            }
+            let backup = recovery::create_backup(&db, profile.root()).unwrap();
+            drop(db);
+            let upgraded = profile.open().unwrap();
+            assert_eq!(schema_version(&upgraded).unwrap(), SCHEMA_VERSION);
+            upgraded
+                .execute("UPDATE finance_settings SET default_currency='EUR'", [])
+                .unwrap();
+            recovery::restore_backup(&profile, upgraded, &backup.id).unwrap();
+            let restored = profile.open().unwrap();
+            validate_profile(&restored, SCHEMA_VERSION).unwrap();
+            assert_eq!(
+                crate::finance::read_settings(&restored)
+                    .unwrap()
+                    .default_currency,
+                "JPY"
+            );
+            assert_eq!(
+                crate::weather::settings(&restored).unwrap().units
+                    == crate::weather::Units::Imperial,
+                weather_present
+            );
+        }
+    }
+
+    #[test]
+    fn incomplete_m6_slice_is_not_an_empty_checkpoint_slot() {
+        let mut db = Connection::open_in_memory().unwrap();
+        migrate(&mut db, 0, &MIGRATIONS[..31]).unwrap();
+        db.execute("DROP TABLE weather_cache", []).unwrap();
+        assert!(validate_profile(&db, 31).is_err());
+    }
 
     #[test]
     fn failed_migration_rolls_back_schema_and_version() {

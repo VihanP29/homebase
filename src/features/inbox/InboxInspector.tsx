@@ -1,6 +1,7 @@
 // Owner: Agent B. Detail inspector for one capture: preview, tags, privacy,
 // conversion to task or note, archive and restore.
 import { ConvertToTopicButton, TopicConversionInfo } from '../learning/wiring'
+import { ConvertToShoppingButton, ShoppingConversionInfo } from '../shopping/InboxConversion'
 import { ConvertToExploreButton, ExploreConversionInfo } from '../explore/InboxConversion'
 import { useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui'
@@ -62,6 +63,7 @@ function ConvertSection({ item, lists }: { item: InboxItem; lists: ListDestinati
       <Button disabled={convert.isPending} onClick={() => run('note')}><span aria-hidden="true">✎</span> Note</Button>
       {canConvertToResource(item) && <ConvertToResourceButton item={item} />}
       <ConvertToExploreButton item={item} />
+      <ConvertToShoppingButton key={item.id} item={item} />
       <ConvertToTopicButton item={item} />
     </div>
     {item.privacy === 'private' && <p className="muted small">Tasks don’t have a privacy setting yet, so a task’s title shows in task views and widgets. Notes keep this capture’s privacy.</p>}
@@ -139,6 +141,7 @@ export function InboxInspector({ item, lists, onClose }: { item: InboxItem; list
     {item.state !== 'inbox' && item.conversion === null && <ResourceConversionInfo itemId={item.id} />}
     {item.state !== 'inbox' && item.conversion === null && <ExploreConversionInfo itemId={item.id} />}
     {item.state !== 'inbox' && item.conversion === null && <TopicConversionInfo itemId={item.id} />}
+    {item.state !== 'inbox' && item.conversion === null && <ShoppingConversionInfo itemId={item.id} />}
     {item.state === 'inbox' && <ConvertSection item={item} lists={lists} />}
     <div className="form-actions">
       <Button disabled={archive.isPending}

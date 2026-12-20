@@ -65,7 +65,7 @@ export const useExportTimeline = () =>
 /** Scopes whose changes can add, retitle or remove timeline items. */
 export const timelineScopes = [
   'timeline', 'tasks', 'projects', 'learning', 'resources', 'explore', 'settings',
-  'journal', 'reviews', 'goals', 'capture', 'planner',
+  'journal', 'reviews', 'goals', 'capture', 'planner', 'shopping', 'finance',
 ] as const satisfies readonly ChangeScope[]
 
 /** Refetch on change events, focus and reconnection. Mounted once in App.tsx. */

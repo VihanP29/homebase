@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Button, ErrorNotice } from '../../components/ui'
 import type { CommandError } from '../../lib/contracts'
+import { TitleField } from '../../widgets/common'
 import { record, validTitle, type WidgetDefinition } from '../../widgets/registry'
 import { localReadOptions, localWriteOptions } from '../settings/query'
 import { weather, weatherKey, type WeatherView } from './client'
@@ -86,7 +87,9 @@ export const weatherWidget: WidgetDefinition<Config> = {
       return { title: c.title, hourly: c.hourly }
   },
   View: WeatherWidget,
-  Settings: ({ config, onChange }) => <label className="check-row">Show hourly forecast
+  Settings: ({ config, onChange }) => <>
+    <TitleField value={config.title} onChange={title => onChange({ ...config, title })} />
+    <label className="check-row">Show hourly forecast
     <input type="checkbox" checked={config.hourly} onChange={e => onChange({ ...config, hourly: e.target.checked })} />
-  </label>,
+  </label></>,
 }

@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { FinanceSettings } from '../finance/FinanceSettings'
+import WeatherSettings from '../weather/WeatherSettings'
 import TimelineSettings from '../timeline/TimelineSettings'
 import RecommendationSettings from '../freetime/RecommendationSettings'
 import { Button, Card, ErrorNotice } from '../../components/ui'
@@ -104,6 +106,8 @@ export default function SettingsPage() {
       : <p className="muted" role="status">Opening settings…</p>}
     <ShortcutSettings />
     <NotificationSettings />
+    <FinanceSettings />
+    <WeatherSettings />
     <RecommendationSettings />
     <TimelineSettings />
     <DataSettings />

@@ -34,7 +34,7 @@ describe('search wire contract', () => {
     expect(options.networkMode).toBe('always')
     expect(options.enabled).toBe(true)
     expect(searchReadOptions('""').enabled).toBe(false)
-    expect(searchScopes).toEqual(['tasks', 'capture', 'search'])
+    expect(searchScopes).toEqual(['tasks', 'capture', 'search', 'finance', 'shopping'])
   })
 })
 

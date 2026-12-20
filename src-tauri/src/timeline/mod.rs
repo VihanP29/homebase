@@ -168,6 +168,12 @@ pub const KINDS: &[Kind] = &[
     ),
     kind("weekly_reset.completed", Group::Reviews, "Weekly Reset"),
     kind("goal.reached", Group::Goals, "Reached goal"),
+    kind(
+        "finance.savings_reached",
+        Group::Goals,
+        "Reached savings goal",
+    ),
+    kind("shopping.purchased", Group::Other, "Purchased item"),
     kind("inbox.converted", Group::Inbox, "Sorted capture"),
 ];
 

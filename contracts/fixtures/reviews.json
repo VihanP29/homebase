@@ -59,8 +59,34 @@
       "version": 1,
       "week": {
         "finances": {
-          "arrivesIn": "M6",
-          "available": false
+          "available": true,
+          "bills": {
+            "items": [
+              {
+                "amountMinor": 2250,
+                "currency": "USD",
+                "due": "2027-01-17",
+                "id": "b924e264-a693-4c8c-ac97-84396ff78806",
+                "name": "Studio rental"
+              }
+            ],
+            "total": 1
+          },
+          "budgets": [
+            {
+              "amountMinor": 5000,
+              "category": null,
+              "currency": "USD",
+              "month": "2027-01",
+              "remainingMinor": "3750"
+            }
+          ],
+          "spending": [
+            {
+              "amountMinor": "1250",
+              "currency": "USD"
+            }
+          ]
         },
         "inbox": {
           "open": {
@@ -140,7 +166,17 @@
             ],
             "total": 1
           },
-          "shoppingAvailable": false,
+          "shopping": {
+            "items": [
+              {
+                "id": "eaa82818-1686-4436-96ff-ade34940bad5",
+                "name": "Pears",
+                "quantity": 3,
+                "unit": "kg"
+              }
+            ],
+            "total": 1
+          },
           "upcomingEvents": {
             "items": [],
             "total": 0
@@ -277,8 +313,34 @@
     },
     "week": {
       "finances": {
-        "arrivesIn": "M6",
-        "available": false
+        "available": true,
+        "bills": {
+          "items": [
+            {
+              "amountMinor": 2250,
+              "currency": "USD",
+              "due": "2027-01-17",
+              "id": "b924e264-a693-4c8c-ac97-84396ff78806",
+              "name": "Studio rental"
+            }
+          ],
+          "total": 1
+        },
+        "budgets": [
+          {
+            "amountMinor": 5000,
+            "category": null,
+            "currency": "USD",
+            "month": "2027-01",
+            "remainingMinor": "3750"
+          }
+        ],
+        "spending": [
+          {
+            "amountMinor": "1250",
+            "currency": "USD"
+          }
+        ]
       },
       "inbox": {
         "open": {
@@ -358,7 +420,17 @@
           ],
           "total": 1
         },
-        "shoppingAvailable": false,
+        "shopping": {
+          "items": [
+            {
+              "id": "eaa82818-1686-4436-96ff-ade34940bad5",
+              "name": "Pears",
+              "quantity": 3,
+              "unit": "kg"
+            }
+          ],
+          "total": 1
+        },
         "upcomingEvents": {
           "items": [],
           "total": 0
@@ -587,8 +659,34 @@
     "snapshot": null,
     "week": {
       "finances": {
-        "arrivesIn": "M6",
-        "available": false
+        "available": true,
+        "bills": {
+          "items": [
+            {
+              "amountMinor": 2250,
+              "currency": "USD",
+              "due": "2027-01-17",
+              "id": "b924e264-a693-4c8c-ac97-84396ff78806",
+              "name": "Studio rental"
+            }
+          ],
+          "total": 1
+        },
+        "budgets": [
+          {
+            "amountMinor": 5000,
+            "category": null,
+            "currency": "USD",
+            "month": "2027-01",
+            "remainingMinor": "3750"
+          }
+        ],
+        "spending": [
+          {
+            "amountMinor": "1250",
+            "currency": "USD"
+          }
+        ]
       },
       "inbox": {
         "open": {
@@ -668,7 +766,17 @@
           ],
           "total": 1
         },
-        "shoppingAvailable": false,
+        "shopping": {
+          "items": [
+            {
+              "id": "eaa82818-1686-4436-96ff-ade34940bad5",
+              "name": "Pears",
+              "quantity": 3,
+              "unit": "kg"
+            }
+          ],
+          "total": 1
+        },
         "upcomingEvents": {
           "items": [],
           "total": 0
