@@ -157,6 +157,7 @@ fn is_date(text: &str) -> bool {
 fn is_local_time(text: &str) -> bool {
     let bytes = text.as_bytes();
     bytes.len() == 16
+        && text.is_ascii()
         && is_date(&text[..10])
         && bytes[10] == b'T'
         && bytes[13] == b':'
@@ -339,6 +340,12 @@ impl Default for Ureq {
     fn default() -> Self {
         let agent = ureq::Agent::config_builder()
             .https_only(true)
+            .tls_config(
+                ureq::tls::TlsConfig::builder()
+                    .provider(ureq::tls::TlsProvider::NativeTls)
+                    .root_certs(ureq::tls::RootCerts::PlatformVerifier)
+                    .build(),
+            )
             .max_redirects(0)
             .http_status_as_error(false)
             .timeout_global(Some(TIMEOUT))

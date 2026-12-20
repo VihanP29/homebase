@@ -1,0 +1,13 @@
+.weather-widget, .weather-location, .weather-location form:not(.form-actions) { display: grid; gap: 10px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.weather-widget { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.weather-current, .weather-hours, .weather-coordinates { display: flex; align-items: center; gap: 12px; }
+.weather-current strong { font-size: 30px; letter-spacing: -1px; }
+.weather-current small { display: block; color: var(--text-muted); }
+.weather-hours { overflow-x: auto; padding-bottom: 6px; }
+.weather-hours span { display: grid; gap: 4px; text-align: center; background: var(--accent-tint); padding: 8px; border-radius: 8px; flex: 0 0 80px; }
+.weather-day { display: flex; justify-content: space-between; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+.weather-day span:last-child { white-space: nowrap; }
+.weather-location { margin-block: 12px; }
+.weather-location label { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.weather-location input { min-width: 0; }
+.weather-location .form-actions { align-items: end; }

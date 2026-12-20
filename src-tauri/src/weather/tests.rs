@@ -139,8 +139,14 @@ fn settings_updates_are_revision_checked_and_validated() {
     for (changes, field) in [
         (json!({ "latitude": 91.0 }), "latitude"),
         (json!({ "longitude": -180.5 }), "longitude"),
-        (json!({ "latitude": 10.0, "longitude": null, "placeName": null }), "longitude"),
-        (json!({ "latitude": null, "longitude": null, "placeName": "Nowhere" }), "latitude"),
+        (
+            json!({ "latitude": 10.0, "longitude": null, "placeName": null }),
+            "longitude",
+        ),
+        (
+            json!({ "latitude": null, "longitude": null, "placeName": "Nowhere" }),
+            "latitude",
+        ),
         (json!({ "placeName": "x".repeat(201) }), "placeName"),
         (json!({ "placeName": "Bad\u{7}name" }), "placeName"),
     ] {
@@ -159,12 +165,20 @@ fn settings_updates_are_revision_checked_and_validated() {
 
     // Coordinates are kept to four decimals; enabling without a location is
     // allowed and reads as "not configured".
-    let saved = update(&mut db, json!({ "latitude": 47.376_912_3, "longitude": -8.541_66 })).unwrap();
+    let saved = update(
+        &mut db,
+        json!({ "latitude": 47.376_912_3, "longitude": -8.541_66 }),
+    )
+    .unwrap();
     assert_eq!(
         (saved.latitude, saved.longitude),
         (Some(47.3769), Some(-8.5417))
     );
-    update(&mut db, json!({ "latitude": null, "longitude": null, "placeName": null })).unwrap();
+    update(
+        &mut db,
+        json!({ "latitude": null, "longitude": null, "placeName": null }),
+    )
+    .unwrap();
     assert_eq!(view(&db, NOW).unwrap().status, Status::NotConfigured);
 }
 
@@ -177,9 +191,16 @@ fn urls_go_only_to_allowed_hosts_and_carry_only_the_location() {
         longitude: -8.5,
     };
     let url = forecast_url(&request);
-    assert!(url.starts_with("https://api.open-meteo.com/v1/forecast?latitude=47.3769&longitude=-8.5000&"));
+    assert!(url
+        .starts_with("https://api.open-meteo.com/v1/forecast?latitude=47.3769&longitude=-8.5000&"));
     check_url(&url).unwrap();
-    for part in ["timezone=auto", "forecast_days=7", "current=", "hourly=", "daily="] {
+    for part in [
+        "timezone=auto",
+        "forecast_days=7",
+        "current=",
+        "hourly=",
+        "daily=",
+    ] {
         assert!(url.contains(part), "{part}");
     }
     let search = search_url("São Paulo & co/?#");
@@ -216,11 +237,17 @@ fn forecast_parsing_keeps_today_and_the_week_and_skips_gaps() {
     assert!(forecast.current.is_day);
     // Today only; the hour with a missing temperature is skipped.
     let hours: Vec<&str> = forecast.hourly.iter().map(|h| &h.time[11..]).collect();
-    assert_eq!(hours, ["12:00", "13:00", "14:00", "15:00", "17:00", "18:00"]);
+    assert_eq!(
+        hours,
+        ["12:00", "13:00", "14:00", "15:00", "17:00", "18:00"]
+    );
     assert_eq!(forecast.hourly[4].precipitation_probability, None);
     assert_eq!(forecast.daily.len(), 7);
     assert_eq!(forecast.daily[4].min, -4.8);
-    assert_eq!(forecast.daily[0].sunset.as_deref(), Some("2026-12-19T16:34"));
+    assert_eq!(
+        forecast.daily[0].sunset.as_deref(),
+        Some("2026-12-19T16:34")
+    );
 
     // Matches the wire fixture exactly.
     let expected = fixtures()["view"]["forecast"].clone();
@@ -256,7 +283,10 @@ fn imperial_units_convert_for_display_only() {
 #[test]
 fn place_search_parses_results_and_empty_answers() {
     let fake = FakeFetch::default();
-    fake.replies.lock().unwrap().push(Ok(body("openMeteoSearch")));
+    fake.replies
+        .lock()
+        .unwrap()
+        .push(Ok(body("openMeteoSearch")));
     let result = search_places(&provider(&fake), "Testville");
     assert_eq!(
         serde_json::to_value(&result).unwrap(),
@@ -264,7 +294,10 @@ fn place_search_parses_results_and_empty_answers() {
     );
     assert!(fake.urls.lock().unwrap()[0].contains("name=Testville&"));
 
-    fake.replies.lock().unwrap().push(Ok(body("openMeteoSearchEmpty")));
+    fake.replies
+        .lock()
+        .unwrap()
+        .push(Ok(body("openMeteoSearchEmpty")));
     assert!(search_places(&provider(&fake), "Nowhere").places.is_empty());
 
     let offline = FakeFetch::failing(FetchError::Offline);
@@ -281,9 +314,15 @@ fn place_search_needs_weather_on_and_a_sensible_query() {
         Some("enabled")
     );
     update(&mut db, json!({ "enabled": true })).unwrap();
-    assert_eq!(place_query(&db, &query("  Testville ")).unwrap(), "Testville");
+    assert_eq!(
+        place_query(&db, &query("  Testville ")).unwrap(),
+        "Testville"
+    );
     for bad in ["", " x ", &"y".repeat(101), "a\nb"] {
-        assert_eq!(place_query(&db, &query(bad)).unwrap_err().field, Some("query"));
+        assert_eq!(
+            place_query(&db, &query(bad)).unwrap_err().field,
+            Some("query")
+        );
     }
 }
 
@@ -324,7 +363,10 @@ fn refresh_caches_the_forecast_with_freshness() {
     assert_eq!(fresh.fetched_at, Some(NOW));
     assert_eq!(fresh.last_error, None);
     assert_eq!(fresh.forecast.as_ref().unwrap().daily.len(), 7);
-    assert_eq!(view(&db, NOW + 60 * MIN).unwrap().freshness, Freshness::Stale);
+    assert_eq!(
+        view(&db, NOW + 60 * MIN).unwrap().freshness,
+        Freshness::Stale
+    );
     assert_eq!(next_refresh_at(&db).unwrap(), Some(NOW + 30 * MIN));
 
     // A manual refresh right after an attempt does nothing.
@@ -349,7 +391,12 @@ fn a_failed_refresh_keeps_the_cache_and_records_the_error() {
     let before = view(&db, NOW).unwrap().forecast;
 
     let later = NOW + 90 * MIN;
-    for error in [FetchError::Offline, FetchError::Timeout, FetchError::Http, FetchError::TooLarge] {
+    for error in [
+        FetchError::Offline,
+        FetchError::Timeout,
+        FetchError::Http,
+        FetchError::TooLarge,
+    ] {
         let failing = FakeFetch::failing(error);
         assert!(refresh_once(&mut db, &provider(&failing), later, false).unwrap());
         let stale = view(&db, later).unwrap();
@@ -364,9 +411,15 @@ fn a_failed_refresh_keeps_the_cache_and_records_the_error() {
 
     // An invalid body is a failure too.
     let junk = FakeFetch::default();
-    junk.replies.lock().unwrap().push(Ok(b"{\"oops\":1}".to_vec()));
+    junk.replies
+        .lock()
+        .unwrap()
+        .push(Ok(b"{\"oops\":1}".to_vec()));
     refresh_once(&mut db, &provider(&junk), later + 20 * MIN, false).unwrap();
-    assert_eq!(view(&db, later).unwrap().last_error, Some(FetchError::Invalid));
+    assert_eq!(
+        view(&db, later).unwrap().last_error,
+        Some(FetchError::Invalid)
+    );
 
     // Success clears the error.
     refresh_once(&mut db, &provider(&fake), later + 30 * MIN, false).unwrap();
@@ -408,7 +461,11 @@ fn turning_off_or_moving_discards_in_flight_results() {
     update(&mut db, json!({ "enabled": true })).unwrap();
     let request = refresh_request(&db, NOW, false).unwrap().unwrap();
     let outcome = forecast(&fake);
-    update(&mut db, json!({ "latitude": 40.1, "longitude": -105.2, "placeName": "Elsewhere" })).unwrap();
+    update(
+        &mut db,
+        json!({ "latitude": 40.1, "longitude": -105.2, "placeName": "Elsewhere" }),
+    )
+    .unwrap();
     assert!(!record_result(&mut db, &request, outcome, NOW).unwrap());
     assert_eq!(view(&db, NOW).unwrap().freshness, Freshness::Never);
 }
@@ -463,8 +520,11 @@ fn backups_cover_weather_settings_and_cache() {
     refresh_once(&mut db, &provider(&FakeFetch::default()), NOW, false).unwrap();
     let before = view(&db, NOW).unwrap();
     let backup = recovery::create_backup(&db, profile.root()).unwrap();
-    update(&mut db, json!({ "enabled": false, "latitude": null, "longitude": null, "placeName": null }))
-        .unwrap();
+    update(
+        &mut db,
+        json!({ "enabled": false, "latitude": null, "longitude": null, "placeName": null }),
+    )
+    .unwrap();
     recovery::restore_backup(&profile, db, &backup.id).unwrap();
     let db = profile.open().unwrap();
     validate_schema(&db).unwrap();
@@ -513,5 +573,30 @@ fn serialized_records_match_the_shared_fixture() {
     assert_eq!(
         serde_json::to_value(&view).unwrap()["forecast"],
         fixtures["view"]["forecast"]
+    );
+}
+
+#[test]
+fn a_recent_cache_is_stale_immediately_after_offline_failure() {
+    let (_temp, _profile, mut db) = open();
+    turn_on(&mut db);
+    refresh_once(&mut db, &provider(&FakeFetch::default()), NOW, false).unwrap();
+    refresh_once(
+        &mut db,
+        &provider(&FakeFetch::failing(FetchError::Offline)),
+        NOW + MIN,
+        true,
+    )
+    .unwrap();
+    assert_eq!(view(&db, NOW + MIN).unwrap().freshness, Freshness::Stale);
+}
+
+#[test]
+fn malformed_unicode_timestamp_is_rejected() {
+    let mut raw = fixtures()["openMeteoForecast"].clone();
+    raw["current"]["time"] = json!("2026-12-1é12:00");
+    assert_eq!(
+        open_meteo::parse_forecast(&serde_json::to_vec(&raw).unwrap()),
+        Err(FetchError::Invalid)
     );
 }

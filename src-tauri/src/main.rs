@@ -584,6 +584,11 @@ fn main() {
             // M6 Agent S (finance)
             // M6 Agent T (shopping)
             // M6 Agent U (weather)
+            commands::weather::get_weather_settings,
+            commands::weather::update_weather_settings,
+            commands::weather::get_weather,
+            commands::weather::refresh_weather,
+            commands::weather::search_weather_places,
             // M6 Agent V (utilities)
         ])
         .build(tauri::generate_context!())

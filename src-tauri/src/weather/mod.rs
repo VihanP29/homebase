@@ -338,7 +338,11 @@ pub fn view(connection: &Connection, now: i64) -> Result<WeatherView> {
     };
     Ok(WeatherView {
         status,
-        freshness: freshness(fetched_at, now),
+        freshness: if last_error.is_some() && forecast.is_some() {
+            Freshness::Stale
+        } else {
+            freshness(fetched_at, now)
+        },
         settings,
         fetched_at,
         last_attempt_at,
