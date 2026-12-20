@@ -25,6 +25,7 @@ pub mod tags;
 pub mod tasks;
 pub mod time;
 pub mod timeline;
+pub mod weather;
 pub mod workspace;
 
 use serde::Serialize;

@@ -1,0 +1,130 @@
+{
+  "_comment": "M6 Agent U. Synthetic data. `openMeteo*` are provider response bodies (parsed by the Rust tests); the rest are the wire shapes Rust serializes and the UI reads.",
+  "openMeteoForecast": {
+    "latitude": 47.38,
+    "longitude": 8.54,
+    "generationtime_ms": 0.12,
+    "utc_offset_seconds": 3600,
+    "timezone": "Europe/Zurich",
+    "timezone_abbreviation": "GMT+1",
+    "elevation": 410.0,
+    "current_units": { "time": "iso8601", "interval": "seconds", "temperature_2m": "°C" },
+    "current": {
+      "time": "2026-12-19T14:15",
+      "interval": 900,
+      "temperature_2m": 3.4,
+      "apparent_temperature": 0.2,
+      "relative_humidity_2m": 81,
+      "weather_code": 3,
+      "wind_speed_10m": 11.2,
+      "is_day": 1
+    },
+    "hourly_units": { "time": "iso8601", "temperature_2m": "°C" },
+    "hourly": {
+      "time": ["2026-12-19T12:00", "2026-12-19T13:00", "2026-12-19T14:00", "2026-12-19T15:00", "2026-12-19T16:00", "2026-12-19T17:00", "2026-12-19T18:00", "2026-12-20T00:00"],
+      "temperature_2m": [2.9, 3.3, 3.4, 3.1, null, 2.0, 1.4, -0.5],
+      "weather_code": [2, 3, 3, 61, 61, 61, 71, 0],
+      "precipitation_probability": [5, 10, 20, 55, 60, null, 40, 0]
+    },
+    "daily_units": { "time": "iso8601", "temperature_2m_max": "°C" },
+    "daily": {
+      "time": ["2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"],
+      "weather_code": [61, 0, 1, 45, 71, 95, 3],
+      "temperature_2m_max": [4.1, 5.0, 6.2, 2.5, -0.4, 3.0, 4.4],
+      "temperature_2m_min": [-0.6, -1.2, 0.4, -2.0, -4.8, 0.1, 1.0],
+      "precipitation_probability_max": [60, 0, 5, 10, 80, 70, 15],
+      "sunrise": ["2026-12-19T08:11", "2026-12-20T08:12", "2026-12-21T08:12", "2026-12-22T08:13", "2026-12-23T08:13", "2026-12-24T08:14", "2026-12-25T08:14"],
+      "sunset": ["2026-12-19T16:34", "2026-12-20T16:35", "2026-12-21T16:35", "2026-12-22T16:36", "2026-12-23T16:36", "2026-12-24T16:37", "2026-12-25T16:38"]
+    }
+  },
+  "openMeteoSearch": {
+    "results": [
+      {
+        "id": 1,
+        "name": "Testville",
+        "latitude": 47.37689,
+        "longitude": 8.54169,
+        "elevation": 408.0,
+        "feature_code": "PPLA",
+        "country_code": "CH",
+        "timezone": "Europe/Zurich",
+        "population": 1000,
+        "country": "Switzerland",
+        "admin1": "Zurich"
+      },
+      {
+        "id": 2,
+        "name": "Testville Springs",
+        "latitude": 40.1,
+        "longitude": -105.2,
+        "timezone": "America/Denver",
+        "country": "United States"
+      }
+    ],
+    "generationtime_ms": 0.8
+  },
+  "openMeteoSearchEmpty": { "generationtime_ms": 0.5 },
+  "settings": {
+    "enabled": true,
+    "placeName": "Testville, Zurich, Switzerland",
+    "latitude": 47.3769,
+    "longitude": 8.5417,
+    "units": "metric",
+    "updatedAt": 1797724800000,
+    "revision": 1
+  },
+  "placeSearch": {
+    "places": [
+      { "name": "Testville", "admin1": "Zurich", "country": "Switzerland", "latitude": 47.37689, "longitude": 8.54169, "timezone": "Europe/Zurich" },
+      { "name": "Testville Springs", "admin1": null, "country": "United States", "latitude": 40.1, "longitude": -105.2, "timezone": "America/Denver" }
+    ],
+    "error": null
+  },
+  "view": {
+    "status": "ready",
+    "settings": {
+      "enabled": true,
+      "placeName": "Testville, Zurich, Switzerland",
+      "latitude": 47.3769,
+      "longitude": 8.5417,
+      "units": "metric",
+      "updatedAt": 1797724800000,
+      "revision": 1
+    },
+    "freshness": "fresh",
+    "fetchedAt": 1797727500000,
+    "lastAttemptAt": 1797727500000,
+    "lastError": null,
+    "forecast": {
+      "timezone": "Europe/Zurich",
+      "utcOffsetSeconds": 3600,
+      "current": {
+        "time": "2026-12-19T14:15",
+        "temperature": 3.4,
+        "apparentTemperature": 0.2,
+        "humidity": 81,
+        "windSpeed": 11.2,
+        "code": 3,
+        "isDay": true
+      },
+      "hourly": [
+        { "time": "2026-12-19T12:00", "temperature": 2.9, "code": 2, "precipitationProbability": 5 },
+        { "time": "2026-12-19T13:00", "temperature": 3.3, "code": 3, "precipitationProbability": 10 },
+        { "time": "2026-12-19T14:00", "temperature": 3.4, "code": 3, "precipitationProbability": 20 },
+        { "time": "2026-12-19T15:00", "temperature": 3.1, "code": 61, "precipitationProbability": 55 },
+        { "time": "2026-12-19T17:00", "temperature": 2.0, "code": 61, "precipitationProbability": null },
+        { "time": "2026-12-19T18:00", "temperature": 1.4, "code": 71, "precipitationProbability": 40 }
+      ],
+      "daily": [
+        { "date": "2026-12-19", "code": 61, "max": 4.1, "min": -0.6, "precipitationProbability": 60, "sunrise": "2026-12-19T08:11", "sunset": "2026-12-19T16:34" },
+        { "date": "2026-12-20", "code": 0, "max": 5.0, "min": -1.2, "precipitationProbability": 0, "sunrise": "2026-12-20T08:12", "sunset": "2026-12-20T16:35" },
+        { "date": "2026-12-21", "code": 1, "max": 6.2, "min": 0.4, "precipitationProbability": 5, "sunrise": "2026-12-21T08:12", "sunset": "2026-12-21T16:35" },
+        { "date": "2026-12-22", "code": 45, "max": 2.5, "min": -2.0, "precipitationProbability": 10, "sunrise": "2026-12-22T08:13", "sunset": "2026-12-22T16:36" },
+        { "date": "2026-12-23", "code": 71, "max": -0.4, "min": -4.8, "precipitationProbability": 80, "sunrise": "2026-12-23T08:13", "sunset": "2026-12-23T16:36" },
+        { "date": "2026-12-24", "code": 95, "max": 3.0, "min": 0.1, "precipitationProbability": 70, "sunrise": "2026-12-24T08:14", "sunset": "2026-12-24T16:37" },
+        { "date": "2026-12-25", "code": 3, "max": 4.4, "min": 1.0, "precipitationProbability": 15, "sunrise": "2026-12-25T08:14", "sunset": "2026-12-25T16:38" }
+      ]
+    },
+    "attribution": { "text": "Weather data by Open-Meteo.com", "url": "https://open-meteo.com/" }
+  }
+}
