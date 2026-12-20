@@ -22,6 +22,7 @@ pub mod reviews;
 pub mod schedule;
 pub mod search;
 pub mod settings;
+pub mod shopping;
 pub mod tags;
 pub mod tasks;
 pub mod time;

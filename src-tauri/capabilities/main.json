@@ -305,6 +305,17 @@
     "allow-finance-archive-plan",
     "allow-finance-preview-import",
     "allow-finance-import-csv",
-    "allow-finance-export-csv"
+    "allow-finance-export-csv",
+    "allow-get-shopping",
+    "allow-create-shopping-item",
+    "allow-edit-shopping-item",
+    "allow-move-shopping-item",
+    "allow-reorder-shopping-items",
+    "allow-archive-shopping-item",
+    "allow-mark-shopping-purchased",
+    "allow-set-shopping-status",
+    "allow-confirm-shopping-expense",
+    "allow-set-shopping-rediscovery",
+    "allow-convert-inbox-to-shopping"
   ]
 }

@@ -611,6 +611,17 @@ fn main() {
             commands::finance::finance_import_csv,
             commands::finance::finance_export_csv,
             // M6 Agent T (shopping)
+            commands::shopping::get_shopping,
+            commands::shopping::create_shopping_item,
+            commands::shopping::edit_shopping_item,
+            commands::shopping::move_shopping_item,
+            commands::shopping::reorder_shopping_items,
+            commands::shopping::archive_shopping_item,
+            commands::shopping::mark_shopping_purchased,
+            commands::shopping::set_shopping_status,
+            commands::shopping::confirm_shopping_expense,
+            commands::shopping::set_shopping_rediscovery,
+            commands::shopping::convert_inbox_to_shopping,
             // M6 Agent U (weather)
             commands::weather::get_weather_settings,
             commands::weather::update_weather_settings,

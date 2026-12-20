@@ -313,6 +313,18 @@ fn main() {
             "finance_preview_import",
             "finance_import_csv",
             "finance_export_csv",
+            // M6 Agent T (shopping)
+            "get_shopping",
+            "create_shopping_item",
+            "edit_shopping_item",
+            "move_shopping_item",
+            "reorder_shopping_items",
+            "archive_shopping_item",
+            "mark_shopping_purchased",
+            "set_shopping_status",
+            "confirm_shopping_expense",
+            "set_shopping_rediscovery",
+            "convert_inbox_to_shopping",
         ]),
     ))
     .expect("generate Homebase application permissions");

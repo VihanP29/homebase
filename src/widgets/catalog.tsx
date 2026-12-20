@@ -13,6 +13,7 @@ import { goalsWidget, habitsTodayWidget } from '../features/goals/widgets'
 import { weatherWidget } from '../features/weather/WeatherWidget'
 import { weeklyObjectivesWidget } from '../features/reviews/widgets'
 import { financeWidgets } from '../features/finance/widgets'
+import { shoppingListWidget } from '../features/shopping/widgets'
 import { continueLearningWidget, learningQueueWidget } from '../features/learning/widgets'
 import { remindersWidget } from './RemindersWidget'
 import { activeProjectsWidget, milestonesWidget, nextActionsWidget, projectActivityWidget } from '../features/projects/widgets'
@@ -143,6 +144,8 @@ export const widgetTypes: readonly RegisteredWidget[] = [
   register(weatherWidget),
   // M6 Agent S (finance)
   ...financeWidgets.map(widget => register(widget)),
+  // M6 Agent T: shopping list widget.
+  register(shoppingListWidget),
 ]
 
 const byId = new Map(widgetTypes.map(type => [type.id, type]))

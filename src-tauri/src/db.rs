@@ -255,6 +255,9 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     if expected_version >= 28 {
         crate::finance::validate_schema(connection)?;
     }
+    if expected_version >= 29 {
+        crate::shopping::validate_schema(connection)?;
+    }
     if expected_version >= 30 {
         crate::weather::validate_schema(connection)?;
     }
