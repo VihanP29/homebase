@@ -371,6 +371,10 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Migration 027 (ADR-055): finance settings, categories, transactions, budgets, bills, shopping items, privacy-safe search. `homebase::money` and `src/lib/money.ts` with tests. Slots 028–031, routes `finances` and `shopping`, scopes, stubs, M6_PLAN.
 - Checks: 313 Vitest, 325 Rust, typecheck, build, fmt and Clippy pass.
 
+### 2026-12-19 · M6 paused for usage limit · main
+- The user stopped all agents. Each agent's unfinished work is committed as an unreviewed lead checkpoint and pushed: `m6/finance` `2499c67`, `m6/shopping` `c1443bb`, `m6/weather` `6303b91`, `m6/utilities` `0773a5f`. Nothing is merged into main.
+- Per-branch state and exact resume steps: [M6_HANDOFF](M6_HANDOFF.md).
+
 ### Session template
 - Date / agent / branch / commit:
 - Milestone and slice:
