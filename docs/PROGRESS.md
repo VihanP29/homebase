@@ -19,7 +19,7 @@
 | M3 Projects/boards | Accepted with follow-ups | User approved 2026-12-17. Open: retest 3.13/3.15/3.23, 3.26–3.32, physical-mouse board drag. |
 | M4 Learning/discovery | Approved with follow-ups | All four slices merged on `main` with lead integration. 240 frontend and 271 Rust tests pass, including `tests/m4_gate.rs`; typecheck, build, fmt and strict Clippy pass. Desktop run 1 (2026-12-19): 24/26 passed; the 2 failures are fixed and await retest (4.5, 4.14, 4.15). ADR-046–049. |
 | M5 Reflection/history | Accepted with follow-ups (user directed M6, 2026-12-19) | All four slices merged on `main` with lead integration. 311 frontend and 323 Rust tests pass, including `tests/m5_gate.rs` (all five gate items); typecheck, build, fmt and strict Clippy pass. Not yet run in the desktop app (checks 5.1–5.31). Open: journal entries are not yet offered by rediscovery (the per-entry consent flag is stored and enforced as off). ADR-050–054. |
-| M6 Everyday life | In progress | Plan: [M6_PLAN](M6_PLAN.md), agents S finance, T shopping, U weather, V utilities. Weather via Open-Meteo, opt-in (user-approved). |
+| M6 Everyday life | In progress | Plan: [M6_PLAN](M6_PLAN.md), resume: [M6_HANDOFF](M6_HANDOFF.md), agents S finance, T shopping, U weather, V utilities. Weather via Open-Meteo, opt-in (user-approved). |
 | M7 Hardening/integrations | Planned | Optional integrations, core acceptance audit |
 
 Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A milestone is Verified only if acceptance gate and evidence exist. Keep individual slice checkboxes in ROADMAP.md current; do not maintain conflicting duplicate checklists here.
