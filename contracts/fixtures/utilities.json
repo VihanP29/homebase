@@ -1,0 +1,56 @@
+{
+  "countdown": {
+    "id": "6b1c2d3e-4f5a-4b60-8c1d-2e3f4a5b6c01",
+    "title": "Trip to Lisbon",
+    "kind": "travel",
+    "date": "2027-03-14",
+    "time": "09:30",
+    "timezone": "Europe/Lisbon",
+    "repeatsYearly": false,
+    "notes": "Gate opens an hour before",
+    "createdAt": 1798000000000,
+    "updatedAt": 1798000000000,
+    "archivedAt": null,
+    "revision": 1,
+    "next": { "date": "2027-03-14", "at": 1805016600000, "daysAway": 81, "passed": false, "years": null }
+  },
+  "birthday": {
+    "id": "6b1c2d3e-4f5a-4b60-8c1d-2e3f4a5b6c02",
+    "title": "Sam",
+    "kind": "birthday",
+    "date": "1996-02-29",
+    "time": null,
+    "timezone": "UTC",
+    "repeatsYearly": true,
+    "notes": "",
+    "createdAt": 1798000000000,
+    "updatedAt": 1798000000000,
+    "archivedAt": null,
+    "revision": 1,
+    "next": { "date": "2027-02-28", "at": 1803772800000, "daysAway": 67, "passed": false, "years": 31 }
+  },
+  "photo": {
+    "id": "6b1c2d3e-4f5a-4b60-8c1d-2e3f4a5b6c03",
+    "attachment": {
+      "id": "6b1c2d3e-4f5a-4b60-8c1d-2e3f4a5b6c04",
+      "name": "beach.png",
+      "mimeType": "image/png",
+      "byteSize": 16,
+      "createdAt": 1798000000000
+    },
+    "caption": "Summer",
+    "sortOrder": 1,
+    "createdAt": 1798000000000,
+    "updatedAt": 1798000000000,
+    "revision": 1
+  },
+  "link": {
+    "id": "6b1c2d3e-4f5a-4b60-8c1d-2e3f4a5b6c05",
+    "title": "Docs",
+    "url": "https://example.com/docs",
+    "sortOrder": 1,
+    "createdAt": 1798000000000,
+    "updatedAt": 1798000000000,
+    "revision": 1
+  }
+}

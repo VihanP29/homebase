@@ -261,6 +261,9 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     if expected_version >= 30 {
         crate::weather::validate_schema(connection)?;
     }
+    if expected_version >= 31 {
+        crate::utilities::validate_schema(connection)?;
+    }
     validate_integrity(connection)
 }
 

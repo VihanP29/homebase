@@ -23,6 +23,7 @@ import { useRecommendationEvents } from '../features/freetime/query'
 import { useTimelineEvents } from '../features/timeline/query'
 import { useFinanceEvents } from '../features/finance/query'
 import { useShoppingEvents } from '../features/shopping/query'
+import { useUtilityEvents } from '../features/utilities/query'
 import { appEvents, routeLabel, useLocation, type RouteId } from './routes'
 import { Sidebar } from './Sidebar'
 
@@ -103,6 +104,7 @@ export default function App() {
   useWeatherEvents()
   useFinanceEvents()
   useShoppingEvents()
+  useUtilityEvents()
   useOpenCaptureEvents()
 
   useEffect(() => {

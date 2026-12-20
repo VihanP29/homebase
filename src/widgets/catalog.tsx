@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { captureWidget } from './CaptureWidget'
 import { focusTimerWidget, todaysPlanWidget } from '../features/planner/widgets'
 import { itineraryWidget, upcomingEventsWidget } from '../features/calendar/widgets'
-import { noteWidget } from './NoteWidget'
 import { pinnedBoardsWidget } from '../features/boards/widgets'
 import { recentlyAccessedWidget } from '../features/library/widgets'
 import { rediscoveryWidget } from '../features/freetime/widgets'
@@ -15,13 +14,16 @@ import { weeklyObjectivesWidget } from '../features/reviews/widgets'
 import { financeWidgets } from '../features/finance/widgets'
 import { shoppingListWidget } from '../features/shopping/widgets'
 import { continueLearningWidget, learningQueueWidget } from '../features/learning/widgets'
+import {
+  birthdaysWidget, boardShortcutsWidget, countdownsWidget, customListWidget,
+  photosWidget, quickLinksWidget, sharedNoteWidget, worldClocksWidget,
+} from '../features/utilities/widgets'
 import { remindersWidget } from './RemindersWidget'
 import { activeProjectsWidget, milestonesWidget, nextActionsWidget, projectActivityWidget } from '../features/projects/widgets'
 import { DeadlinesSettings, DeadlinesWidget, PriorityTasksWidget } from './DeadlineWidgets'
 import { PreferenceSettings, PreferenceWidget } from './PreferenceWidget'
-import { QuickLinksSettings, QuickLinksWidget } from './QuickLinksWidget'
 import {
-  decodeDeadlinesWidget, decodeLimitWidget, decodeQuickLinksWidget, decodeSettingWidget, decodeTaskListWidget,
+  decodeDeadlinesWidget, decodeLimitWidget, decodeSettingWidget, decodeTaskListWidget,
   type WidgetCategory, type WidgetDefinition, type WidgetSize, type WidgetWorkspace,
 } from './registry'
 import { TaskListSettings, TaskListWidget } from './TaskListWidget'
@@ -92,13 +94,7 @@ export const widgetTypes: readonly RegisteredWidget[] = [
     defaultConfig: () => ({ title: 'Upcoming deadlines', days: 14, limit: 8, includeOverdue: true }),
     View: DeadlinesWidget, Settings: DeadlinesSettings,
   }),
-  register({
-    id: 'quick-links', title: 'Quick links', description: 'Websites you open often',
-    category: 'customization', glyph: '↗', version: 1, privacy: 'local',
-    size: { minColumns: 2, defaultColumns: 3, maxColumns: 8, minRows: 3, defaultRows: 6, maxRows: 16 },
-    decode: decodeQuickLinksWidget, defaultConfig: () => ({ title: 'Quick links', links: [] }),
-    View: QuickLinksWidget, Settings: QuickLinksSettings,
-  }),
+  register(quickLinksWidget),
   register({
     id: 'preference', title: 'Preference toggle', description: 'Switch theme or activity recording',
     category: 'customization', glyph: '◐', workspace: 'settings', version: 1, privacy: 'local',
@@ -106,7 +102,7 @@ export const widgetTypes: readonly RegisteredWidget[] = [
     decode: decodeSettingWidget, defaultConfig: () => ({ title: 'Appearance', field: 'theme' as const }),
     View: PreferenceWidget, Settings: PreferenceSettings,
   }),
-  register(noteWidget),
+  register(sharedNoteWidget),
   register(captureWidget),
   // M2 Agent E: itinerary and upcoming events widgets.
   register(itineraryWidget),
@@ -146,6 +142,13 @@ export const widgetTypes: readonly RegisteredWidget[] = [
   ...financeWidgets.map(widget => register(widget)),
   // M6 Agent T: shopping list widget.
   register(shoppingListWidget),
+  // M6 Agent V: personal utilities and custom reference widgets.
+  register(worldClocksWidget),
+  register(countdownsWidget),
+  register(birthdaysWidget),
+  register(photosWidget),
+  register(customListWidget),
+  register(boardShortcutsWidget),
 ]
 
 const byId = new Map(widgetTypes.map(type => [type.id, type]))

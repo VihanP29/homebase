@@ -629,6 +629,21 @@ fn main() {
             commands::weather::refresh_weather,
             commands::weather::search_weather_places,
             // M6 Agent V (utilities)
+            commands::utilities::get_utilities,
+            commands::utilities::get_utility_boards,
+            commands::utilities::create_utility_countdown,
+            commands::utilities::edit_utility_countdown,
+            commands::utilities::archive_utility_countdown,
+            commands::utilities::delete_utility_countdown,
+            commands::utilities::create_utility_photo,
+            commands::utilities::edit_utility_photo,
+            commands::utilities::delete_utility_photo,
+            commands::utilities::reorder_utility_photos,
+            commands::utilities::create_utility_link,
+            commands::utilities::edit_utility_link,
+            commands::utilities::delete_utility_link,
+            commands::utilities::reorder_utility_links,
+            commands::utilities::import_utility_links,
         ])
         .build(tauri::generate_context!())
         .expect("start Homebase");
