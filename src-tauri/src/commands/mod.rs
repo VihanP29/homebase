@@ -5,6 +5,7 @@
 pub mod boards;
 pub mod calendar;
 pub mod capture;
+pub mod capture_handoff;
 pub mod data;
 pub mod desktop;
 pub mod explore;
