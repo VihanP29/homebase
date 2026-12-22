@@ -8,7 +8,7 @@
 
 use homebase::{
     calendar::{
-        self,
+        self, external,
         ics::{self, ImportReport},
         CalendarEvent, EventResult, OccurrenceRange,
     },
@@ -152,5 +152,70 @@ pub async fn export_calendar_ics(
     authorize(window.label(), MAIN)?;
     let request: ics::IcsExport = decode(request)?;
     db.call(move |connection| ics::export(connection, &request, now_ms()))
+        .await
+}
+
+#[tauri::command]
+pub async fn list_external_calendars(
+    window: WebviewWindow,
+    db: tauri::State<'_, DatabaseWorker>,
+) -> Result<Vec<external::Source>> {
+    authorize(window.label(), MAIN)?;
+    db.call(|connection| external::sources(connection)).await
+}
+
+macro_rules! external_write {
+    ($command:ident, $request:ty, $output:ty, $handler:expr) => {
+        #[tauri::command]
+        pub async fn $command(
+            window: WebviewWindow,
+            db: tauri::State<'_, DatabaseWorker>,
+            request: serde_json::Value,
+        ) -> Result<$output> {
+            authorize(window.label(), MAIN)?;
+            let request: $request = decode(request)?;
+            let result = db
+                .call(move |connection| ($handler)(connection, request))
+                .await?;
+            emit_changed(&window, "calendar");
+            Ok(result)
+        }
+    };
+}
+
+external_write!(
+    connect_external_calendar,
+    external::Connect,
+    external::Source,
+    external::connect
+);
+external_write!(
+    set_external_calendar_enabled,
+    external::SetEnabled,
+    external::Source,
+    external::set_enabled
+);
+external_write!(
+    remove_external_calendar,
+    external::Remove,
+    bool,
+    external::remove
+);
+external_write!(
+    refresh_external_calendar,
+    external::Refresh,
+    external::RefreshResult,
+    |connection, request| external::refresh(connection, request, now_ms())
+);
+
+#[tauri::command]
+pub async fn preview_external_calendar(
+    window: WebviewWindow,
+    db: tauri::State<'_, DatabaseWorker>,
+    request: serde_json::Value,
+) -> Result<external::Changes> {
+    authorize(window.label(), MAIN)?;
+    let request: external::Snapshot = decode(request)?;
+    db.call(move |connection| external::preview(connection, &request))
         .await
 }

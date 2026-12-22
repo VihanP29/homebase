@@ -17,6 +17,11 @@
 //!   DST; the duration is the series' elapsed duration.
 //! - Deleting an event never deletes its related task or area.
 
+use std::collections::HashMap;
+
+pub mod external;
+#[cfg(test)]
+mod external_tests;
 pub mod ics;
 pub mod rule;
 #[cfg(test)]
@@ -190,6 +195,8 @@ pub struct CalendarEvent {
     pub exceptions: Vec<EventException>,
     pub ics_uid: Option<String>,
     pub imported_at: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub external_source: Option<String>,
     pub created_at: i64,
     pub updated_at: i64,
     pub revision: i64,
@@ -218,6 +225,8 @@ pub struct Occurrence {
     pub end_ms: Option<i64>,
     pub recurring: bool,
     pub overridden: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub external_source: Option<String>,
     /// The series revision, to send with edits.
     pub revision: i64,
 }
@@ -242,7 +251,7 @@ pub struct EventResult {
 // ---- Resolved timing ----
 
 /// Validated, normalized timing (local intent + instants).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Span {
     pub all_day: bool,
     pub time_zone: String,
@@ -358,6 +367,7 @@ pub(crate) struct Stored {
     pub span: Span,
     pub rule: Option<Rule>,
     pub ics_uid: Option<String>,
+    pub external_source: Option<String>,
     pub imported_at: Option<i64>,
     pub created_at: i64,
     pub updated_at: i64,
@@ -393,6 +403,7 @@ fn stored_row(row: &Row<'_>) -> rusqlite::Result<Stored> {
         },
         rule,
         ics_uid: row.get(15)?,
+        external_source: None,
         imported_at: row.get(16)?,
         created_at: row.get(17)?,
         updated_at: row.get(18)?,
@@ -400,7 +411,7 @@ fn stored_row(row: &Row<'_>) -> rusqlite::Result<Stored> {
     })
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct StoredException {
     pub occurrence_date: String,
     /// `None` when cancelled.
@@ -492,7 +503,11 @@ pub(crate) fn view(connection: &Connection, stored: Stored) -> Result<CalendarEv
     } else {
         Vec::new()
     };
-    Ok(CalendarEvent {
+    Ok(event_view(stored, exceptions))
+}
+
+fn event_view(stored: Stored, exceptions: Vec<EventException>) -> CalendarEvent {
+    CalendarEvent {
         id: stored.id,
         title: stored.title,
         notes: stored.notes,
@@ -511,17 +526,23 @@ pub(crate) fn view(connection: &Connection, stored: Stored) -> Result<CalendarEv
         exceptions,
         ics_uid: stored.ics_uid,
         imported_at: stored.imported_at,
+        external_source: stored.external_source,
         created_at: stored.created_at,
         updated_at: stored.updated_at,
         revision: stored.revision,
-    })
+    }
 }
 
 pub fn get(connection: &Connection, id: &str) -> Result<Option<CalendarEvent>> {
     tasks::uuid(id, "id")?;
     match get_stored(connection, id)? {
         Some(stored) => Ok(Some(view(connection, stored)?)),
-        None => Ok(None),
+        None => Ok(external::get(connection, id)?.map(|(stored, exceptions)| {
+            event_view(
+                stored,
+                exceptions.iter().map(StoredException::view).collect(),
+            )
+        })),
     }
 }
 
@@ -1326,6 +1347,7 @@ fn occurrence(
         end_ms: span.end_ms,
         recurring: stored.rule.is_some(),
         overridden,
+        external_source: stored.external_source.clone(),
         revision: stored.revision,
     }
 }
@@ -1423,81 +1445,120 @@ pub fn list(connection: &Connection, query: &RangeQuery) -> Result<OccurrenceRan
         .collect::<rusqlite::Result<Vec<_>>>()?;
     let mut truncated = false;
     for stored in &series {
-        let Some(rule) = &stored.rule else { continue };
         let exceptions = load_exceptions(connection, &stored.id)?;
-        let length_days = match (stored.span.start_ms, stored.span.end_ms) {
-            (Some(start), Some(end)) => (end - start) / DAY_MS + 1,
-            _ => {
-                rule::parse_date(&stored.span.end_date).unwrap_or_default()
-                    - stored.span.start_day()
-            }
-        };
-        let dates = rule.dates(
-            stored.span.start_day(),
-            from_day - length_days - 1,
-            to_day + 1,
-            MAX_OCCURRENCES + 1,
-        );
-        if dates.len() > MAX_OCCURRENCES {
+        append_occurrences(stored, &exceptions, &window, &mut output, &mut truncated)?;
+    }
+    let external = external::in_range(connection, &window)?;
+    for (stored, exceptions) in external {
+        append_occurrences(&stored, &exceptions, &window, &mut output, &mut truncated)?;
+        // Keep memory bounded even if a snapshot has many dense series.
+        if output.len() > 2 * MAX_OCCURRENCES {
+            sort_occurrences(&mut output, &zone)?;
+            output.truncate(MAX_OCCURRENCES);
             truncated = true;
         }
-        let text = (
-            stored.title.as_str(),
-            stored.notes.as_str(),
-            stored.location.as_str(),
-        );
-        for date in dates.into_iter().take(MAX_OCCURRENCES) {
-            let key = rule::format_date(date);
-            if exceptions
-                .iter()
-                .any(|exception| exception.occurrence_date == key)
-            {
-                continue;
-            }
-            let span = generated(stored, date)?;
-            if window.contains(&span) {
-                output.push(occurrence(stored, &key, text, span, false));
-            }
-        }
-        for exception in &exceptions {
-            if let Some((title, notes, location, span)) = &exception.replacement {
-                if window.contains(span) {
-                    output.push(occurrence(
-                        stored,
-                        &exception.occurrence_date,
-                        (title, notes, location),
-                        span.clone(),
-                        true,
-                    ));
-                }
-            }
-        }
     }
-
-    let mut keyed = Vec::with_capacity(output.len());
-    for item in output {
-        let key = match item.start_ms {
-            Some(start) => (start, 1),
-            None => (
-                time::start_of_day(time::date(&item.start_date, "date")?, &zone)?,
-                0,
-            ),
-        };
-        keyed.push((key, item));
-    }
-    keyed.sort_by(|(a, x), (b, y)| {
-        a.cmp(b)
-            .then_with(|| x.title.cmp(&y.title))
-            .then_with(|| x.event_id.cmp(&y.event_id))
-    });
-    if keyed.len() > MAX_OCCURRENCES {
+    sort_occurrences(&mut output, &zone)?;
+    if output.len() > MAX_OCCURRENCES {
         truncated = true;
-        keyed.truncate(MAX_OCCURRENCES);
+        output.truncate(MAX_OCCURRENCES);
     }
     Ok(OccurrenceRange {
-        occurrences: keyed.into_iter().map(|(_, item)| item).collect(),
+        occurrences: output,
         truncated,
     })
+}
+
+fn append_occurrences(
+    stored: &Stored,
+    exceptions: &[StoredException],
+    window: &Window,
+    output: &mut Vec<Occurrence>,
+    truncated: &mut bool,
+) -> Result<()> {
+    let text = (
+        stored.title.as_str(),
+        stored.notes.as_str(),
+        stored.location.as_str(),
+    );
+    let Some(rule) = &stored.rule else {
+        if window.contains(&stored.span) {
+            output.push(occurrence(
+                stored,
+                &stored.span.start_date,
+                text,
+                stored.span.clone(),
+                false,
+            ));
+        }
+        return Ok(());
+    };
+    let from_day = day_of(&window.from, "from")?;
+    let to_day = day_of(&window.to, "to")?;
+    let length_days = match (stored.span.start_ms, stored.span.end_ms) {
+        (Some(start), Some(end)) => (end - start) / DAY_MS + 1,
+        _ => rule::parse_date(&stored.span.end_date).unwrap_or_default() - stored.span.start_day(),
+    };
+    let dates = rule.dates(
+        stored.span.start_day(),
+        from_day - length_days - 1,
+        to_day + 1,
+        MAX_OCCURRENCES + 1,
+    );
+    if dates.len() > MAX_OCCURRENCES {
+        *truncated = true;
+    }
+    for date in dates.into_iter().take(MAX_OCCURRENCES) {
+        let key = rule::format_date(date);
+        if exceptions
+            .iter()
+            .any(|exception| exception.occurrence_date == key)
+        {
+            continue;
+        }
+        let span = generated(stored, date)?;
+        if window.contains(&span) {
+            output.push(occurrence(stored, &key, text, span, false));
+        }
+    }
+    for exception in exceptions {
+        if let Some((title, notes, location, span)) = &exception.replacement {
+            if window.contains(span) {
+                output.push(occurrence(
+                    stored,
+                    &exception.occurrence_date,
+                    (title, notes, location),
+                    span.clone(),
+                    true,
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn sort_occurrences(items: &mut [Occurrence], zone: &jiff::tz::TimeZone) -> Result<()> {
+    // Resolve the same all-day sort keys used for local calendar events.
+    let mut days = HashMap::new();
+    for item in items.iter().filter(|item| item.start_ms.is_none()) {
+        if !days.contains_key(&item.start_date) {
+            days.insert(
+                item.start_date.clone(),
+                time::start_of_day(time::date(&item.start_date, "date")?, zone)?,
+            );
+        }
+    }
+    let key = |item: &Occurrence| match item.start_ms {
+        Some(start) => (start, 1),
+        None => (days[&item.start_date], 0),
+    };
+    items.sort_by(|a, b| {
+        key(a)
+            .cmp(&key(b))
+            .then_with(|| a.title.cmp(&b.title))
+            .then_with(|| a.event_id.cmp(&b.event_id))
+    });
+    Ok(())
 }
 
 pub fn validate_schema(connection: &Connection) -> Result<()> {

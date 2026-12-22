@@ -41,7 +41,7 @@ export type CalendarEvent = {
   startDate: string; startTime: string | null; endDate: string; endTime: string | null
   startMs: number | null; endMs: number | null
   recurrence: Recurrence | null; exceptions: EventException[]
-  icsUid: string | null; importedAt: number | null
+  icsUid: string | null; importedAt: number | null; externalSource?: string
   createdAt: number; updatedAt: number; revision: number
 }
 
@@ -51,7 +51,7 @@ export type Occurrence = {
   areaId: string | null; taskId: string | null; allDay: boolean; timeZone: string
   startDate: string; startTime: string | null; endDate: string; endTime: string | null
   startMs: number | null; endMs: number | null
-  recurring: boolean; overridden: boolean; revision: number
+  recurring: boolean; overridden: boolean; revision: number; externalSource?: string
 }
 
 export type OccurrenceRange = { occurrences: Occurrence[]; truncated: boolean }
@@ -120,6 +120,7 @@ export function isCalendarEvent(value: unknown): value is CalendarEvent {
     && timingShape(value) && nullable(isRecurrence)(value.recurrence)
     && Array.isArray(value.exceptions) && value.exceptions.every(isEventException)
     && nullable(isText)(value.icsUid) && optInstant(value.importedAt)
+    && (value.externalSource === undefined || isText(value.externalSource))
     && isInstant(value.createdAt) && isInstant(value.updatedAt) && isRevision(value.revision)
 }
 
@@ -127,6 +128,7 @@ export function isOccurrence(value: unknown): value is Occurrence {
   return object(value) && isId(value.eventId) && isLocalDate(value.occurrenceDate)
     && isText(value.title) && isText(value.notes) && isText(value.location)
     && nullable(isId)(value.areaId) && nullable(isId)(value.taskId) && timingShape(value)
+    && (value.externalSource === undefined || isText(value.externalSource))
     && typeof value.recurring === 'boolean' && typeof value.overridden === 'boolean' && isRevision(value.revision)
 }
 

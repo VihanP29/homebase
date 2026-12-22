@@ -10,6 +10,7 @@ import { useSaveSettings, useSettings } from './query'
 import ShortcutSettings from '../capture/ShortcutSettings'
 import DataSettings from './DataSettings'
 import PortableExport from './PortableExport'
+import { ExternalCalendarSettings } from '../calendar/ExternalCalendarSettings'
 import { TagAssistantSettings } from '../inbox/TagAssistant'
 import NotificationSettings from '../reminders/NotificationSettings'
 
@@ -110,6 +111,7 @@ export default function SettingsPage() {
     <NotificationSettings />
     <FinanceSettings />
     <WeatherSettings />
+    <ExternalCalendarSettings />
     <RecommendationSettings />
     <TagAssistantSettings />
     <TimelineSettings />

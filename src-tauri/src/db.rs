@@ -42,8 +42,9 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/031_utilities.sql"),
     include_str!("../migrations/032_m6_finalize.sql"),
     include_str!("../migrations/033_journal_rediscovery.sql"),
+    include_str!("../migrations/034_external_calendars.sql"),
 ];
-pub const SCHEMA_VERSION: u32 = 33;
+pub const SCHEMA_VERSION: u32 = 34;
 pub const DATABASE_NAME: &str = "homebase.sqlite3";
 const APPLICATION_ID: i64 = 0x484F4D45;
 
@@ -267,6 +268,9 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     }
     if expected_version >= 33 {
         crate::recommend::validate_journal_rediscovery(connection)?;
+    }
+    if expected_version >= 34 {
+        crate::calendar::external::validate_schema(connection)?;
     }
     validate_integrity(connection)
 }

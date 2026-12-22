@@ -150,6 +150,7 @@ function OccurrencePanel({ occurrence, area, task, close, onEdit, onDuplicate, o
     <dl className="calendar-facts">
       <dt>Date</dt><dd>{formatLongDay(occurrence.startDate)}</dd>
       <dt>Time</dt><dd>{timeText(occurrence)}{zoneNote && <span className="muted small"> ({zoneNote})</span>}</dd>
+      {occurrence.externalSource && <><dt>Calendar</dt><dd>{occurrence.externalSource} · Read-only</dd></>}
       {occurrence.location && <><dt>Location</dt><dd>{occurrence.location}</dd></>}
       {rule && <><dt>Repeats</dt><dd>{recurrenceSummary(rule, series.data!.startDate)}{occurrence.overridden ? ' · this one changed' : ''}</dd></>}
     </dl>
@@ -160,12 +161,12 @@ function OccurrencePanel({ occurrence, area, task, close, onEdit, onDuplicate, o
     {series.error && <ErrorNotice error={series.error}><Button onClick={() => void series.refetch()}>Retry</Button></ErrorNotice>}
     {remove.error && <ErrorNotice error={remove.error} />}
     <footer className="calendar-panel-actions">
-      <Button aria-label="Edit event" disabled={!series.data} onClick={() => onEdit(occurrence)}>Edit</Button>
-      <Button aria-label="Duplicate event" disabled={!series.data} onClick={() => onDuplicate(occurrence)}>Duplicate</Button>
+      {!occurrence.externalSource && <Button aria-label="Edit event" disabled={!series.data} onClick={() => onEdit(occurrence)}>Edit</Button>}
+      {!occurrence.externalSource && <Button aria-label="Duplicate event" disabled={!series.data} onClick={() => onDuplicate(occurrence)}>Duplicate</Button>}
       <a className="button" aria-label="Link to this day" href={href('calendar', occurrence.startDate)}>Link</a>
       <span className="spacer" />
-      <Button className="danger" aria-label="Delete event" disabled={remove.isPending}
-        onClick={() => setConfirm(occurrence.recurring ? 'scope' : 'single')}>Delete</Button>
+      {!occurrence.externalSource && <Button className="danger" aria-label="Delete event" disabled={remove.isPending}
+        onClick={() => setConfirm(occurrence.recurring ? 'scope' : 'single')}>Delete</Button>}
     </footer>
     {confirm === 'single' && <ConfirmDialog title="Delete event?" message={`“${occurrence.title}” will be removed. Its related task is kept.`}
       confirm="Delete" danger onConfirm={() => doDelete('series')} onClose={() => setConfirm(null)} />}

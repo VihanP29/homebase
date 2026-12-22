@@ -407,6 +407,8 @@ impl RawEvent {
 }
 
 pub(crate) struct Calendar {
+    calendar_count: usize,
+    snapshot_methods_only: bool,
     pub events: Vec<RawEvent>,
     pub todos: usize,
 }
@@ -422,7 +424,8 @@ pub(crate) fn parse_calendar(content: &str) -> Result<Calendar> {
     let mut events = Vec::new();
     let mut todos = 0;
     let mut current: Option<RawEvent> = None;
-    let mut seen_calendar = false;
+    let mut calendar_count = 0;
+    let mut snapshot_methods_only = true;
     for line in &lines {
         let Some(property) = parse_line(line) else {
             continue;
@@ -433,8 +436,8 @@ pub(crate) fn parse_calendar(content: &str) -> Result<Calendar> {
                 if stack.is_empty() && name != "VCALENDAR" {
                     return Err(AppError::validation("content"));
                 }
-                if name == "VCALENDAR" {
-                    seen_calendar = true;
+                if stack.is_empty() {
+                    calendar_count += 1;
                 }
                 if stack.len() == 1 && name == "VEVENT" {
                     current = Some(RawEvent::default());
@@ -460,6 +463,12 @@ pub(crate) fn parse_calendar(content: &str) -> Result<Calendar> {
                 }
             }
             _ => {
+                if stack.len() == 1
+                    && property.name == "METHOD"
+                    && !property.value.trim().eq_ignore_ascii_case("PUBLISH")
+                {
+                    snapshot_methods_only = false;
+                }
                 if stack.len() == 2 && stack[1] == "VEVENT" {
                     if let Some(event) = current.as_mut() {
                         if event.props.len() < 500 {
@@ -470,10 +479,15 @@ pub(crate) fn parse_calendar(content: &str) -> Result<Calendar> {
             }
         }
     }
-    if !seen_calendar || !stack.is_empty() {
+    if calendar_count == 0 || !stack.is_empty() || events.len() + todos > MAX_COMPONENTS {
         return Err(AppError::validation("content"));
     }
-    Ok(Calendar { events, todos })
+    Ok(Calendar {
+        events,
+        todos,
+        calendar_count,
+        snapshot_methods_only,
+    })
 }
 
 // ---- Import conversion ----
@@ -893,46 +907,7 @@ fn apply(
         area_id,
         task_id: existing.as_ref().and_then(|stored| stored.task_id.clone()),
     };
-    // Exceptions: EXDATEs and RECURRENCE-ID overrides that name occurrences.
-    let mut exceptions: Vec<StoredException> = Vec::new();
-    if let Some(rule) = &converted.rule {
-        let start = converted.span.start_day();
-        for day in &converted.exdates {
-            if rule.includes(start, *day) {
-                exceptions.push(StoredException {
-                    occurrence_date: rule::format_date(*day),
-                    replacement: None,
-                });
-            }
-        }
-        for (item, raw) in overrides {
-            let Some(day) = item.recurrence_id else {
-                continue;
-            };
-            if !rule.includes(start, day) || item.span.all_day != converted.span.all_day {
-                report.skipped += 1;
-                note(report, Some(&item), raw, "orphan_override");
-                continue;
-            }
-            let key = rule::format_date(day);
-            exceptions.retain(|exception| exception.occurrence_date != key);
-            exceptions.push(StoredException {
-                occurrence_date: key,
-                replacement: (!item.cancelled).then_some((
-                    item.title,
-                    item.notes,
-                    item.location,
-                    item.span,
-                )),
-            });
-        }
-        exceptions.sort_by(|a, b| a.occurrence_date.cmp(&b.occurrence_date));
-    } else {
-        for (item, raw) in overrides {
-            report.skipped += 1;
-            note(report, Some(&item), raw, "orphan_override");
-        }
-    }
+    let exceptions = converted_exceptions(&converted, overrides, report);
     let ics_uid = local.is_none().then_some(converted.uid.as_str());
     match existing {
         Some(stored) => {
@@ -984,6 +959,144 @@ fn apply(
         }
     }
     Ok(())
+}
+
+fn converted_exceptions(
+    converted: &Converted,
+    overrides: Vec<(Converted, &RawEvent)>,
+    report: &mut ImportReport,
+) -> Vec<StoredException> {
+    // Exceptions: EXDATEs and RECURRENCE-ID overrides that name occurrences.
+    let mut exceptions: Vec<StoredException> = Vec::new();
+    if let Some(rule) = &converted.rule {
+        let start = converted.span.start_day();
+        for day in &converted.exdates {
+            if rule.includes(start, *day) {
+                exceptions.push(StoredException {
+                    occurrence_date: rule::format_date(*day),
+                    replacement: None,
+                });
+            }
+        }
+        for (item, raw) in overrides {
+            let Some(day) = item.recurrence_id else {
+                continue;
+            };
+            if !rule.includes(start, day) || item.span.all_day != converted.span.all_day {
+                report.skipped += 1;
+                note(report, Some(&item), raw, "orphan_override");
+                continue;
+            }
+            let key = rule::format_date(day);
+            exceptions.retain(|exception| exception.occurrence_date != key);
+            exceptions.push(StoredException {
+                occurrence_date: key,
+                replacement: (!item.cancelled).then_some((
+                    item.title,
+                    item.notes,
+                    item.location,
+                    item.span,
+                )),
+            });
+        }
+        exceptions.sort_by(|a, b| a.occurrence_date.cmp(&b.occurrence_date));
+    } else {
+        for (item, raw) in overrides {
+            report.skipped += 1;
+            note(report, Some(&item), raw, "orphan_override");
+        }
+    }
+    exceptions
+}
+
+pub(super) fn snapshot(
+    content: &str,
+    zone: &str,
+) -> Result<Vec<(String, super::external::Payload)>> {
+    time::zone(zone, "timeZone")?;
+    let calendar = parse_calendar(content)?;
+    if calendar.calendar_count != 1 || !calendar.snapshot_methods_only {
+        return Err(AppError::validation("snapshot"));
+    }
+    let mut masters = Vec::new();
+    let mut overrides: HashMap<String, Vec<(Converted, &RawEvent)>> = HashMap::new();
+    let mut master_ids = BTreeSet::new();
+    let mut override_ids = BTreeSet::new();
+    for raw in &calendar.events {
+        let uid = raw
+            .text("UID")
+            .filter(|value| !value.is_empty() && value.len() <= 255)
+            .ok_or_else(|| AppError::validation("uid"))?;
+        let detached = raw.first("RECURRENCE-ID");
+        let cancelled = raw
+            .text("STATUS")
+            .is_some_and(|value| value.eq_ignore_ascii_case("CANCELLED"));
+        if detached.is_none() {
+            if !master_ids.insert(uid) {
+                return Err(AppError::validation("uid"));
+            }
+            if cancelled {
+                continue;
+            }
+        }
+        // A cancelled override may supply its recurrence key without DTSTART.
+        let cancellation;
+        let event =
+            if let Some(key) = detached.filter(|_| cancelled && raw.first("DTSTART").is_none()) {
+                let mut invalidated = raw.clone();
+                let mut start = key.clone();
+                start.name = "DTSTART".into();
+                invalidated.props.push(start);
+                cancellation = invalidated;
+                &cancellation
+            } else {
+                raw
+            };
+        let item = convert(event, zone).map_err(|_| AppError::validation("event"))?;
+        if item.notes_out.contains(&"unknown_time_zone") {
+            return Err(AppError::validation("eventTimeZone"));
+        }
+        if item.notes_out.contains(&"unsupported_rule")
+            || detached.is_some_and(|key| key.params.iter().any(|(name, _)| name == "RANGE"))
+        {
+            return Err(AppError::validation("recurrence"));
+        }
+        if let Some(day) = item.recurrence_id {
+            if !override_ids.insert((item.uid.clone(), day)) {
+                return Err(AppError::validation("recurrence"));
+            }
+            overrides
+                .entry(item.uid.clone())
+                .or_default()
+                .push((item, raw));
+        } else {
+            masters.push(item);
+        }
+    }
+    let mut output = Vec::with_capacity(masters.len());
+    let mut report = ImportReport::default();
+    for master in masters {
+        let own = overrides.remove(&master.uid).unwrap_or_default();
+        let exceptions = converted_exceptions(&master, own, &mut report);
+        if report.skipped != 0 {
+            return Err(AppError::validation("recurrence"));
+        }
+        output.push((
+            master.uid,
+            super::external::Payload {
+                title: master.title,
+                notes: master.notes,
+                location: master.location,
+                span: master.span,
+                rule: master.rule.as_ref().map(Rule::to_rrule),
+                exceptions,
+            },
+        ));
+    }
+    if !overrides.is_empty() {
+        return Err(AppError::validation("recurrence"));
+    }
+    Ok(output)
 }
 
 // ---- Export ----

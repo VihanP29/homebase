@@ -9,6 +9,7 @@ import { blocksRangeKey } from '../features/schedule/query'
 import { tasksKey } from '../features/tasks/query'
 import CalendarPage from '../features/calendar/CalendarPage'
 import type { Occurrence, OccurrenceRange } from '../features/calendar/contracts'
+import { ExternalCalendarSettings } from '../features/calendar/ExternalCalendarSettings'
 import { EventPanel } from '../features/calendar/EventPanel'
 import { viewRange } from '../features/calendar/grid'
 import { occurrencesKey } from '../features/calendar/query'
@@ -105,5 +106,42 @@ describe('calendar surfaces render', () => {
     expect(upcoming).toContain('COMP 301 – Lecture')
     const empty = render(<UpcomingEventsWidget config={{ title: 'Soon', days: 3, limit: 8 }} />, [])
     expect(empty).toContain('Loading events')
+  })
+})
+
+
+describe('external calendars', () => {
+  const incoming: Occurrence = { ...lecture, externalSource: 'Synthetic source', areaId: null, taskId: null }
+
+  it('offers opt-in Settings and presents the file-only policy', () => {
+    const client = new QueryClient()
+    client.setQueryData(['calendar', 'external-sources'], [
+      { id: lecture.eventId, name: 'Synthetic source', timeZone: 'UTC', enabled: true, eventCount: 3, revision: 0, lastSyncedAt: 1_800_000_000_000 },
+      { id: trip.eventId, name: 'Paused source', timeZone: 'UTC', enabled: false, eventCount: 1, revision: 0, lastSyncedAt: null },
+    ])
+    const html = renderToString(<QueryClientProvider client={client}><ExternalCalendarSettings /></QueryClientProvider>)
+    for (const text of ['External calendars', 'Enable read-only file sync', 'Add external calendar',
+      'Choose latest .ics export', 'Paused source', 'Disable', 'read-only']) {
+      expect(html).toContain(text)
+    }
+    expect(html.match(/type="file"/g)).toHaveLength(1)
+  })
+
+  it('renders synced events as selectable and read-only in the detail panel and time grid', () => {
+    const details = render(<EventPanel selection={{ kind: 'event', occurrence: incoming }} areas={[]} tasks={[]} onClose={noop}
+      onEdit={noop} onDuplicate={noop} onDeleted={noop} onScheduleTask={noop} onDeleteBlock={noop}
+      scheduling={false} schedulingError={null} />, [])
+    expect(details).toContain('Synthetic source')
+    expect(details).toContain('Read-only')
+    expect(details).not.toContain('Edit event')
+    expect(details).not.toContain('Delete event')
+    const grid = render(<TimeGrid dates={[today]} today={today} nowMs={at(today, 10)}
+      occurrences={[incoming, { ...trip, externalSource: 'Synthetic source' }]} blocks={[]}
+      tasks={{ deadlines: () => [], planned: () => [], milestones: () => [] }}
+      layers={{ events: true, deadlines: false, tasks: false }} areas={new Map()} selected={null} handlers={handlers} />, [])
+    expect(grid).toContain('draggable="false"')
+    expect(grid).toContain('read-only')
+    expect(grid).not.toContain('calendar-resize')
+    expect(grid).not.toContain('Alt plus arrow keys move it')
   })
 })

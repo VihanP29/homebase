@@ -11,6 +11,7 @@ import {
   recurrenceSummary, segmentOn, shiftedTiming, stepFocus, timedTiming, upcomingByDay, viewRange, weekdayCode,
 } from '../features/calendar/grid'
 import { downloadText, exportFileName, importMessages, importSummary, readIcsFile } from '../features/calendar/ics'
+import { isExternalCalendar, isSnapshotChanges, snapshotSummary } from '../features/calendar/external'
 import { keyShift } from '../features/calendar/TimeGrid'
 import { decodeItineraryWidget, decodeUpcomingEventsWidget } from '../features/calendar/widgets'
 
@@ -215,5 +216,19 @@ describe('ICS helpers and widgets', () => {
     expect(decodeUpcomingEventsWidget(1, { title: 'Soon', days: 7, limit: 8 })).toEqual({ title: 'Soon', days: 7, limit: 8 })
     expect(decodeUpcomingEventsWidget(1, { title: 'Soon', days: 31, limit: 8 })).toBeUndefined()
     expect(decodeUpcomingEventsWidget(1, { title: '', days: 7, limit: 8 })).toBeUndefined()
+  })
+})
+
+describe('external calendar sync contracts', () => {
+  it('accepts a cached source, counts snapshot changes, and refuses invalid revisions', () => {
+    const source = { id: timed().eventId, name: 'Workshop', timeZone: 'UTC', enabled: false, lastSyncedAt: null, revision: 3, eventCount: 5 }
+    expect(isExternalCalendar(source)).toBe(true)
+    expect(isExternalCalendar({ ...source, revision: -1 })).toBe(false)
+    const changes = { added: 1, updated: 2, removed: 3, unchanged: 4 }
+    expect(isSnapshotChanges(changes)).toBe(true)
+    expect(isSnapshotChanges({ ...changes, added: -1 })).toBe(false)
+    expect(snapshotSummary(changes)).toBe('1 added · 2 updated · 3 removed · 4 unchanged')
+    expect(isOccurrence(timed({ externalSource: 'Workshop' }))).toBe(true)
+    expect(isOccurrence({ ...timed(), externalSource: 456 })).toBe(false)
   })
 })
