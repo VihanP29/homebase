@@ -13,6 +13,7 @@ import { createBlockOptions, deleteBlockOptions, rescheduleBlockOptions, useTime
 import { useTasks, useToday } from '../tasks/query'
 import type { Occurrence, Scope, TaskExport, Timing } from './contracts'
 import { EventDialog, ScopeDialog } from './EventDialog'
+import { ExternalCalendarManager } from './ExternalCalendarSettings'
 import { EventPanel, selectionKey, type Selection } from './EventPanel'
 import {
   allDayTiming, datesOf, deadlinesOn, layerLabels, layers as layerIds, localDateOf, occurrenceKey, parseCalendarParam,
@@ -48,6 +49,7 @@ type Dialogs =
   | { kind: 'duplicate'; occurrence: Occurrence }
   | { kind: 'import-report'; report: ImportReport }
   | { kind: 'export' }
+  | { kind: 'external' }
   | { kind: 'delete-block'; block: TimeBlock }
   | null
 
@@ -115,7 +117,8 @@ export default function CalendarPage() {
     if (!selection) return null
     if (selection.kind === 'event') {
       const found = occurrenceList.find(item => occurrenceKey(item) === occurrenceKey(selection.occurrence))
-      return found ? { kind: 'event', occurrence: found } : selection
+      if (found) return { kind: 'event', occurrence: found }
+      return selection.occurrence.externalSource ? null : selection
     }
     if (selection.kind === 'block') {
       const found = blockList.find(item => item.id === selection.block.id)
@@ -145,7 +148,7 @@ export default function CalendarPage() {
       kind: 'create', timing: minutes === null ? allDayTiming(date, 1, systemZone()) : timedTiming(date, minutes, 60, systemZone()),
     }),
     onShiftEvent: (occurrence, shift: Shift) => {
-      if (occurrence.allDay && shift.days === 0) return
+      if (occurrence.externalSource || (occurrence.allDay && shift.days === 0)) return
       const timing = shiftedTiming(occurrence, shift.days, shift.minutes, systemZone(), occurrence.allDay ? 0 : shift.resize)
       const offset = shift.days * 86_400_000 + shift.minutes * 60_000
       const preview = occurrence.allDay
@@ -220,6 +223,7 @@ export default function CalendarPage() {
           <span className="calendar-dot" aria-hidden="true" />{layerLabels[layer]}</Button>)}
       </div>
       <Menu label="More calendar actions">{close => <>
+        <button type="button" onClick={() => { close(); setDialog({ kind: 'external' }) }}>External calendars…</button>
         <button type="button" onClick={() => { close(); fileInput.current?.click() }}>Import .ics file…</button>
         <button type="button" onClick={() => { close(); setDialog({ kind: 'export' }) }}>Export .ics file…</button>
       </>}</Menu>
@@ -274,6 +278,8 @@ export default function CalendarPage() {
     {(dialog?.kind === 'edit' || dialog?.kind === 'duplicate') && <SeriesDialog key={dialog.kind} mode={dialog.kind} occurrence={dialog.occurrence}
       areas={areaList} tasks={taskList} onClose={() => setDialog(null)} onSaved={message => setStatus(message)} />}
     {dialog?.kind === 'import-report' && <ImportReportDialog report={dialog.report} onClose={() => setDialog(null)} />}
+    {dialog?.kind === 'external' && <Dialog title="External calendars" onClose={() => setDialog(null)}
+      actions={<Button onClick={() => setDialog(null)}>Done</Button>}><ExternalCalendarManager /></Dialog>}
     {dialog?.kind === 'export' && <ExportDialog today={today} onClose={() => setDialog(null)} />}
     {dialog?.kind === 'delete-block' && <ConfirmDialog title="Remove time block?"
       message={`“${dialog.block.title}” leaves the calendar and planner. A linked task keeps its planned date and deadline.`}
@@ -330,7 +336,7 @@ function ExportDialog({ today, onClose }: { today: string; onClose: () => void }
       onSuccess: value => { setText(value); downloadText(value, name) },
     })}>{exporter.isPending ? 'Exporting…' : 'Export .ics'}</Button>
   </>}>
-    <p>Exports every event, with repeats and changed occurrences, as an iCalendar file.</p>
+    <p>Exports your Homebase events, including repeats and changed occurrences, as an iCalendar file.</p>
     <fieldset className="calendar-scope">
       <legend>Task deadlines</legend>
       {([['none', 'Don’t include'], ['events', 'As all-day events'], ['todos', 'As to-dos (VTODO)']] as const).map(([value, label]) =>

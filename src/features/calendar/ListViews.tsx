@@ -31,10 +31,11 @@ export function MonthGrid({ focus, today, occurrences, blocks, tasks, layers, ar
         const chips: { key: string; node: ReactNode }[] = []
         if (layers.events) for (const item of occurrences.filter(o => occursOn(o, date))) {
           const key = `event:${occurrenceKey(item)}`
-          chips.push({ key, node: <button type="button" draggable className={`calendar-pill${item.allDay ? '' : ' timed'}${selected === key ? ' selected' : ''}`}
+          chips.push({ key, node: <button type="button" draggable={!item.externalSource} className={`calendar-pill${item.externalSource ? ' external' : ''}${item.allDay ? '' : ' timed'}${selected === key ? ' selected' : ''}`}
             data-color={color(areas, item.areaId)} aria-pressed={selected === key}
-            onDragStart={event => { event.dataTransfer.setData(EVENT_MIME, occurrenceKey(item)); event.dataTransfer.effectAllowed = 'move' }}
-            onKeyDown={event => { const shift = keyShift(event); if (shift) { event.preventDefault(); handlers.onShiftEvent(item, shift) } }}
+            aria-label={item.externalSource ? `${item.title}, ${item.externalSource}, read-only` : undefined}
+            onDragStart={item.externalSource ? undefined : event => { event.dataTransfer.setData(EVENT_MIME, occurrenceKey(item)); event.dataTransfer.effectAllowed = 'move' }}
+            onKeyDown={item.externalSource ? undefined : event => { const shift = keyShift(event); if (shift) { event.preventDefault(); handlers.onShiftEvent(item, shift) } }}
             onClick={() => handlers.onSelect({ kind: 'event', occurrence: item })}>
             {!item.allDay && <span className="calendar-dot" aria-hidden="true" />}{item.title}</button> })
         }
@@ -120,7 +121,7 @@ export function AgendaList({ focus, occurrences, blocks, tasks, layers, areas, s
           const select = () => onSelect(row.kind === 'event' ? { kind: 'event', occurrence: row.occurrence }
             : row.kind === 'block' ? { kind: 'block', block: row.block } : { kind: 'task', task: row.task, reason: row.reason })
           const [time, title, detail, area] = row.kind === 'event'
-            ? [row.occurrence.allDay ? 'All day' : formatInstant(row.occurrence.startMs!), row.occurrence.title, row.occurrence.location, row.occurrence.areaId]
+            ? [row.occurrence.allDay ? 'All day' : formatInstant(row.occurrence.startMs!), row.occurrence.title, row.occurrence.externalSource ? `${row.occurrence.externalSource} · Read-only` : row.occurrence.location, row.occurrence.areaId]
             : row.kind === 'block' ? [formatInstant(row.block.startMs), row.block.title, 'Time block', row.block.areaId]
               : [row.reason === 'deadline' ? 'Due' : 'Planned', row.task.title, row.reason === 'deadline' ? 'Deadline' : 'Task', null]
           return <li key={row.key}>

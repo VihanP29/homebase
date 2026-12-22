@@ -376,6 +376,12 @@ fn main() {
             commands::calendar::delete_calendar_event,
             commands::calendar::import_calendar_ics,
             commands::calendar::export_calendar_ics,
+            commands::calendar::list_external_calendars,
+            commands::calendar::connect_external_calendar,
+            commands::calendar::set_external_calendar_enabled,
+            commands::calendar::remove_external_calendar,
+            commands::calendar::preview_external_calendar,
+            commands::calendar::refresh_external_calendar,
             // M2 Agent F (planner)
             commands::planner::get_planner_day,
             commands::planner::save_daily_plan,

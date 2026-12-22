@@ -127,10 +127,11 @@ export function TimeGrid({ dates, today, nowMs, occurrences, blocks, tasks, laye
         onDragOver={event => { if (event.dataTransfer.types.includes(EVENT_MIME)) event.preventDefault() }} onDrop={allDayDrop(date)}>
         {layers.events && occurrences.filter(item => item.allDay && occursOn(item, date)).map(item => {
           const key = `event:${occurrenceKey(item)}`
-          return <button key={key} type="button" draggable className={`calendar-pill${selected === key ? ' selected' : ''}`}
+          return <button key={key} type="button" draggable={!item.externalSource} className={`calendar-pill${item.externalSource ? ' external' : ''}${selected === key ? ' selected' : ''}`}
             data-color={color(areas, item.areaId)} aria-pressed={selected === key}
-            onDragStart={event => { event.dataTransfer.setData(EVENT_MIME, occurrenceKey(item)); event.dataTransfer.effectAllowed = 'move' }}
-            onKeyDown={event => { const shift = keyShift(event); if (shift) { event.preventDefault(); handlers.onShiftEvent(item, shift) } }}
+            aria-label={item.externalSource ? `${item.title}, ${item.externalSource}, read-only` : undefined}
+            onDragStart={item.externalSource ? undefined : event => { event.dataTransfer.setData(EVENT_MIME, occurrenceKey(item)); event.dataTransfer.effectAllowed = 'move' }}
+            onKeyDown={item.externalSource ? undefined : event => { const shift = keyShift(event); if (shift) { event.preventDefault(); handlers.onShiftEvent(item, shift) } }}
             onClick={() => handlers.onSelect({ kind: 'event', occurrence: item })}>{item.title}</button>
         })}
         {layers.deadlines && tasks.milestones(date).map(item => <MilestonePill key={`m:${item.id}`} milestone={item} />)}
@@ -177,26 +178,29 @@ export function TimeGrid({ dates, today, nowMs, occurrences, blocks, tasks, laye
             const title = item.kind === 'event' ? item.occurrence.title : item.block.title
             const startMs = item.kind === 'event' ? item.occurrence.startMs! : item.block.startMs
             const endMs = item.kind === 'event' ? item.occurrence.endMs! : item.block.endMs
+            const external = item.kind === 'event' ? item.occurrence.externalSource : undefined
             const area = item.kind === 'event' ? item.occurrence.areaId : item.block.areaId
             return <div key={item.key} role="button" tabIndex={0}
-              className={`calendar-item ${item.kind}${selected === baseKey ? ' selected' : ''}${dragging ? ' dragging' : ''}`}
+              className={`calendar-item ${item.kind}${selected === baseKey ? ' selected' : ''}${dragging ? ' dragging' : ''}${external ? ' external' : ''}`}
               data-color={color(areas, area)} aria-pressed={selected === baseKey}
-              aria-label={`${title}, ${formatInstant(startMs)} to ${formatInstant(endMs)}${item.kind === 'block' ? ', time block' : ''}. Alt plus arrow keys move it.`}
+              aria-label={`${title}, ${formatInstant(startMs)} to ${formatInstant(endMs)}${item.kind === 'block' ? ', time block' : ''}${external ? `, ${external}, read-only.` : '. Alt plus arrow keys move it.'}`}
               style={{
                 top: (start / 60) * HOUR_PX, height: Math.max(18, ((Math.max(end, start + 15) - start) / 60) * HOUR_PX - 2),
                 left: `calc(${(lane.lane / lane.lanes) * 100}% + 2px)`, width: `calc(${100 / lane.lanes}% - 4px)`,
                 transform: dragging?.mode === 'move' && dragging.days ? `translateX(${dragging.days * 100}%)` : undefined,
               }}
-              onPointerDown={pointerDown(item, 'move')} onPointerMove={pointerMove} onPointerUp={pointerUp(item)}
+              onClick={external ? () => select(item) : undefined}
+              onPointerDown={external ? undefined : pointerDown(item, 'move')}
+              onPointerMove={external ? undefined : pointerMove} onPointerUp={external ? undefined : pointerUp(item)}
               onPointerCancel={() => setDrag(null)}
               onKeyDown={event => {
                 if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); select(item); return }
                 const shift = keyShift(event)
-                if (shift) { event.preventDefault(); shiftOf(item, shift) }
+                if (shift && !external) { event.preventDefault(); shiftOf(item, shift) }
               }}>
               <span className="calendar-item-title">{title}</span>
               <span className="calendar-item-time">{formatInstant(startMs)}</span>
-              <span className="calendar-resize" aria-hidden="true" onPointerDown={pointerDown(item, 'resize')} />
+              {!external && <span className="calendar-resize" aria-hidden="true" onPointerDown={pointerDown(item, 'resize')} />}
             </div>
           })}
         </div>

@@ -98,6 +98,12 @@ fn main() {
             "delete_calendar_event",
             "import_calendar_ics",
             "export_calendar_ics",
+            "list_external_calendars",
+            "connect_external_calendar",
+            "set_external_calendar_enabled",
+            "remove_external_calendar",
+            "preview_external_calendar",
+            "refresh_external_calendar",
             // M3 Agent H (projects)
             "get_projects",
             "get_project",
