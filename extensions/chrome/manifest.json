@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Homebase Capture",
+  "version": "0.1.0",
+  "description": "Send the current page to your local Homebase app for review.",
+  "permissions": ["activeTab"],
+  "action": {
+    "default_title": "Capture in Homebase",
+    "default_popup": "popup.html"
+  }
+}

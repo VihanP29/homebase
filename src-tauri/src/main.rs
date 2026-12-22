@@ -254,6 +254,7 @@ fn main() {
         // Native notifications are sent from Rust only (reminders, Agent G);
         // no notification permission is granted to any webview.
         .plugin(tauri_plugin_notification::init())
+        .manage(commands::capture_handoff::HandoffQueue::default())
         .setup(|app| {
             // Bundles use the per-identifier app data folder; only `tauri dev`
             // uses the repository's `.homebase-dev` profile.
@@ -335,6 +336,9 @@ fn main() {
             // Agent B (capture)
             commands::capture::get_inbox,
             commands::capture::get_capture_destinations,
+            commands::capture_handoff::get_capture_handoffs,
+            commands::capture_handoff::save_capture_handoff,
+            commands::capture_handoff::discard_capture_handoff,
             commands::capture::capture_item,
             commands::capture::convert_inbox_items,
             commands::capture::archive_inbox_items,
@@ -651,6 +655,10 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("start Homebase");
     app.run(|handle, event| {
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Opened { urls } = &event {
+            commands::capture_handoff::on_opened(handle, urls);
+        }
         if matches!(event, tauri::RunEvent::Exit) {
             handle.state::<DatabaseWorker>().shutdown();
         }

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { ErrorBoundary } from '../components/ui'
 import HomePage from '../features/home/HomePage'
 import { useOpenCaptureEvents } from '../features/capture/useOpenCapture'
+import { ExternalCaptureReview } from '../features/capture/ExternalCaptureReview'
 import CommandPalette from '../features/search/CommandPalette'
 import { useSettings, useSettingsEvents } from '../features/settings/query'
 import { useCalendarEvents } from '../features/calendar/query'
@@ -139,5 +140,6 @@ export default function App() {
       </main>
     </div>
     <CommandPalette />
+    <ExternalCaptureReview />
   </div>
 }

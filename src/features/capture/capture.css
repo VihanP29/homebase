@@ -62,3 +62,23 @@
 .shortcut-recorder kbd { font: inherit; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
 .private-gate { display: grid; gap: 8px; justify-items: start; padding: 12px; border-radius: 8px; border: 1px dashed var(--border); }
 .stacked-field { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+
+.capture-handoff-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+  user-select: text;
+}
+.capture-handoff-reminder {
+  position: fixed;
+  inset-inline-end: 1rem;
+  inset-block-end: 1rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .6rem;
+  border: 1px solid var(--border);
+  border-radius: .6rem;
+  background: var(--surface);
+}

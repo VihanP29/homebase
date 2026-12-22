@@ -381,7 +381,7 @@ fn header(request: &Request<'_>, name: &str) -> Result<String> {
 }
 
 /// Decodes `encodeURIComponent` output. Invalid escapes or UTF-8 are rejected.
-fn percent_decode(value: &str) -> Option<String> {
+pub(super) fn percent_decode(value: &str) -> Option<String> {
     let bytes = value.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut index = 0;
