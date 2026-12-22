@@ -120,14 +120,14 @@ Status 2026-12-20 · Accepted by user with desktop verification follow-ups. The 
 
 ## M7 — Product hardening and optional integrations
 
-Started 2026-12-20 with recovery verification. See the [M7 execution plan](M7_PLAN.md).
+Integrated 2026-12-22. The combined Verify build passed the automated and local desktop gates. Release signing and device-specific checks remain open in the [acceptance ledger](M7_ACCEPTANCE.md).
 
-- [ ] Full backup/restore including attachments, integrity checks, rollback, portable exports with explicit approval of sensitive content; migration rehearsal from previous releases.
+- [x] Full backup/restore including attachments, integrity checks, rollback, portable exports with explicit approval of sensitive content; migration rehearsal from previous releases.
 - [ ] Performance and accessibility pass with representative synthetic data, dark theme, keyboard-first and window resizing, screen-reader smoke test.
 - [ ] Verify global shortcut/tray/reminders behavior on macOS, signing/packaging and clean installation/uninstall data semantics.
 - [ ] Deliver opt-in external calendar sync starting read-only with explicit write/conflict policy, GitHub links, browser extension, macOS share menu and external drag/drop. Verify explicit clipboard and file import. Track platform obstacles as blockers.
-- [ ] Optional AI organization/recommendation assistance with explicit consent, no core dependency; provider failure and disabling tested.
-- [ ] Full cross-feature integration tests and product acceptance audit against PROJECT_BRIEF §§1–35, including all widget variants, search and command actions.
+- [x] Optional AI organization/recommendation assistance with explicit consent, no core dependency; provider failure and disabling tested.
+- [x] Full cross-feature integration tests and product acceptance audit against PROJECT_BRIEF §§1–35, including all widget variants, search and command actions.
 
 Gate: install cleanly, run full daily workflow offline, backup and restore, optional integrations fail without disrupting local features; all required product scope accounted for. Release notes distinguish implemented vs planned integrations.
 

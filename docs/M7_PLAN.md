@@ -1,6 +1,6 @@
 # M7 execution plan
 
-Started 2026-12-20 after M6 approval. Use synthetic profiles and the local-first architecture. The [roadmap](ROADMAP.md) defines the full acceptance gate.
+Integrated 2026-12-22. Platform release verification remains open in [the acceptance ledger](M7_ACCEPTANCE.md). The milestone started after M6 approval. Use synthetic profiles and the local-first architecture. The [roadmap](ROADMAP.md) defines the full acceptance gate.
 
 | Order | Work | Verification |
 |---|---|---|

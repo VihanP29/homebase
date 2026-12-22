@@ -1,10 +1,10 @@
 # Homebase — Development progress
 
-**2026-12-20 · M6 accepted. M7 in progress.** [M6 plan](M6_PLAN.md) · M5 accepted with follow-ups · M4 approved with follow-ups. [M4 plan](M4_PLAN.md) · M3 approved · **2026-12-16 · M2 accepted with follow-ups.** [M2 plan](M2_PLAN.md) · M1 approved. [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
+**2026-12-22 · M7 integrated. Release verification remains open.** [M6 plan](M6_PLAN.md) · M5 accepted with follow-ups · M4 approved with follow-ups. [M4 plan](M4_PLAN.md) · M3 approved · **2026-12-16 · M2 accepted with follow-ups.** [M2 plan](M2_PLAN.md) · M1 approved. [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
 
 ## Current checkpoint
 
-M6 integration is on `main` at `004079c`. The automated gate and targeted desktop smoke run passed. See [manual checks 6.1–6.23](MANUAL_VERIFICATION.md) for remaining verification. The user accepted M6 and directed M7 to begin. See the [M7 execution plan](M7_PLAN.md).
+M6 integration is on `main` at `004079c`. The automated gate and targeted desktop smoke run passed. See [manual checks 6.1–6.23](MANUAL_VERIFICATION.md) for remaining verification. The user accepted M6. M7 is integrated on main with automated and packaged evidence in the [acceptance ledger](M7_ACCEPTANCE.md).
 
 ### Original foundation checkpoint
 
@@ -24,7 +24,7 @@ M6 integration is on `main` at `004079c`. The automated gate and targeted deskto
 | M4 Learning/discovery | Approved with follow-ups | All four slices merged on `main` with lead integration. 240 frontend and 271 Rust tests pass, including `tests/m4_gate.rs`; typecheck, build, fmt and strict Clippy pass. Desktop run 1 (2026-12-19): 24/26 passed; the 2 failures are fixed and await retest (4.5, 4.14, 4.15). ADR-046–049. |
 | M5 Reflection/history | Accepted with follow-ups (user directed M6, 2026-12-19) | All four slices merged on `main` with lead integration. 311 frontend and 323 Rust tests pass, including `tests/m5_gate.rs` (all five gate items); typecheck, build, fmt and strict Clippy pass. Not yet run in the desktop app (checks 5.1–5.31). Open: journal entries are not yet offered by rediscovery (the per-entry consent flag is stored and enforced as off). ADR-050–054. |
 | M6 Everyday life | Accepted with follow-ups | All slices merged. Combined gate and desktop smoke passed. See [M6 handoff](M6_HANDOFF.md) and the integration log below. |
-| M7 Hardening/integrations | In progress | Initial slice covers backup attachment integrity. See [M7_PLAN](M7_PLAN.md). |
+| M7 Hardening/integrations | Integrated. Release verification open. | 396 frontend and 380 Rust tests passed. The signed local Verify app passed the combined smoke run. Remaining platform checks are in the [acceptance ledger](M7_ACCEPTANCE.md). |
 
 Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A milestone is Verified only if acceptance gate and evidence exist. Keep individual slice checkboxes in ROADMAP.md current; do not maintain conflicting duplicate checklists here.
 
@@ -418,6 +418,12 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Verified 341 Vitest and 366 Rust tests, TypeScript, the production build, rustfmt and strict offline Clippy. The new Rust test checks shared files, omitted links, explicit consent and failure without publication for corrupt or missing files.
 - In the separate signed `app.homebase.verify-m7-files` build, attached a synthetic text file to a journal entry. Settings preview showed one 30-byte file. Saving required consent. Verified the exported file’s bytes, hash and journal relationship on disk.
 - Broader record coverage and portable import remain open. M7 desktop accessibility, performance and optional integrations remain on the roadmap.
+
+### 2026-12-22 · M7 integrated and verified locally · main
+
+- Merged read-only external calendar snapshots at `95e50b9`, desktop and menu bar at `7552b9c`, and browser and macOS Share handoffs at `e5e84b6`. Added GitHub shortcuts, on-device tag suggestions, journal rediscovery and combined release gates.
+- Combined suite passed with 396 frontend and 380 Rust tests. Verified the signed Verify bundle, its embedded Share extension and PlugInKit registration. The desktop run covered capture review and discard, pasted text, local file import, read-only calendar refresh, GitHub shortcut rendering, AI suggestions, dark and narrow layouts, menu bar close behavior and records surviving a replacement bundle.
+- Public signing and notarization are blocked by missing credentials. The browser popup and native Share sheet, physical shortcut and native notification, continuous drag performance and VoiceOver narration are still open. See the [M7 acceptance ledger](M7_ACCEPTANCE.md) and [release notes](M7_RELEASE_NOTES.md).
 
 ### Session template
 - Date / agent / branch / commit:

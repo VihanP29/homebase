@@ -161,6 +161,14 @@ Search projects transaction descriptions only, bill names and notes, and shoppin
 
 Layout instances keep configurations and references. Shared quick links use version 2 with a legacy list until explicit import. Other M6 widgets use version 1. Photos never embed files into layout JSON.
 
+### M7 compatibility and integration data
+
+Migration 033 expands the recommendation category and feedback type allowlists while preserving existing rows. Journal eligibility is still the per-entry flag. Journal deletion or opt-out removes its recommendation feedback. Discovery reads the date label, revision and creation time.
+
+Migration 034 adds `external_calendar_sources` and `external_calendar_events`. A source has its own display name, zone, enabled flag, revision and last successful refresh. Each cached event belongs to one source and retains a stable local ID keyed by the provider UID. A refresh replaces that source's snapshot transactionally. These rows never become local editable events.
+
+The menu bar preference lives in existing SQLite settings. Capture handoff and AI consent are session state. Neither is backed up.
+
 ## 6. Dashboard, settings and search
 
 | Table | Core fields | Relationships / invariants |
