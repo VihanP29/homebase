@@ -54,6 +54,7 @@ pub enum EntityType {
     Resource,
     LearningTopic,
     Project,
+    JournalEntry,
 }
 
 impl EntityType {
@@ -63,6 +64,7 @@ impl EntityType {
             Self::Resource => "resource",
             Self::LearningTopic => "learning_topic",
             Self::Project => "project",
+            Self::JournalEntry => "journal_entry",
         }
     }
 
@@ -72,6 +74,7 @@ impl EntityType {
             "resource" => Some(Self::Resource),
             "learning_topic" => Some(Self::LearningTopic),
             "project" => Some(Self::Project),
+            "journal_entry" => Some(Self::JournalEntry),
             _ => None,
         }
     }
@@ -83,6 +86,7 @@ impl EntityType {
             Self::Resource => ("resources", "title"),
             Self::LearningTopic => ("learning_topics", "title"),
             Self::Project => ("projects", "name"),
+            Self::JournalEntry => ("journal_entries", "title"),
         }
     }
 }
@@ -132,10 +136,11 @@ pub enum Category {
     Try,
     Learning,
     Project,
+    Journal,
 }
 
 impl Category {
-    pub const ALL: [Category; 17] = [
+    pub const ALL: [Category; 18] = [
         Self::MovieTv,
         Self::Book,
         Self::Podcast,
@@ -153,6 +158,7 @@ impl Category {
         Self::Try,
         Self::Learning,
         Self::Project,
+        Self::Journal,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -174,6 +180,7 @@ impl Category {
             Self::Try => "try",
             Self::Learning => "learning",
             Self::Project => "project",
+            Self::Journal => "journal",
         }
     }
 
@@ -202,6 +209,7 @@ impl Category {
             Self::Try => "Something to try",
             Self::Learning => "Learning topic",
             Self::Project => "Project idea",
+            Self::Journal => "Journal entry",
         }
     }
 
@@ -212,9 +220,11 @@ impl Category {
             Self::Podcast => Activity::Listen,
             Self::Restaurant | Self::Place | Self::Travel => Activity::GoOut,
             Self::Hobby | Self::Recipe | Self::Try | Self::Project => Activity::Make,
-            Self::Interest | Self::StartupIdea | Self::Question | Self::Inspiration => {
-                Activity::Reflect
-            }
+            Self::Interest
+            | Self::StartupIdea
+            | Self::Question
+            | Self::Inspiration
+            | Self::Journal => Activity::Reflect,
             Self::Learning => Activity::Learn,
         }
     }
@@ -833,6 +843,18 @@ pub fn validate_schema(connection: &Connection) -> Result<()> {
         |row| row.get(0),
     )?;
     if row != 1 {
+        return Err(AppError::new(ErrorCode::Unavailable));
+    }
+    Ok(())
+}
+
+pub(crate) fn validate_journal_rediscovery(connection: &Connection) -> Result<()> {
+    let triggers: u32 = connection.query_row(
+        "SELECT count(*) FROM sqlite_schema WHERE type='trigger'
+         AND name IN ('journal_discard_recommendations_after_delete', 'journal_discard_recommendations_on_opt_out')",
+        [], |row| row.get(0),
+    )?;
+    if triggers != 2 {
         return Err(AppError::new(ErrorCode::Unavailable));
     }
     Ok(())

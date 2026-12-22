@@ -3,6 +3,7 @@
 // capture or an Explore item) and lets the user skip or include sections; a
 // completed review shows its frozen snapshot read-only.
 import type { ReactNode } from 'react'
+import { entityRoutes } from '../search/palette'
 import { financeMoney } from '../finance/format'
 import { href } from '../../app/routes'
 import { Button, Card } from '../../components/ui'
@@ -132,8 +133,13 @@ function Body({ section, week, review, actions }: { section: Section; week: Week
             {actions && <ArchiveButton kind="capture" review={review} id={line.id} revision={line.revision} title={line.title} />}
           </li>} />
         <Group title="Forgotten saved items" list={data.rediscover} empty="Nothing forgotten to resurface."
-          render={line => <li key={`${line.entityType}:${line.entityId}`}>{line.title}
-            {line.why && <span className="muted"> · {line.why}</span>}</li>} />
+          render={line => {
+            const route = Object.hasOwn(entityRoutes, line.entityType) ? entityRoutes[line.entityType] : undefined
+            return <li key={`${line.entityType}:${line.entityId}`}>
+              {route ? <a href={href(route.route, route.param?.(line.entityId) ?? line.entityId)}>{line.title}</a> : line.title}
+              {line.why && <span className="muted"> · {line.why}</span>}
+            </li>
+          }} />
       </>
     }
     case 'finances': {

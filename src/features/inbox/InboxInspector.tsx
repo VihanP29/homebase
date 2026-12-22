@@ -13,6 +13,7 @@ import type { CaptureError } from '../capture/client'
 import type { InboxItem, ListDestination, Target } from '../capture/contracts'
 import { parseTags } from '../capture/logic'
 import { useArchiveItems, useConvert, useItemPrivacy, useTagItems } from '../capture/query'
+import { CaptureTagAssistant } from './TagAssistant'
 import { itemTitle, sourceLabels, stateLabels, urlHost } from './filters'
 
 export function inboxMessage(error: CaptureError): string {
@@ -67,7 +68,6 @@ function ConvertSection({ item, lists }: { item: InboxItem; lists: ListDestinati
       <ConvertToTopicButton item={item} />
     </div>
     {item.privacy === 'private' && <p className="muted small">Tasks don’t have a privacy setting yet, so a task’s title shows in task views and widgets. Notes keep this capture’s privacy.</p>}
-    <p className="muted small">Projects and shopping destinations arrive with their modules.</p>
     {convert.isPending && <p className="muted small" role="status">Converting…</p>}
     {convert.error && <p className="field-error" role="alert">{inboxMessage(convert.error)}</p>}
   </section>
@@ -96,6 +96,10 @@ function TagEditor({ item }: { item: InboxItem }) {
         onChange={event => { setDraft(event.target.value); tag.reset() }} />
       <Button type="submit" disabled={!draft.trim() || tag.isPending}>Add</Button>
     </form>
+    <CaptureTagAssistant item={item} onChoose={name => setDraft(text => {
+      const names = parseTags(text)
+      return [...new Set([...names, name])].join(', ')
+    })} />
     {tag.error && <p className="field-error" role="alert">{inboxMessage(tag.error)}</p>}
   </section>
 }

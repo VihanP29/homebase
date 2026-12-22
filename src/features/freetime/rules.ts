@@ -26,7 +26,7 @@ export const categoryLabels: Record<Category, string> = {
   movie_tv: 'Movies & shows', book: 'Books', podcast: 'Podcasts', video: 'Videos', article: 'Articles',
   restaurant: 'Restaurants', place: 'Places', travel: 'Travel', hobby: 'Hobbies', recipe: 'Recipes',
   interest: 'Personal interests', startup_idea: 'Startup ideas', question: 'Questions', inspiration: 'Inspiration',
-  try: 'Things to try', learning: 'Learning topics', project: 'Someday projects',
+  try: 'Things to try', learning: 'Learning topics', project: 'Someday projects', journal: 'Journal entries',
 }
 export const snoozeChoices = [
   { days: 1, label: 'Until tomorrow' },
@@ -141,6 +141,7 @@ export function entityRoute(entity: EntityRef): [RouteId, string] {
     case 'resource': return ['library', entity.entityId]
     case 'learning_topic': return ['learning', entity.entityId]
     case 'project': return ['projects', entity.entityId]
+    case 'journal_entry': return ['journal', entity.entityId]
   }
 }
 

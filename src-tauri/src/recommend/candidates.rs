@@ -223,6 +223,30 @@ fn project(row: &Row<'_>) -> rusqlite::Result<Option<Candidate>> {
     }))
 }
 
+fn journal(row: &Row<'_>) -> rusqlite::Result<Option<Candidate>> {
+    Ok(Some(Candidate {
+        entity: EntityRef::new(EntityType::JournalEntry, row.get::<_, String>(0)?),
+        title: format!("Journal entry · {}", row.get::<_, String>(1)?),
+        description: String::new(),
+        category: Category::Journal,
+        state: SourceState::Saved,
+        saved_at: row.get(2)?,
+        revision: row.get(3)?,
+        last_seen_at: None,
+        minutes: None,
+        session: false,
+        interest: None,
+        energy: None,
+        setting: None,
+        medium: None,
+        cost_level: None,
+        location: None,
+        url: None,
+        area_id: None,
+        topic_category: String::new(),
+    }))
+}
+
 fn collect(
     connection: &Connection,
     sql: &str,
@@ -277,6 +301,13 @@ pub(crate) fn gather(connection: &Connection) -> Result<Vec<Candidate>> {
         "SELECT id, name, description, status, last_worked_at, created_at, revision, area_id
          FROM projects WHERE archived_at IS NULL AND status IN ('someday', 'on_hold')",
         project,
+        &mut candidates,
+    )?;
+    collect(
+        connection,
+        "SELECT id, local_date, created_at, revision FROM journal_entries
+         WHERE archived_at IS NULL AND allow_rediscovery=1",
+        journal,
         &mut candidates,
     )?;
     Ok(candidates)
@@ -338,6 +369,7 @@ pub(crate) fn links(
                 linked.clone(),
             )?;
         }
+        EntityType::JournalEntry => {}
         EntityType::Project => {
             add(
                 "SELECT topic_id FROM project_topics WHERE project_id = ?1",

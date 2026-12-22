@@ -41,8 +41,9 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/030_weather.sql"),
     include_str!("../migrations/031_utilities.sql"),
     include_str!("../migrations/032_m6_finalize.sql"),
+    include_str!("../migrations/033_journal_rediscovery.sql"),
 ];
-pub const SCHEMA_VERSION: u32 = 32;
+pub const SCHEMA_VERSION: u32 = 33;
 pub const DATABASE_NAME: &str = "homebase.sqlite3";
 const APPLICATION_ID: i64 = 0x484F4D45;
 
@@ -264,6 +265,9 @@ pub(crate) fn validate_profile(connection: &Connection, expected_version: u32) -
     if expected_version >= 31 && (expected_version >= 32 || slot_present(connection, 31)?) {
         crate::utilities::validate_schema(connection)?;
     }
+    if expected_version >= 33 {
+        crate::recommend::validate_journal_rediscovery(connection)?;
+    }
     validate_integrity(connection)
 }
 
@@ -335,6 +339,58 @@ fn migrate(connection: &mut Connection, from: u32, scripts: &[&str]) -> Result<(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn populated_m6_backup_restores_through_journal_rediscovery_migration() {
+        let temp = tempfile::tempdir().unwrap();
+        let profile = Profile::lock(temp.path()).unwrap();
+        let mut db = open_connection(&profile.database_path(), OpenFlags::default()).unwrap();
+        migrate(&mut db, 0, &MIGRATIONS[..32]).unwrap();
+        let resource = uuid::Uuid::new_v4().to_string();
+        let feedback = uuid::Uuid::new_v4().to_string();
+        db.execute(
+            "INSERT INTO recommendation_excluded_categories VALUES ('video',1)",
+            [],
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO recommendation_feedback (id,entity_type,entity_id,kind,surface,occurred_at)
+             VALUES (?1,'resource',?2,'hidden','rediscovery',1)",
+            rusqlite::params![feedback, resource],
+        ).unwrap();
+        let archive = recovery::create_backup(&db, profile.root()).unwrap();
+        drop(db);
+
+        let upgraded = profile.open().unwrap();
+        assert_eq!(schema_version(&upgraded).unwrap(), SCHEMA_VERSION);
+        upgraded
+            .execute("DELETE FROM recommendation_feedback", [])
+            .unwrap();
+        recovery::restore_backup(&profile, upgraded, &archive.id).unwrap();
+
+        let restored = profile.open().unwrap();
+        assert_eq!(
+            crate::recommend::settings(&restored)
+                .unwrap()
+                .excluded_categories,
+            [crate::recommend::Category::Video]
+        );
+        assert_eq!(
+            crate::recommend::hidden(&restored).unwrap()[0]
+                .entity
+                .entity_id,
+            resource
+        );
+        assert_eq!(
+            restored
+                .query_row("SELECT id FROM recommendation_feedback", [], |row| row
+                    .get::<_, String>(
+                    0
+                ))
+                .unwrap(),
+            feedback
+        );
+    }
 
     #[test]
     fn m6_placeholder_checkpoints_upgrade_and_restore_without_resetting_data() {

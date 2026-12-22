@@ -1338,3 +1338,56 @@ fn schema_has_its_settings_row() {
         ErrorCode::Unavailable
     );
 }
+
+#[test]
+fn journal_rediscovery_requires_opt_in_and_exposes_only_a_date() {
+    let (_temp, mut db) = setup();
+    let entry = id();
+    db.execute(
+        "INSERT INTO journal_entries (id,local_date,title,body,created_at,updated_at)
+         VALUES (?1,'2026-12-01','Secret heading','Secret body',?2,?2)",
+        params![entry, days_ago(45)],
+    )
+    .unwrap();
+    let query = RediscoveryQuery { all: true };
+    assert!(rediscover(&db, &query, NOW).unwrap().items.is_empty());
+    db.execute(
+        "UPDATE journal_entries SET allow_rediscovery=1 WHERE id=?1",
+        [&entry],
+    )
+    .unwrap();
+    let items = rediscover(&db, &query, NOW).unwrap().items;
+    assert_eq!(items.len(), 1);
+    let entity = EntityRef::new(EntityType::JournalEntry, &entry);
+    assert_eq!(items[0].entity, entity);
+    assert_eq!(items[0].title, "Journal entry · 2026-12-01");
+    assert!(!serde_json::to_string(&items[0]).unwrap().contains("Secret"));
+    assert_eq!(
+        weekly_review_candidates(&db, NOW).unwrap()[0].entity,
+        entity
+    );
+    record_feedback(
+        &mut db,
+        FeedbackInput {
+            id: id(),
+            entity,
+            kind: FeedbackKind::Hidden,
+            surface: Surface::Rediscovery,
+            snooze_days: None,
+        },
+        NOW,
+    )
+    .unwrap();
+    assert!(rediscover(&db, &query, NOW).unwrap().items.is_empty());
+    assert_eq!(
+        hidden(&db).unwrap()[0].title.as_deref(),
+        Some("Journal entry · 2026-12-01")
+    );
+    db.execute(
+        "UPDATE journal_entries SET allow_rediscovery=0 WHERE id=?1",
+        [&entry],
+    )
+    .unwrap();
+    assert!(hidden(&db).unwrap().is_empty());
+    assert!(rediscover(&db, &query, NOW).unwrap().items.is_empty());
+}

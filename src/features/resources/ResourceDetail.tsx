@@ -14,6 +14,8 @@ import {
   useArchiveResource, useEditResource, useLinkProject, useRecordOpened, useResourceFlags, useUnlinkProject,
 } from './query'
 
+import { githubRepository } from './github'
+
 type Draft = { title: string; url: string; contentType: ContentType; tags: string; notes: string }
 
 const draftOf = (resource: Resource): Draft => ({
@@ -33,6 +35,7 @@ export function ResourceDetail({ resource, library, onClose }: { resource: Resou
   const opened = useRecordOpened()
   const [openError, setOpenError] = useState<string>()
   const archived = resource.archivedAt !== null
+  const repository = githubRepository(resource.url)
   const dirty = !sameDraft(draft, base)
   // Another window saved while this draft was untouched: show the new values.
   const saved = draftOf(resource)
@@ -101,6 +104,17 @@ export function ResourceDetail({ resource, library, onClose }: { resource: Resou
         onClick={() => flag({ linkBroken: resource.linkBrokenAt === null })}>
         {resource.linkBrokenAt === null ? 'Mark link broken' : 'Mark link working'}</Button>}
     </div>
+    {repository && <section aria-label="GitHub repository links">
+      <p className="muted small">{repository.label} · {repository.name}</p>
+      <div className="form-actions">
+        {([
+          ['Repository', repository.root], ['Issues', repository.issues], ['Pull requests', repository.pulls],
+        ] as const).map(([label, url]) => <Button key={label} onClick={() => {
+          setOpenError(undefined)
+          void openExternal(url).catch(() => setOpenError('Homebase couldn’t open GitHub in your browser.'))
+        }}>{label} ↗</Button>)}
+      </div>
+    </section>}
     {openError && <p className="field-error" role="alert">{openError}</p>}
 
     <label className="resource-field">
@@ -166,6 +180,7 @@ function ProjectLinks({ resource, library }: { resource: Resource; library: Libr
   const [choice, setChoice] = useState('')
   const available = library.projects.filter(project => !project.archived && !resource.projectIds.includes(project.id))
   const archived = resource.archivedAt !== null
+  const repository = githubRepository(resource.url)
   const failure = link.error ?? unlink.error
 
   return <section className="resource-projects" aria-labelledby="resource-projects-label">

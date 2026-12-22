@@ -1,13 +1,13 @@
 /** Recommendations contract (owner: Agent M, mirrors `src-tauri/src/recommend/`). */
 import { isId, isInstant, isRevision, nullable, object } from '../../lib/contracts'
 
-export const entityTypes = ['explore_item', 'resource', 'learning_topic', 'project'] as const
+export const entityTypes = ['explore_item', 'resource', 'learning_topic', 'project', 'journal_entry'] as const
 export type EntityType = typeof entityTypes[number]
 export type EntityRef = { entityType: EntityType; entityId: string }
 
 export const categories = [
   'movie_tv', 'book', 'podcast', 'video', 'article', 'restaurant', 'place', 'travel', 'hobby',
-  'recipe', 'interest', 'startup_idea', 'question', 'inspiration', 'try', 'learning', 'project',
+  'recipe', 'interest', 'startup_idea', 'question', 'inspiration', 'try', 'learning', 'project', 'journal',
 ] as const
 export type Category = typeof categories[number]
 

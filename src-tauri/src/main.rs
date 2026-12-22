@@ -272,6 +272,7 @@ fn main() {
                 .ok_or("missing manually created main window configuration")?;
             secured(WebviewWindowBuilder::from_config(app, main)?).build()?;
             // Owner hooks: plugins, extra windows and startup reconciliation.
+            app.manage(commands::tag_assistant::TagAssistant::default());
             commands::capture::setup(app)?;
             commands::layout::setup(app)?;
             commands::calendar::setup(app)?;
@@ -298,6 +299,9 @@ fn main() {
             get_settings,
             update_settings,
             open_external_url,
+            commands::tag_assistant::get_tag_assistant,
+            commands::tag_assistant::set_tag_assistant,
+            commands::tag_assistant::suggest_capture_tags,
             // Lead (backup and restore)
             commands::data::preview_portable_export,
             commands::data::write_portable_export,

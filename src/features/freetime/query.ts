@@ -83,7 +83,7 @@ export const useResetHistory = () => useMutation(resetOptions(useQueryClient()))
 export const useRestoreRecommendation = () => useMutation(restoreOptions(useQueryClient()))
 
 /** Sources feed suggestions, so their changes refresh them too. */
-export const recommendationScopes: readonly ChangeScope[] = ['recommendations', 'explore', 'resources', 'learning', 'projects']
+export const recommendationScopes: readonly ChangeScope[] = ['recommendations', 'explore', 'resources', 'learning', 'projects', 'journal']
 
 /** Refresh recommendations on feedback and source changes. Mount once (App). */
 export function useRecommendationEvents() {

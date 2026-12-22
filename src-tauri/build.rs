@@ -1,8 +1,13 @@
 fn main() {
+    #[cfg(all(feature = "desktop", target_os = "macos"))]
+    build_tag_assistant();
     #[cfg(feature = "desktop")]
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
             "get_settings",
+            "get_tag_assistant",
+            "set_tag_assistant",
+            "suggest_capture_tags",
             "update_settings",
             "open_external_url",
             "preview_portable_export",
@@ -347,4 +352,35 @@ fn main() {
         ]),
     ))
     .expect("generate Homebase application permissions");
+}
+
+#[cfg(all(feature = "desktop", target_os = "macos"))]
+fn build_tag_assistant() {
+    use std::{env, path::PathBuf, process::Command};
+    let source = "platform/macos/TagAssistant.swift";
+    println!("cargo:rerun-if-changed={source}");
+    let output = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR")).join("tag-assistant");
+    let arch = env::var("CARGO_CFG_TARGET_ARCH").expect("target architecture");
+    let swift_arch = if arch == "aarch64" { "arm64" } else { &arch };
+    let status = Command::new("/usr/bin/xcrun")
+        .args([
+            "swiftc",
+            "-parse-as-library",
+            "-O",
+            "-target",
+            &format!("{swift_arch}-apple-macosx13.3"),
+            source,
+            "-module-cache-path",
+        ])
+        .arg(
+            output
+                .parent()
+                .expect("output directory")
+                .join("swift-modules"),
+        )
+        .args(["-o"])
+        .arg(output)
+        .status()
+        .expect("start Swift compiler for Tag Assistant");
+    assert!(status.success(), "compile the local Tag Assistant");
 }

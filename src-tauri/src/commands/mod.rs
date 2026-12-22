@@ -22,6 +22,7 @@ pub mod reviews;
 pub mod schedule;
 pub mod search;
 pub mod shopping;
+pub mod tag_assistant;
 pub mod tasks;
 pub mod timeline;
 pub mod utilities;

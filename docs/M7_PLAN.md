@@ -17,3 +17,7 @@ The existing restore path validates the SQLite file and each file listed in the 
 ## Portable export slice
 
 Add a main-window Settings flow that previews counts, confirms sensitive scopes and writes the approved export locally. The first projection covers active tasks, journal entries and transactions. Native tests use temporary profiles and exercise preview, consent, changed counts, record selection and both JSON files. The follow-up preserves task hierarchy, task dependencies, links between journal entries and tasks, and attachments on selected tasks and entries. Additional record types and import remain separate work. See [the format](PORTABLE_EXPORT.md).
+
+## Final implementation and integration
+
+The lead owns the offline release gate, GitHub links, local tag suggestions, journal rediscovery and final acceptance. The calendar worktree owns the read-only calendar source and occurrence cache. The capture worktree owns browser and macOS share handoff. The desktop worktree owns the tray, lifecycle and accessibility pass. Each starts from 15761bc. The lead resolves shared registration and migration order, validates combined behavior and records platform limits in the [acceptance ledger](M7_ACCEPTANCE.md).

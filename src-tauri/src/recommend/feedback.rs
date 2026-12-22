@@ -347,6 +347,16 @@ pub(crate) fn update_settings(
 
 /// The source row's title, whatever its state; None when it is gone.
 pub(crate) fn title(connection: &Connection, entity: &EntityRef) -> Result<Option<String>> {
+    if entity.entity_type == EntityType::JournalEntry {
+        return Ok(connection
+            .query_row(
+                "SELECT 'Journal entry · ' || local_date FROM journal_entries
+             WHERE id=?1 AND allow_rediscovery=1 AND archived_at IS NULL",
+                [&entity.entity_id],
+                |row| row.get(0),
+            )
+            .optional()?);
+    }
     let (table, column) = entity.entity_type.table();
     Ok(connection
         .query_row(

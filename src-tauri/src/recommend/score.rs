@@ -447,6 +447,7 @@ fn source_reason(candidate: &Candidate) -> &'static str {
         (_, Category::Restaurant | Category::Place | Category::Travel) => {
             "somewhere you wanted to go"
         }
+        (_, Category::Journal) => "a journal entry you chose to revisit",
         (_, Category::Interest | Category::Hobby) => "you marked this as a personal interest",
         (_, Category::Try | Category::Recipe) => "something you wanted to try",
         _ => "something you saved to explore",

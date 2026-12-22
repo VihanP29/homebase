@@ -6,6 +6,9 @@
   ],
   "permissions": [
     "allow-get-settings",
+    "allow-get-tag-assistant",
+    "allow-set-tag-assistant",
+    "allow-suggest-capture-tags",
     "allow-update-settings",
     "allow-open-external-url",
     "allow-preview-portable-export",
