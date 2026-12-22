@@ -1,10 +1,10 @@
 # Homebase — Development progress
 
-**2026-12-20 · M6 integrated, partial pending approval.** [M6 plan](M6_PLAN.md) · M5 accepted with follow-ups · M4 approved with follow-ups. [M4 plan](M4_PLAN.md) · M3 approved · **2026-12-16 · M2 accepted with follow-ups.** [M2 plan](M2_PLAN.md) · M1 approved. [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
+**2026-12-20 · M6 accepted. M7 in progress.** [M6 plan](M6_PLAN.md) · M5 accepted with follow-ups · M4 approved with follow-ups. [M4 plan](M4_PLAN.md) · M3 approved · **2026-12-16 · M2 accepted with follow-ups.** [M2 plan](M2_PLAN.md) · M1 approved. [M1 plan](M1_PLAN.md) · **2026-12-15 · M0 partial.** The approved foundation is in the working tree. Both lockfiles and the actual dependencies are present. Frontend, Rust, the standard Tauri bundle and desktop smoke checks passed. Remaining acceptance checks are open. [Implementation and verification](M0_VERIFICATION.md)
 
 ## Current checkpoint
 
-M6 integration is on `main` at `004079c`. The automated gate and targeted desktop smoke run passed. See [manual checks 6.1–6.23](MANUAL_VERIFICATION.md) for remaining verification. Stop here pending user approval.
+M6 integration is on `main` at `004079c`. The automated gate and targeted desktop smoke run passed. See [manual checks 6.1–6.23](MANUAL_VERIFICATION.md) for remaining verification. The user accepted M6 and directed M7 to begin. See the [M7 execution plan](M7_PLAN.md).
 
 ### Original foundation checkpoint
 
@@ -23,8 +23,8 @@ M6 integration is on `main` at `004079c`. The automated gate and targeted deskto
 | M3 Projects/boards | Accepted with follow-ups | User approved 2026-12-17. Open: retest 3.13/3.15/3.23, 3.26–3.32, physical-mouse board drag. |
 | M4 Learning/discovery | Approved with follow-ups | All four slices merged on `main` with lead integration. 240 frontend and 271 Rust tests pass, including `tests/m4_gate.rs`; typecheck, build, fmt and strict Clippy pass. Desktop run 1 (2026-12-19): 24/26 passed; the 2 failures are fixed and await retest (4.5, 4.14, 4.15). ADR-046–049. |
 | M5 Reflection/history | Accepted with follow-ups (user directed M6, 2026-12-19) | All four slices merged on `main` with lead integration. 311 frontend and 323 Rust tests pass, including `tests/m5_gate.rs` (all five gate items); typecheck, build, fmt and strict Clippy pass. Not yet run in the desktop app (checks 5.1–5.31). Open: journal entries are not yet offered by rediscovery (the per-entry consent flag is stored and enforced as off). ADR-050–054. |
-| M6 Everyday life | Partial pending user approval | All slices merged. Combined gate and desktop smoke passed. See [M6 handoff](M6_HANDOFF.md) and the integration log below. |
-| M7 Hardening/integrations | Planned | Optional integrations, core acceptance audit |
+| M6 Everyday life | Accepted with follow-ups | All slices merged. Combined gate and desktop smoke passed. See [M6 handoff](M6_HANDOFF.md) and the integration log below. |
+| M7 Hardening/integrations | In progress | Initial slice covers backup attachment integrity. See [M7_PLAN](M7_PLAN.md). |
 
 Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A milestone is Verified only if acceptance gate and evidence exist. Keep individual slice checkboxes in ROADMAP.md current; do not maintain conflicting duplicate checklists here.
 
@@ -396,7 +396,28 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Schema 032 fills wholly absent checkpoint migrations. Synthetic reopen and restore tests cover both empty slots and a partially implemented branch, and reject a damaged slice.
 - Final combined checks passed with 341 Vitest tests and 363 Rust tests. The new native gate verifies exact USD/JPY totals, explicit confirmation and retry with a different ID, private capture conversion, review updates, search and activity privacy, stale offline weather and layout persistence. The frontend integration tests exercise the 16 widget configurations, route links and invalidation scopes.
 - The offline build produced an ad hoc signed Homebase Verify M6 bundle, identifier `app.homebase.verify-m6-dec20`. In its fresh synthetic profile a USD 200.00 budget stayed untouched after declining a USD 12.34 expense. Confirming later showed USD 187.66 remaining in Finance and Weekly Reset. The purchase link opened the transaction. Inbox conversion added a needed item to Shopping and the draft. The widget picker showed all 16 types. Saved Budget remaining, Weather and World clocks persisted after relaunch. Mask, reveal and re-hide worked. Weather stayed disabled. The app was closed and its profile retained.
-- **Partial pending approval.** The desktop smoke run covered parts of checks 6.1–6.23. The full manual matrix, including CSV download, the remaining widget interactions and backup restore in the packaged UI, remains open. Weather verification used synthetic fixture responses only. No macOS permissions were approved. No M7 work started.
+- At the integration checkpoint, the desktop smoke run covered parts of checks 6.1–6.23. The full manual matrix, including CSV download, the remaining widget interactions and backup restore in the packaged UI, remains open. Weather verification used synthetic fixture responses only. No macOS permissions were approved.
+
+### 2026-12-20 · M6 acceptance and M7 start · main
+
+- The user accepted M6 and directed M7 to begin. Outstanding desktop checks stay in the manual verification ledger.
+- The first M7 recovery change compares the backup attachment inventory with the staged database before restore and verifies the exact staged file before publishing it. Backups that declare missing files can still recover the database. The backup format and schema are unchanged. See ADR-063.
+- Verification passed with 341 Vitest tests and 364 Rust tests, TypeScript, production build, rustfmt and strict offline Clippy.
+- The synthetic restore regression checks that an omitted entry, duplicate entry, contradictory missing marker, or size mismatch leaves the live profile intact. It also restores a deliberately partial backup. A subsequent packaged Settings smoke test also restored a theme preference and found the pre-restore backup.
+
+### 2026-12-20 · M7 portable export slice · main
+
+- Settings now previews active tasks, journal entries and transactions by count. Native export requires explicit confirmation and separate consent for journal or financial content. It saves both version 1 JSON files in a fresh local directory. See [format and scope](PORTABLE_EXPORT.md) and ADR-064.
+- The full verification suite passed with 341 Vitest tests and 365 Rust tests, TypeScript, production build, rustfmt and strict offline Clippy.
+- The ad hoc signed bundle passed signature verification. On the isolated `app.homebase.verify-m7-export` profile, the desktop smoke run exported a synthetic task, blocked a selected journal scope until consent, and exercised Settings backup and restore. Both saved export folders contained valid JSON with the expected task. Native regression tests cover private journal content, exact financial amounts and changed preview counts. The test profile was retained.
+- M7 remains in progress. Exporting relationships, attached files and other record types remains open, along with the wider acceptance audit.
+
+### 2026-12-21 · M7 portable attachments and relationships · main
+
+- Portable export now includes explicitly approved files from selected active tasks and journal entries. Shared files have one manifest entry. Task hierarchy, dependencies and links from journal entries to tasks appear only when both endpoints are exported. See ADR-065 and the [format](PORTABLE_EXPORT.md).
+- Verified 341 Vitest and 366 Rust tests, TypeScript, the production build, rustfmt and strict offline Clippy. The new Rust test checks shared files, omitted links, explicit consent and failure without publication for corrupt or missing files.
+- In the separate signed `app.homebase.verify-m7-files` build, attached a synthetic text file to a journal entry. Settings preview showed one 30-byte file. Saving required consent. Verified the exported file’s bytes, hash and journal relationship on disk.
+- Broader record coverage and portable import remain open. M7 desktop accessibility, performance and optional integrations remain on the roadmap.
 
 ### Session template
 - Date / agent / branch / commit:

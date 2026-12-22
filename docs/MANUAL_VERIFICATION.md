@@ -205,6 +205,19 @@ Use an isolated Verify bundle and synthetic records only. Leave permission promp
 | 6.22 | Select a private note, reveal and edit it, then reopen Home. Filter Custom list by area, list, tag, due window and priority. Add a board shortcut. | The private note is masked again. Changes appear in Notes and Tasks. Shortcuts open the chosen boards. |
 | 6.23 | Save and reopen a dashboard with M6 widgets at both widths. Backup, edit and restore a synthetic profile. | Layout, links, managed images, hidden amounts and weekly history survive. Settings and visible views reconcile after restore. |
 
+## M7 — Recovery and portable export
+
+Use a separate Verify identifier and synthetic data. Keep weather disabled.
+
+| Check | Action | Expected |
+|---|---|---|
+| 7.1 | Create a task. In Settings, preview Tasks and save the portable export. Inspect both JSON files. | Counts match the active tasks. The task has a stable ID. Both files use version 1. |
+| 7.2 | Include Journal or Financial transactions and preview. Then approve the sensitive scope and save. | Saving is disabled until approval. Changing the selection resets approval. Only selected scopes appear in the output. |
+| 7.3 | Back up a synthetic profile, change a setting, then restore from Settings. | The original setting returns and a pre-restore backup appears. |
+| 7.4 | Use synthetic backup copies to omit or duplicate a manifest entry. Attempt restore. | Restore rejects the inconsistent manifest and keeps the active database intact. An explicitly missing file remains recoverable as a partial backup. |
+| 7.5 | Attach a synthetic file to an active task or journal entry. Enable attached files, preview, then confirm and export. | The consent checkbox is required. Preview reports unique files and bytes. The export contains one manifest entry per file and links only to exported records. |
+| 7.6 | Use a synthetic profile with a linked task and journal entry. Export Tasks alone, then Tasks and Journal. | The first export hides the journal link. The second includes it. Corrupt or missing selected files prevent publication. |
+
 ## M4 parallel tracks (for an orchestrating tester)
 
 Each track runs in its **own app copy with its own data**, so tracks never share state. A track first adds the seed data it needs, made up as below. Checks inside a track run in order; tracks are independent.

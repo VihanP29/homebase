@@ -1,6 +1,6 @@
 # Homebase — Portable export format
 
-**M0 design.** This specifies the portable format for future implementation. The M0 recovery harness uses SQLite snapshots and its own manifest. Portable export, import and sharing are outside the M0 implementation. [M0 plan](M0_PLAN.md) · [Product privacy requirements](PROJECT_BRIEF.md#30-local-first-reliability-and-privacy)
+**M7 initial implementation.** Settings can export active tasks, journal entries and financial transactions. The recovery harness uses its own snapshot format. [M0 plan](M0_PLAN.md) · [Product privacy requirements](PROJECT_BRIEF.md#30-local-first-reliability-and-privacy)
 
 ## Purpose
 
@@ -66,6 +66,29 @@ This example describes the supported preference values that a future writer coul
 ```
 
 When attachments are supported, an `attachment` record supplies an ID and user-visible metadata. Its manifest entry contains `id`, `path`, `byteLength` and `sha256`. The unique path has the exact form `files/<attachment UUID>` and the hash is 64 lowercase hexadecimal characters. An attachment record must match exactly one file entry. User-selected display names can be included as metadata with the same consent rules as record content. Paths come from opaque IDs. Reading an export requires validating bounds, canonical paths, regular-file status, lengths and hashes. Readers reject symlinks, traversal, unlisted file references, missing bytes and duplicates. Hashes detect file damage. They do not authenticate the sender.
+
+## Implemented scope
+
+Settings previews record counts before writing. The user can export any combination of active tasks, active journal entries and active transactions. Journal entries, financial data and attached files require explicit consent. If record counts or total attachment bytes change after preview, export asks for a fresh preview.
+
+| Record type | Version 1 data fields |
+|---|---|
+| `task` | `title`, `status`, `stage`, `priority`, `dueDate`, `plannedDate`, `completedAtMs` |
+| `journal_entry` | `localDate`, `entryType`, `title`, `body`, `privacy`, `mood`, `energy` |
+| `attachment` | `name`, `mimeType` |
+| `transaction` | `localDate`, `kind`, `currency`, `amountMinor` as an exact decimal string, `description`, `notes` |
+
+The writer publishes a new `export-<UUID>` directory under the profile’s private `exports` folder. Settings can reveal that folder in Finder. When requested, it includes verified files linked to the active tasks and journal entries in the selection. A shared attachment appears once under `files/<UUID>`. Missing or damaged files stop publication so the user can fix the file or save again with attachments off.
+
+| Relationship | From | To |
+|---|---|---|
+| `task_parent` | Child task | Parent task |
+| `task_dependency` | Task | Prerequisite task |
+| `journal_task` | Journal entry | Linked task |
+| `task_attachment` | Task | Attachment |
+| `journal_attachment` | Journal entry | Attachment |
+
+All relationship endpoints appear in `records`. Archived records, links to omitted record types, other record types and portable import remain open. The writer limits an export to 50,000 records, 100,000 relationships, 32 MiB of record and relationship JSON, and 1 GiB of attachment bytes.
 
 ## Selection and privacy
 

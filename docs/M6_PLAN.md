@@ -1,6 +1,6 @@
 # M6 execution plan: Everyday life and utility widgets
 
-Status as of 2026-12-20 · Integrated on main, partial pending user approval. See [PROGRESS](PROGRESS.md) for evidence. Lead: integration owner. Baseline: the commit that adds this file.
+Status as of 2026-12-20 · Accepted by user with desktop verification follow-ups. See [PROGRESS](PROGRESS.md) for evidence. Lead: integration owner. Baseline: the commit that adds this file.
 
 Scope: ROADMAP M6 and PROJECT_BRIEF §19 (Finances), §20 (Shopping and wishlists), §21 (Weather and contextual widgets), and the widget list in §5 ("Personal life" and "Customization"). Visual references: `docs/references/finances_workspace_mock_image.png`, `shopping_workspace_mock_image.png`, `home_dashboard_mock_image.png`, `dashboard_customization_mock_image.png`.
 

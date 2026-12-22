@@ -1,4 +1,5 @@
 use std::{
+    collections::BTreeMap,
     fs::{self, File},
     io::{Read, Write},
     path::{Path, PathBuf},
@@ -41,7 +42,7 @@ struct Manifest {
     missing_attachments: Vec<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct FileEntry {
     path: String,
@@ -132,8 +133,12 @@ pub(crate) fn snapshot(source: &Connection, directory: &Path, kind: &str) -> Res
         attachments,
         missing_attachments,
     };
+    let bytes = serde_json::to_vec_pretty(&manifest)?;
+    if bytes.len() as u64 > MAX_MANIFEST {
+        return Err(AppError::new(ErrorCode::Unavailable));
+    }
     let mut output = File::create(staging.path().join(MANIFEST_NAME))?;
-    output.write_all(&serde_json::to_vec_pretty(&manifest)?)?;
+    output.write_all(&bytes)?;
     output.sync_all()?;
     sync_directory(staging.path())?;
     let target = directory.join(format!("{kind}-{}", Uuid::new_v4()));
@@ -257,10 +262,12 @@ fn install_attachments(profile: &Profile, backup: &Path, manifest: &Manifest) ->
             return Err(AppError::new(ErrorCode::Conflict));
         }
         let mut staged = tempfile::NamedTempFile::new_in(&live)?;
-        std::io::copy(
-            &mut File::open(backup.join(ATTACHMENTS_DIR).join(&entry.path))?,
-            staged.as_file_mut(),
-        )?;
+        let mut source =
+            File::open(backup.join(ATTACHMENTS_DIR).join(&entry.path))?.take(entry.bytes + 1);
+        std::io::copy(&mut source, staged.as_file_mut())?;
+        if !verified(staged.path(), entry)? {
+            return Err(AppError::new(ErrorCode::Unavailable));
+        }
         staged.as_file().sync_all()?;
         staged
             .persist_noclobber(&destination)
@@ -388,7 +395,41 @@ fn validate_staged(file: &Path, manifest: &Manifest) -> Result<()> {
     if mode != "delete" {
         return Err(AppError::new(ErrorCode::Unavailable));
     }
-    db::validate_profile(&connection, manifest.schema_version)
+    db::validate_profile(&connection, manifest.schema_version)?;
+    validate_attachment_inventory(&connection, manifest)
+}
+
+/// Every managed file in the snapshot must be accounted for exactly once.
+/// A declared missing file is allowed so an honestly partial backup can
+/// still recover its database and any surviving files.
+fn validate_attachment_inventory(connection: &Connection, manifest: &Manifest) -> Result<()> {
+    let mut inventory = BTreeMap::new();
+    for (path, entry) in manifest
+        .attachments
+        .iter()
+        .map(|entry| (entry.path.as_str(), Some(entry)))
+        .chain(
+            manifest
+                .missing_attachments
+                .iter()
+                .map(|path| (path.as_str(), None)),
+        )
+    {
+        if inventory.insert(path, entry).is_some() {
+            return Err(AppError::new(ErrorCode::Unavailable));
+        }
+    }
+    for expected in referenced_attachments(connection)? {
+        match inventory.remove(expected.path.as_str()) {
+            Some(None) => {}
+            Some(Some(entry)) if entry == &expected => {}
+            _ => return Err(AppError::new(ErrorCode::Unavailable)),
+        }
+    }
+    if !inventory.is_empty() {
+        return Err(AppError::new(ErrorCode::Unavailable));
+    }
+    Ok(())
 }
 
 /// Replace a closed profile atomically with a verified SQLite file. The caller
@@ -602,6 +643,47 @@ mod tests {
         for name in ["../escape", "a/b", ".hidden", ""] {
             assert!(!safe_attachment_name(name), "{name}");
         }
+    }
+
+    #[test]
+    fn restore_checks_the_attachment_inventory_against_the_database() {
+        let dir = tempfile::tempdir().unwrap();
+        let profile = Profile::lock(dir.path()).unwrap();
+        let mut db = profile.open().unwrap();
+        let name = "6f1d2b40-3c4e-4c8b-9a51-0d2b7f1e9a10";
+        add_attachment(&db, profile.root(), name, b"synthetic file");
+        set_theme(&mut db, Theme::Dark);
+        let backup = create_backup(&db, profile.root()).unwrap();
+        let folder = backup_path(profile.root(), &backup.id).unwrap();
+        let manifest_path = folder.join(MANIFEST_NAME);
+        let original = fs::read(&manifest_path).unwrap();
+
+        set_theme(&mut db, Theme::Light);
+        drop(db);
+        let invalid_manifests: [fn(&mut Manifest); 4] = [
+            |manifest| manifest.attachments.clear(),
+            |manifest| manifest.attachments.push(manifest.attachments[0].clone()),
+            |manifest| {
+                manifest
+                    .missing_attachments
+                    .push(manifest.attachments[0].path.clone())
+            },
+            |manifest| manifest.attachments[0].bytes += 1,
+        ];
+        for invalid in invalid_manifests {
+            let mut manifest: Manifest = serde_json::from_slice(&original).unwrap();
+            invalid(&mut manifest);
+            fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
+            assert!(restore_profile(&profile, &folder, true).is_err());
+            let db = profile.open().unwrap();
+            assert_eq!(settings::read(&db).unwrap().preferences.theme, Theme::Light);
+        }
+
+        fs::remove_file(profile.root().join(ATTACHMENTS_DIR).join(name)).unwrap();
+        let db = profile.open().unwrap();
+        let partial = create_backup(&db, profile.root()).unwrap();
+        assert_eq!((partial.attachments, partial.missing_attachments), (0, 1));
+        restore_backup(&profile, db, &partial.id).unwrap();
     }
 
     #[test]

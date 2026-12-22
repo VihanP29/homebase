@@ -9,6 +9,7 @@ import { resolveSettingsDraft } from './draft'
 import { useSaveSettings, useSettings } from './query'
 import ShortcutSettings from '../capture/ShortcutSettings'
 import DataSettings from './DataSettings'
+import PortableExport from './PortableExport'
 import NotificationSettings from '../reminders/NotificationSettings'
 
 export const themeNames: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' }
@@ -111,5 +112,6 @@ export default function SettingsPage() {
     <RecommendationSettings />
     <TimelineSettings />
     <DataSettings />
+    <PortableExport />
   </div>
 }

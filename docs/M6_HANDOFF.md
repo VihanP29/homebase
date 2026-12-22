@@ -1,6 +1,6 @@
 # M6 handoff: everyday life and utility widgets
 
-**2026-12-20 · Integrated on main at `004079c`, partial pending user approval.** All four branch merges were pushed. The automated gate and targeted desktop checks passed. The current verification record is in [PROGRESS](PROGRESS.md). Continue only with outstanding [6.x verification](MANUAL_VERIFICATION.md) or M6 corrections. Keep ROADMAP boxes open until approved.
+**2026-12-20 · Accepted by user.** All four branch merges and lead integration were pushed. The automated gate and targeted desktop checks passed. Remaining [6.x verification](MANUAL_VERIFICATION.md) stays on the ledger. M7 work is tracked in [M7_PLAN](M7_PLAN.md).
 
 ## Historical checkpoint and resume instructions
 

@@ -299,6 +299,9 @@ fn main() {
             update_settings,
             open_external_url,
             // Lead (backup and restore)
+            commands::data::preview_portable_export,
+            commands::data::write_portable_export,
+            commands::data::reveal_portable_exports,
             commands::data::list_backups,
             commands::data::create_backup,
             commands::data::restore_backup,

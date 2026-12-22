@@ -116,11 +116,11 @@ Depends on M1 widgets, M5 review/history.
 
 Gate: add budget/expense with correct totals, mark shopping purchase and confirm one expense, repeat retry safely; offline cached weather marked stale; all core daily-life widgets usable.
 
-Status 2026-12-20 · Partial pending user approval. The four slices and lead integration are on main. Automated M6 gates passed and a packaged desktop smoke run covered the shopping-to-budget workflow. See [manual verification](MANUAL_VERIFICATION.md) for the full 6.x checklist.
+Status 2026-12-20 · Accepted by user with desktop verification follow-ups. The four slices and lead integration are on main. Automated M6 gates passed and a packaged desktop smoke run covered the shopping-to-budget workflow. See [manual verification](MANUAL_VERIFICATION.md) for the full 6.x checklist.
 
 ## M7 — Product hardening and optional integrations
 
-Depends on core slices; reliability work is ongoing, not deferred exclusively here.
+Started 2026-12-20 with recovery verification. See the [M7 execution plan](M7_PLAN.md).
 
 - [ ] Full backup/restore including attachments, integrity checks, rollback, portable exports with explicit approval of sensitive content; migration rehearsal from previous releases.
 - [ ] Performance and accessibility pass with representative synthetic data, dark theme, keyboard-first and window resizing, screen-reader smoke test.

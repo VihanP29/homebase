@@ -12,6 +12,7 @@ pub mod learning;
 pub mod library;
 pub mod money;
 pub mod planner;
+pub mod portable_export;
 pub mod projects;
 pub mod recommend;
 pub mod recovery;
