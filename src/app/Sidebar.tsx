@@ -1,4 +1,4 @@
-import { useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { Button, ErrorNotice } from '../components/ui'
 import { alwaysVisible, mergeNavigation, moveEntry } from '../features/home/navigation'
 import { useLayoutEvents, useNavigation, useSaveNavigation } from '../features/home/query'
@@ -11,7 +11,7 @@ const routeIds = routes.map(route => route.id)
 const routeOf = (key: WorkspaceId) => routes.find(route => route.id === key)!
 
 // Owner: Agent C (persisted navigation order).
-export function Sidebar({ route, showGallery }: { route: RouteId; showGallery: boolean }) {
+export function Sidebar({ route, showGallery, onArrange }: { route: RouteId; showGallery: boolean; onArrange: () => void }) {
   // Mounted for the app's lifetime, so it also reconciles layout changes from other windows.
   useLayoutEvents()
   const query = useNavigation()
@@ -19,6 +19,15 @@ export function Sidebar({ route, showGallery }: { route: RouteId; showGallery: b
   const [draft, setDraft] = useState<readonly Entry[] | null>(null)
   const [dragging, setDragging] = useState<number | null>(null)
   const [status, setStatus] = useState('')
+  const arrangeButton = useRef<HTMLButtonElement>(null)
+  const editor = useRef<HTMLDivElement>(null)
+  const wasEditing = useRef(false)
+  const editing = draft !== null
+  useEffect(() => {
+    if (editing) editor.current?.focus()
+    else if (wasEditing.current) arrangeButton.current?.focus()
+    wasEditing.current = editing
+  }, [editing])
   // Until the saved order loads (or if it fails) the declared order is shown.
   const saved = mergeNavigation(query.data?.items ?? [], routeIds)
 
@@ -34,8 +43,13 @@ export function Sidebar({ route, showGallery }: { route: RouteId; showGallery: b
     if (next === draft) return
     setDraft(next)
     setStatus(`${routeOf(draft[from].key).label} moved to position ${Math.max(0, Math.min(draft.length - 1, to)) + 1} of ${draft.length}.`)
-    window.setTimeout(() => document.querySelector<HTMLElement>(
-      `[data-nav="${draft[from].key}"] [data-dir="${to < from ? 'up' : 'down'}"]:not(:disabled)`)?.focus(), 0)
+    window.requestAnimationFrame(() => {
+      const row = editor.current?.querySelector(`[data-nav="${draft[from].key}"]`)
+      const direction = to < from ? 'up' : 'down'
+      const button = row?.querySelector<HTMLElement>(`[data-dir="${direction}"]:not(:disabled)`)
+        ?? row?.querySelector<HTMLElement>('[data-dir]:not(:disabled)')
+      button?.focus()
+    })
   }
 
   const finish = () => {
@@ -58,7 +72,7 @@ export function Sidebar({ route, showGallery }: { route: RouteId; showGallery: b
       <span className="brand-icon" aria-hidden="true">⌂</span>
       <span className="nav-label">Homebase</span>
     </div>
-    {draft ? <div className="nav-edit" role="group" aria-label="Arrange sidebar">
+    {draft ? <div className="nav-edit" ref={editor} tabIndex={-1} role="group" aria-label="Arrange sidebar">
       <p className="muted small">Drag or use the arrows to reorder. Home and Settings always stay visible.</p>
       <ol>
         {draft.map((entry, index) => {
@@ -88,8 +102,8 @@ export function Sidebar({ route, showGallery }: { route: RouteId; showGallery: b
       {saved.filter(entry => !entry.hidden).map(entry => link(entry.key, routeOf(entry.key).glyph, routeOf(entry.key).label))}
       {showGallery && link('gallery', '▤', 'Development gallery')}
     </nav>}
-    {!draft && <button type="button" className="nav-customize" title="Arrange sidebar"
-      onClick={() => { save.reset(); setDraft(saved) }}>
+    {!draft && <button type="button" className="nav-customize" ref={arrangeButton} title="Arrange sidebar"
+      onClick={() => { onArrange(); save.reset(); setDraft(saved) }}>
       <span aria-hidden="true">⇅</span><span className="nav-label">Arrange sidebar</span>
     </button>}
     <p className="visually-hidden" role="status" aria-live="polite">{status}</p>

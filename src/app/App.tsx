@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
 import { ErrorBoundary } from '../components/ui'
 import HomePage from '../features/home/HomePage'
 import { useOpenCaptureEvents } from '../features/capture/useOpenCapture'
@@ -75,9 +75,33 @@ function Workspace({ route }: { route: RouteId }) {
   }
 }
 
+// Mount inside Suspense so focus follows the workspace once its chunk is ready.
+function WorkspaceArrival({ route, previous, main }: {
+  route: RouteId
+  previous: RefObject<RouteId>
+  main: RefObject<HTMLElement | null>
+}) {
+  useEffect(() => {
+    const workspace = main.current
+    if (!workspace || route === previous.current) return
+    previous.current = route
+    workspace.scrollTop = 0
+    const heading = workspace.querySelector<HTMLElement>('h1')
+    if (heading) {
+      heading.tabIndex = -1
+      heading.focus({ preventScroll: true })
+    } else {
+      workspace.focus({ preventScroll: true })
+    }
+  }, [main, previous, route])
+  return null
+}
+
 export default function App() {
   const { route } = useLocation()
   const [sidebar, setSidebar] = useState(true)
+  const main = useRef<HTMLElement>(null)
+  const previousRoute = useRef(route)
   const { data } = useSettings()
   useSettingsEvents()
   useTaskEvents()
@@ -113,27 +137,29 @@ export default function App() {
 
   useEffect(() => {
     document.title = `${routeLabel(route)} · Homebase`
-    document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
   }, [route])
 
   return <div className={sidebar ? 'app-shell' : 'app-shell collapsed'}>
-    <Sidebar route={route} showGallery={Gallery !== null} />
+    <button type="button" className="button skip-workspace"
+      onClick={() => main.current?.focus({ preventScroll: true })}>Skip to workspace</button>
+    <Sidebar route={route} showGallery={Gallery !== null} onArrange={() => setSidebar(true)} />
     <div className="workspace">
       <header className="toolbar">
         <button type="button" className="button toggle-sidebar"
           aria-label={sidebar ? 'Collapse sidebar' : 'Expand sidebar'}
           aria-expanded={sidebar} aria-controls="sidebar"
           onClick={() => setSidebar(previous => !previous)}>☰</button>
-        <span>{route === 'home' ? 'Homebase' : routeLabel(route)}</span>
-        <button type="button" className="button toolbar-search" aria-keyshortcuts="Meta+K"
+        <span className="toolbar-workspace">{route === 'home' ? 'Homebase' : routeLabel(route)}</span>
+        <button type="button" className="button toolbar-search" aria-label="Search Homebase" aria-keyshortcuts="Meta+K"
           onClick={() => window.dispatchEvent(new CustomEvent(appEvents.openPalette))}>
-          <span aria-hidden="true">⌕</span> Search Homebase… <kbd>⌘K</kbd>
+          <span aria-hidden="true">⌕</span><span className="toolbar-search-label">Search Homebase…</span><kbd aria-hidden="true">⌘K</kbd>
         </button>
       </header>
-      <main id="main" tabIndex={-1}>
+      <main id="main" ref={main} tabIndex={-1} aria-label={routeLabel(route)}>
         <ErrorBoundary key={route} label="This workspace">
           <Suspense fallback={<p role="status" className="workspace-loading">Opening {routeLabel(route)}…</p>}>
             <Workspace route={route} />
+            <WorkspaceArrival route={route} previous={previousRoute} main={main} />
           </Suspense>
         </ErrorBoundary>
       </main>

@@ -270,7 +270,8 @@ fn main() {
                 .iter()
                 .find(|window| window.label == "main" && !window.create)
                 .ok_or("missing manually created main window configuration")?;
-            secured(WebviewWindowBuilder::from_config(app, main)?).build()?;
+            let main = secured(WebviewWindowBuilder::from_config(app, main)?).build()?;
+            commands::desktop::setup(&main);
             // Owner hooks: plugins, extra windows and startup reconciliation.
             commands::capture::setup(app)?;
             commands::layout::setup(app)?;
@@ -297,6 +298,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             get_settings,
             update_settings,
+            commands::desktop::get_desktop_settings,
+            commands::desktop::update_desktop_settings,
             open_external_url,
             // Lead (backup and restore)
             commands::data::preview_portable_export,
@@ -651,6 +654,7 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("start Homebase");
     app.run(|handle, event| {
+        commands::desktop::run(handle, &event);
         if matches!(event, tauri::RunEvent::Exit) {
             handle.state::<DatabaseWorker>().shutdown();
         }

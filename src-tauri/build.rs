@@ -4,6 +4,8 @@ fn main() {
         tauri_build::AppManifest::new().commands(&[
             "get_settings",
             "update_settings",
+            "get_desktop_settings",
+            "update_desktop_settings",
             "open_external_url",
             "preview_portable_export",
             "write_portable_export",
