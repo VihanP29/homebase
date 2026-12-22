@@ -54,7 +54,6 @@
     --accent-tint: #31483d;
     --danger: #ffabab;
     --warning: #e6bf76;
-  --warning: #e6bf76;
     --focus: #98c6ff;
   }
 }
@@ -74,9 +73,15 @@ h2, legend { font-size: 1.12rem; font-weight: 660; }
 h1:focus { outline: none; }
 .muted { color: var(--text-muted); }
 
-.app-shell { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 100dvh; }
+.app-shell { display: grid; grid-template-columns: 210px minmax(0, 1fr); height: 100dvh; }
+.skip-workspace {
+  position: fixed; top: 8px; left: 8px; z-index: 30;
+}
+.skip-workspace:not(:focus) {
+  width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
 .app-shell.collapsed { grid-template-columns: 58px minmax(0, 1fr); }
-.sidebar { background: var(--sidebar); border-right: 1px solid var(--border); padding: 14px 10px; }
+.sidebar { min-height: 0; overflow: auto; background: var(--sidebar); border-right: 1px solid var(--border); padding: 14px 10px; }
 .brand { display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 0 7px; font-weight: 680; }
 .brand-icon {
   display: grid; place-items: center; width: 25px; height: 25px; flex: 0 0 25px;
@@ -98,6 +103,7 @@ h1:focus { outline: none; }
   height: 50px; display: flex; gap: 12px; align-items: center; padding: 0 18px; background: var(--surface-muted);
   border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: .9rem;
 }
+.toolbar-workspace { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 main { overflow: auto; padding: clamp(20px, 4vw, 46px); }
 .page-column { max-width: 890px; margin: auto; }
 .page-header { margin-bottom: 20px; }
@@ -119,7 +125,8 @@ main { overflow: auto; padding: clamp(20px, 4vw, 46px); }
 }
 .empty-home .button { margin-top: 8px; }
 .settings-form, .gallery-stack { display: grid; gap: 14px; }
-.settings-form legend { margin-bottom: 8px; }
+.settings-form legend, .desktop-settings legend { margin-bottom: 8px; }
+.desktop-settings > :not(:first-child) { margin-top: 8px; }
 .settings-form fieldset { min-width: 0; }
 .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .choice {
@@ -153,6 +160,9 @@ main { overflow: auto; padding: clamp(20px, 4vw, 46px); }
 @media (max-width: 580px) {
   .app-shell { grid-template-columns: 130px minmax(0, 1fr); }
   main { padding: 12px; }
+  .toolbar { padding: 0 10px; gap: 8px; }
+  .toolbar .toolbar-search { min-width: 34px; justify-content: center; padding-inline: 8px; }
+  .toolbar-search-label, .toolbar .toolbar-search kbd { display: none; }
   .choices { grid-template-columns: 1fr; }
   .theme-preview { display: none; }
 }
@@ -211,10 +221,10 @@ button.task-title:hover { text-decoration: underline; text-decoration-color: var
   padding: 8px 10px; border-radius: 8px; background: var(--surface-muted); font-variant-numeric: tabular-nums;
 }
 .warning-text { color: var(--warning); }
-.confirm-dialog { max-width: 440px; color: var(--text); }
+.confirm-dialog { max-width: 440px; color: var(--text); background: var(--surface); }
 .confirm-dialog::backdrop { background: rgb(0 0 0 / .35); }
 .confirm-dialog h2 { margin-top: 0; font-size: 1.05rem; }
 
 /* Toolbar search entry (opens the command palette) */
-.toolbar-search { margin-left: auto; min-width: 220px; justify-content: flex-start; gap: 8px; color: var(--text-muted); }
+.toolbar-search { margin-left: auto; min-width: min(220px, 46%); justify-content: flex-start; gap: 8px; color: var(--text-muted); }
 .toolbar-search kbd { margin-left: auto; font: inherit; font-size: 12px; padding: 1px 6px; border: 1px solid var(--border); border-radius: 5px; }

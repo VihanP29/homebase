@@ -1,6 +1,6 @@
 // Owner: Agent D. Mounted once by App; opens on Cmd+K (Ctrl+K elsewhere) or the appEvents.openPalette event.
 import { useEffect, useId, useMemo, useReducer, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { appEvents, navigate } from '../../app/routes'
+import { appEvents, navigate, parseHash, type RouteId } from '../../app/routes'
 import { Button, ErrorNotice } from '../../components/ui'
 import type { Segment } from './contracts'
 import { boundedQuery, hasTerms } from './contracts'
@@ -46,18 +46,18 @@ export default function CommandPalette() {
     }
   }, [])
 
-  const close = () => {
+  const close = (restoreFocus = true) => {
     setOpen(false)
     const target = returnFocus.current
     returnFocus.current = null
     // After unmount so focus does not land inside the removed dialog.
-    window.setTimeout(() => { if (target?.isConnected) target.focus() }, 0)
+    if (restoreFocus) window.setTimeout(() => { if (target?.isConnected) target.focus() }, 0)
   }
 
   return open ? <PaletteDialog onClose={close} /> : null
 }
 
-function PaletteDialog({ onClose }: { onClose: () => void }) {
+function PaletteDialog({ onClose }: { onClose: (restoreFocus?: boolean) => void }) {
   const id = useId()
   const dialog = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -83,6 +83,12 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
     list.current?.querySelector(`#${CSS.escape(optionId(state.active))}`)?.scrollIntoView({ block: 'nearest' })
   })
 
+  const openWorkspace = (route: RouteId, param?: string | null) => {
+    // Cross-workspace navigation announces the destination via its heading.
+    onClose(parseHash(location.hash).route === route)
+    navigate(route, param)
+  }
+
   const run = (command: PaletteCommand) => {
     switch (command.type) {
       case 'create-task': {
@@ -93,8 +99,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
         create.mutate({ id: attempt.id, title: attempt.title }, {
           onSuccess: task => {
             pendingCreate.current = null
-            onClose()
-            navigate('tasks', task.id)
+            openWorkspace('tasks', task.id)
           },
         })
         return
@@ -104,8 +109,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
         window.dispatchEvent(new CustomEvent(appEvents.openCapture, { detail: { text: command.text } }))
         return
       case 'navigate':
-        onClose()
-        navigate(command.route, command.param)
+        openWorkspace(command.route, command.param)
     }
   }
 

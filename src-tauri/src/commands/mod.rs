@@ -6,6 +6,7 @@ pub mod boards;
 pub mod calendar;
 pub mod capture;
 pub mod data;
+pub mod desktop;
 pub mod explore;
 pub mod finance;
 pub mod goals;

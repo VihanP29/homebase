@@ -9,6 +9,8 @@ fn main() {
             "set_tag_assistant",
             "suggest_capture_tags",
             "update_settings",
+            "get_desktop_settings",
+            "update_desktop_settings",
             "open_external_url",
             "preview_portable_export",
             "write_portable_export",

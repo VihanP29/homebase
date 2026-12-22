@@ -1,5 +1,5 @@
 import { Button, ErrorNotice } from '../components/ui'
-import { themeNames } from '../features/settings/SettingsPage'
+import { themeNames } from '../features/settings/appearance'
 import { useSaveSettings, useSettings } from '../features/settings/query'
 import { TitleField } from './common'
 import type { SettingWidgetConfig, WidgetSettingsProps, WidgetViewProps } from './registry'

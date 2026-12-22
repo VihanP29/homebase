@@ -102,7 +102,7 @@ fn unavailable<E>(_: E) -> AppError {
     AppError::new(ErrorCode::Unavailable)
 }
 
-fn show_capture<R: Runtime>(app: &AppHandle<R>, text: Option<String>) -> Result<()> {
+pub(crate) fn show_capture<R: Runtime>(app: &AppHandle<R>, text: Option<String>) -> Result<()> {
     let window = app
         .get_webview_window(CAPTURE_WINDOW)
         .ok_or(AppError::new(ErrorCode::Unavailable))?;

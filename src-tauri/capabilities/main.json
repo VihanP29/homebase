@@ -10,6 +10,8 @@
     "allow-set-tag-assistant",
     "allow-suggest-capture-tags",
     "allow-update-settings",
+    "allow-get-desktop-settings",
+    "allow-update-desktop-settings",
     "allow-open-external-url",
     "allow-preview-portable-export",
     "allow-write-portable-export",

@@ -4,17 +4,18 @@ import WeatherSettings from '../weather/WeatherSettings'
 import TimelineSettings from '../timeline/TimelineSettings'
 import RecommendationSettings from '../freetime/RecommendationSettings'
 import { Button, Card, ErrorNotice } from '../../components/ui'
-import { themes, type CommandError, type Settings, type Theme } from '../../lib/contracts'
+import { themes, type CommandError, type Settings } from '../../lib/contracts'
 import { resolveSettingsDraft } from './draft'
 import { useSaveSettings, useSettings } from './query'
 import ShortcutSettings from '../capture/ShortcutSettings'
 import DataSettings from './DataSettings'
+import DesktopSettings from './DesktopSettings'
 import PortableExport from './PortableExport'
 import { ExternalCalendarSettings } from '../calendar/ExternalCalendarSettings'
 import { TagAssistantSettings } from '../inbox/TagAssistant'
 import NotificationSettings from '../reminders/NotificationSettings'
 
-export const themeNames: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' }
+import { themeNames } from './appearance'
 
 function SettingsForm({ saved, refresh, checking, refreshError }: {
   saved: Settings
@@ -107,6 +108,7 @@ export default function SettingsPage() {
       checking={query.isFetching} refreshError={query.isRefetchError ? query.error : null} /> : query.error
       ? <ErrorNotice error={query.error}><Button onClick={() => void query.refetch()}>Retry</Button></ErrorNotice>
       : <p className="muted" role="status">Opening settings…</p>}
+    <DesktopSettings settingsRevision={query.data?.revision} />
     <ShortcutSettings />
     <NotificationSettings />
     <FinanceSettings />
