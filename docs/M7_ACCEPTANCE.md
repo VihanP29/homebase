@@ -33,3 +33,10 @@ Use a uniquely identified Verify bundle for desktop work. Verify its signature w
 ## Distribution and live integration evidence
 
 A locally ad hoc signed bundle supports desktop testing. Public macOS distribution also requires a Developer ID identity and Apple notarization credentials. Record when those are available and when the distributable build passes validation. Mac Share installation, browser external-protocol handoff, native notification banners and global shortcut access have their own OS or browser presentation checks.
+
+## Initial benchmark
+
+On Apple Silicon macOS, the native gate ran 30 searches at a 30-result limit over 10,000 synthetic tasks. The debug-build median was 51.0 ms and p95 was 93.7 ms. These measurements cover SQLite and result construction, with no WebView or IPC round trip. Reproduce with the ignored `search_latency_on_ten_thousand_tasks` case in `tests/m7_gate.rs`.
+
+    cd src-tauri
+    cargo test --offline --all-features --test m7_gate search_latency -- --ignored --nocapture

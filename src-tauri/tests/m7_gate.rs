@@ -160,3 +160,45 @@ fn offline_capture_through_review_survives_restart_restore_and_scoped_export() {
         bytes
     );
 }
+
+/// Run separately so the timing is representative and CI has no machine-dependent threshold.
+#[test]
+#[ignore = "run with --ignored --nocapture for a local performance measurement"]
+fn search_latency_on_ten_thousand_tasks() {
+    let temp = tempfile::tempdir().unwrap();
+    let profile = Profile::lock(temp.path()).unwrap();
+    let mut db = profile.open().unwrap();
+    let transaction = db.transaction().unwrap();
+    transaction.execute(
+        "WITH RECURSIVE sequence(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM sequence WHERE n<10000)
+         INSERT INTO tasks (id,list_id,title,notes,created_at,updated_at)
+         SELECT printf('aaccee00-0000-4000-8000-%012d',n),?1,
+           CASE WHEN n % 97 = 0 THEN 'Synthetic portable restore ' ELSE 'Synthetic daily task ' END || n,
+           'Representative task notes with a due date and planning context',?2,?2 FROM sequence",
+        rusqlite::params![tasks::DEFAULT_LIST_ID, NOW],
+    ).unwrap();
+    transaction.commit().unwrap();
+    search::verify(&db).unwrap();
+
+    let mut samples = Vec::new();
+    for query in [
+        "portable restore",
+        "representative task",
+        "planning context",
+    ]
+    .into_iter()
+    .cycle()
+    .take(30)
+    {
+        let request = decode(json!({"query": query, "limit": 30}));
+        let start = std::time::Instant::now();
+        let results = search::search(&db, &request).unwrap();
+        samples.push(start.elapsed());
+        assert_eq!(results.len(), 30);
+    }
+    samples.sort_unstable();
+    println!(
+        "10,000 tasks, 30 searches. Median {:?}, p95 {:?}.",
+        samples[15], samples[28]
+    );
+}
