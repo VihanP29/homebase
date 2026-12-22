@@ -108,7 +108,7 @@ export function DashboardGrid({ widgets, mode, editing, busy, limitsOf, actions 
       const onConfigChange = loaded && ((config: WidgetConfig) => change({ config, configVersion: loaded.type.version }))
       return <article key={widget.id} style={place} aria-label={title}
         className={`home-widget${widget.collapsed ? ' collapsed' : ''}${widget.pinned ? ' pinned' : ''}${editing ? ' editing' : ''}`}
-        data-widget={widget.id}>
+        data-widget={widget.id} data-widget-type={widget.typeId}>
         <header className="home-widget-header" onPointerDown={event => begin(event, widget, false)}
           onPointerMove={move} onPointerUp={end} onLostPointerCapture={end}>
           {editing && <button type="button" className="button home-icon home-handle" aria-describedby="home-arrange-help"

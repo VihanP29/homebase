@@ -32,7 +32,7 @@ export function Sidebar({ route, showGallery, onArrange }: { route: RouteId; sho
   const saved = mergeNavigation(query.data?.items ?? [], routeIds)
 
   const link = (id: RouteId, glyph: string, label: string) => (
-    <a key={id} href={`#${id}`} aria-current={route === id ? 'page' : undefined} title={label}>
+    <a key={id} href={`#${id}`} data-route={id} aria-current={route === id ? 'page' : undefined} title={label}>
       <span aria-hidden="true">{glyph}</span><span className="nav-label">{label}</span>
     </a>
   )

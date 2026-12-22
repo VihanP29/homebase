@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Card, ErrorNotice } from '../../components/ui'
 import type { CommandError } from '../../lib/contracts'
 import { loadWidget, widgetType, type RegisteredWidget } from '../../widgets/catalog'
@@ -37,7 +37,7 @@ function useGridMode() {
   return [ref, mode] as const
 }
 
-export default function HomePage() {
+export default function HomePage({ heading = 'Home', viewActions }: { heading?: string; viewActions?: ReactNode }) {
   const query = useLayout()
   const state = useEditor()
   const save = useSaveLayout()
@@ -179,7 +179,7 @@ export default function HomePage() {
   return <div ref={area} className={`home-page ${mode}${editing && picker ? ' with-picker' : ''}`}>
     <div className="home-main">
       <header className="page-header home-header">
-        <div><h1 tabIndex={-1}>Home</h1><p className="muted">{today}</p></div>
+        <div><h1 tabIndex={-1}>{heading}</h1><p className="muted">{today}</p></div>
         <div className="form-actions home-toolbar" role="toolbar" aria-label="Dashboard">
           {editing ? <>
             <span className="muted small" role="status">{dirty ? 'Unsaved changes' : 'Customizing'}</span>
@@ -187,7 +187,10 @@ export default function HomePage() {
             <Button disabled={busy} onClick={() => setModal({ kind: 'reset' })}>Restore default…</Button>
             <Button disabled={busy} onClick={cancel}>Cancel</Button>
             <Button className="primary" disabled={busy} onClick={done}>{state.saving ? 'Saving…' : 'Done'}</Button>
-          </> : <Button disabled={!layout || busy} onClick={() => begin()}>✎ Customize</Button>}
+          </> : <>
+            <Button disabled={!layout || busy} onClick={() => begin()}>✎ Customize</Button>
+            {viewActions}
+          </>}
         </div>
       </header>
       <p className="visually-hidden" role="status" aria-live="polite">{message}</p>

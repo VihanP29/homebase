@@ -99,6 +99,10 @@ The user approved the M0 plan. Dependency and runtime verification are tracked s
 | ADR-069 | Accepted (M7 local tag suggestions). Consent lasts for one app session. Send a bounded excerpt from one selected standard Inbox capture to the on-device Apple model. The output is a small allowlist of draft tags. | Manual tagging and deterministic recommendations remain available without a model. Reject private captures and discard suggestions after disabling. No model tools, record writes, provider account or network fallback. |
 | ADR-070 | Accepted (M7 journal rediscovery). Only active journal rows with per-entry consent are candidates. Shared discovery selects a date label and never reads title or body. Purge recommendation feedback on revocation or delete. | The Journal remains the only place to open entry content. Completed review snapshots can retain a generic label from the time of review. |
 
+### Proposed — Isolate the Home redesign preview
+
+Mount existing React components behind a separate Vite development entry and supply synthetic responses through the existing command contracts. The preview exercises the real widget layout and controls without requiring database fixtures or migrating a profile. The in-memory adapter covers review workflows, so SQLite persistence and native integrations still need the isolated Tauri pass after design approval. See the [Home design proposal](DESIGN_SYSTEM.md#proposed-home-direction).
+
 ## Validation backlog
 
 Resolve foundation choices and record grid and canvas results in M0. Record interfaces for later domains now and finalize recurrence in M2, attachment lifecycle by first file capture, optional providers and signing before their delivery gates.

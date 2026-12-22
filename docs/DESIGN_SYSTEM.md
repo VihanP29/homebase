@@ -1,6 +1,28 @@
 # Homebase — Design system and interaction specification
 
-Status: proposed implementation guide. Reference images in `references/` are static visual concepts; use them for hierarchy, density and mood, not pixel-perfect text or fictitious data. The product brief is authoritative for functionality. Favor the latest minimalist Milanote-inspired direction over literal cork/paper styling.
+**Status** — Home redesign proposal paused for review. The [rendered Home prototype](prototypes/home-dashboard-prototype.png) uses synthetic records with existing widgets. The other workspaces retain their current presentation. The [product brief](PROJECT_BRIEF.md) governs functionality.
+
+## Proposed Home direction
+
+The [neutral Home mockup](references/home_dashboard_mock_image.png) sets the order of attention. The [Customize mockup](references/dashboard_customization_mock_image.png) supplies the edit canvas and picker. The [Milanote reference](references/milanote_user_reference.webp) supplies the spatial grouping, aligned edges and varying card sizes. The [warm alternative](references/home_dashboard_warm_alternative_mock_image.png) informs the warmth of the neutral surfaces. Use a flat canvas in view mode and a quiet dot grid in Customize and on spatial boards.
+
+At 1440 × 900, a 208px sidebar and 58px toolbar frame the canvas. A compact greeting and date sit opposite Customize and Capture. Today’s Focus spans five of the twelve columns and Today’s Itinerary spans four. Active Projects and Continue Learning sit below them. Weather, Quick Capture and Rediscover share the three-column context lane. The proposed compact arrangement uses the existing six-column grid and narrow windows stack cards. These are starter placements that the user can rearrange.
+
+| Purpose | Home treatment |
+|---|---|
+| Responsibilities | Checkboxes, separate Due and Plan labels, scheduled times and today’s progress. The itinerary distinguishes events and work blocks by fill and outline. |
+| Projects | Cover thumbnail, next action and progress based on the project’s selected tracking mode. |
+| Learning | Stopping point and a Resume action per topic. Progress stays optional. |
+| Personal interests | A saved item with type and duration, plus Snooze and Dismiss. Keep the tone low-pressure. |
+| Utilities | Weather leads with the current reading and update time. Capture gives the quickest path to Inbox. Finance can use a similarly compact card and retains amount masking. |
+
+The preview uses `#F6F6F2` canvas, `#EFEFEA` sidebar, `#FFFEFA` cards, `#262A25` text, `#60675E` muted text, and `#385B46` action green. The theme also defines dark equivalents. Widget icons use tint families for task sage, itinerary lilac, project green, learning blue and discovery sand. Keep tint local to icons and meaningful rows, with text labels for state and category. Use a native system font, 11–12px metadata, 13–14px body and controls, 15px widget titles, 27–38px Home greeting, and 12–13px card radii. The existing grid retains its 12px gutter and 32px row unit.
+
+### Implementation plan after the pause
+
+1. **Review Home.** Run `npm run dev` and open `/src/dev/home-prototype.html` on the local Vite server. Add `?theme=dark` for the dark variant. The separate preview mounts the app shell, dashboard grid, widget registry and picker. The mock command adapter uses memory for synthetic writes and resets on reload. Native services and complete workspace operations require the desktop app.
+2. **Integrate the approved Home design.** Promote the scoped preview tokens and widget frame into the shared primitives. Apply the approved composition to fresh Home layouts. Keep existing layouts, preferences, widget configurations, revisions, typed commands and SQLite storage compatible. Verify real workflows in an isolated Tauri profile, including restart, keyboard and pointer arrangement, shared data updates, privacy, empty and offline states, contrast and VoiceOver.
+3. **Extend in approved slices.** Carry the shell, typography, rows, menus and inspector patterns into Tasks, Planner, Calendar and Inbox. Then apply cover cards and spatial board treatments to Projects and Boards. Use stopping points in Learning and Library, visual browsing in Explore and Free Time, quiet reading and writing in Journal, Notes, Timeline and Weekly Reset, and compact rows and charts in Goals, Finances, Shopping and Settings. Carry the controls into Search and native Quick Capture. Verify each workflow with the underlying implementation before visual rollout.
 
 ## 1. Design intent
 

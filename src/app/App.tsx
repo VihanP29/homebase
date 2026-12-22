@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ErrorBoundary } from '../components/ui'
 import HomePage from '../features/home/HomePage'
 import { useOpenCaptureEvents } from '../features/capture/useOpenCapture'
@@ -98,7 +98,7 @@ function WorkspaceArrival({ route, previous, main }: {
   return null
 }
 
-export default function App() {
+export default function App({ homePreview }: { homePreview?: ReactNode }) {
   const { route } = useLocation()
   const [sidebar, setSidebar] = useState(true)
   const main = useRef<HTMLElement>(null)
@@ -140,10 +140,11 @@ export default function App() {
     document.title = `${routeLabel(route)} · Homebase`
   }, [route])
 
-  return <div className={sidebar ? 'app-shell' : 'app-shell collapsed'}>
+  return <div className={sidebar ? 'app-shell' : 'app-shell collapsed'}
+    data-home-preview={homePreview != null && route === 'home' ? '' : undefined}>
     <button type="button" className="button skip-workspace"
       onClick={() => main.current?.focus({ preventScroll: true })}>Skip to workspace</button>
-    <Sidebar route={route} showGallery={Gallery !== null} onArrange={() => setSidebar(true)} />
+    <Sidebar route={route} showGallery={Gallery !== null && homePreview == null} onArrange={() => setSidebar(true)} />
     <div className="workspace">
       <header className="toolbar">
         <button type="button" className="button toggle-sidebar"
@@ -151,6 +152,7 @@ export default function App() {
           aria-expanded={sidebar} aria-controls="sidebar"
           onClick={() => setSidebar(previous => !previous)}>☰</button>
         <span className="toolbar-workspace">{route === 'home' ? 'Homebase' : routeLabel(route)}</span>
+        {homePreview != null && route === 'home' && <span className="prototype-label">Design preview</span>}
         <button type="button" className="button toolbar-search" aria-label="Search Homebase" aria-keyshortcuts="Meta+K"
           onClick={() => window.dispatchEvent(new CustomEvent(appEvents.openPalette))}>
           <span aria-hidden="true">⌕</span><span className="toolbar-search-label">Search Homebase…</span><kbd aria-hidden="true">⌘K</kbd>
@@ -159,7 +161,7 @@ export default function App() {
       <main id="main" ref={main} tabIndex={-1} aria-label={routeLabel(route)}>
         <ErrorBoundary key={route} label="This workspace">
           <Suspense fallback={<p role="status" className="workspace-loading">Opening {routeLabel(route)}…</p>}>
-            <Workspace route={route} />
+            {route === 'home' && homePreview != null ? homePreview : <Workspace route={route} />}
             <WorkspaceArrival route={route} previous={previousRoute} main={main} />
           </Suspense>
         </ErrorBoundary>

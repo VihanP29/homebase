@@ -425,6 +425,13 @@ Status vocabulary: Planned / In progress / Partial / Blocked / Verified. A miles
 - Combined suite passed with 396 frontend and 380 Rust tests. Verified the signed Verify bundle, its embedded Share extension and PlugInKit registration. The desktop run covered capture review and discard, pasted text, local file import, read-only calendar refresh, GitHub shortcut rendering, AI suggestions, dark and narrow layouts, menu bar close behavior and records surviving a replacement bundle.
 - Public signing and notarization are blocked by missing credentials. The browser popup and native Share sheet, physical shortcut and native notification, continuous drag performance and VoiceOver narration are still open. See the [M7 acceptance ledger](M7_ACCEPTANCE.md) and [release notes](M7_RELEASE_NOTES.md).
 
+### 2026-12-22 · Home redesign preview checkpoint · paused for review
+
+- Rendered a [single Home dashboard](prototypes/home-dashboard-prototype.png) based on the original neutral Home, Customize and Milanote references. See the [design proposal and rollout plan](DESIGN_SYSTEM.md#proposed-home-direction).
+- The design preview is available at `/src/dev/home-prototype.html` on Vite. It reuses the app shell, dashboard grid, picker and registered widgets. Synthetic mutations live in memory for the current page load. Production data and layouts continue through the existing native commands and SQLite.
+- TypeScript, the Vite production build and all 396 Vitest tests passed. The Chrome preview workflow exercised task completion and creation, widget configuration, Customize cancel and save, Quick Capture to Inbox, learning resume and rediscovery snooze. Checked the preview at 1440, 1024 and 650px, including the dark variant.
+- **Resume here.** Review the rendered Home dashboard and decide whether to approve the direction. Home production integration, full native verification and all remaining workspace redesigns are pending. The preview covers selected Home workflows, so native file handling and broader workspace operations were outside this check.
+
 ### Session template
 - Date / agent / branch / commit:
 - Milestone and slice:
